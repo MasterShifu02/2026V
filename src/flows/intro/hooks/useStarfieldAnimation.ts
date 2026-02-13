@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import type { RefObject } from "react";
-import type { TimedMessage } from "../types/valentine";
+import type { TimedMessage } from "../types/timedMessage";
 
 type Star = {
   x: number;

@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import type { TimedMessage } from "../types/valentine";
+import type { TimedMessage } from "../types/timedMessage";
 import { useStarfieldAnimation } from "../hooks/useStarfieldAnimation";
 
 type StarfieldCanvasProps = {

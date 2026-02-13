@@ -1,4 +1,5 @@
-import { FormEvent, useEffect, useMemo, useState } from "react";
+import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
+import { openingAudioConfig } from "../../../content/openingAudio";
 import { escapeReward, escapeRiddles } from "../content/escapeRoom";
 
 type BlackHoleEscapeRoomProps = {
@@ -55,6 +56,9 @@ export function BlackHoleEscapeRoom({
   const [status, setStatus] = useState<StatusMessage | null>(null);
   const [isCompleted, setIsCompleted] = useState(false);
   const [isWarpingOut, setIsWarpingOut] = useState(false);
+  const [isMusicPlaying, setIsMusicPlaying] = useState(false);
+  const [musicNotice, setMusicNotice] = useState<string | null>(null);
+  const musicAudioRef = useRef<HTMLAudioElement | null>(null);
 
   const confettiPieces = useMemo(() => createConfettiPieces(54), []);
   const totalRiddles = escapeRiddles.length;
@@ -102,6 +106,33 @@ export function BlackHoleEscapeRoom({
     setIsWarpingOut(true);
   };
 
+  const handleMusicToggle = () => {
+    if (!musicAudioRef.current) {
+      setMusicNotice("Fant ikke startsangen. Legg inn StartTheme.mp3.");
+      return;
+    }
+
+    if (isMusicPlaying) {
+      musicAudioRef.current.pause();
+      setIsMusicPlaying(false);
+      setMusicNotice("Musikk pauset.");
+      return;
+    }
+
+    const playPromise = musicAudioRef.current.play();
+    if (playPromise) {
+      playPromise
+        .then(() => {
+          setIsMusicPlaying(true);
+          setMusicNotice("Musikk spiller.");
+        })
+        .catch(() => {
+          setIsMusicPlaying(false);
+          setMusicNotice("Trykk igjen for a starte musikken.");
+        });
+    }
+  };
+
   useEffect(() => {
     if (!isWarpingOut) {
       return;
@@ -113,6 +144,45 @@ export function BlackHoleEscapeRoom({
 
     return () => window.clearTimeout(timeoutId);
   }, [isWarpingOut, onEscapeCompleted]);
+
+  useEffect(() => {
+    const audio = new Audio(openingAudioConfig.sharedPath);
+    audio.preload = "auto";
+    audio.loop = true;
+    audio.volume = openingAudioConfig.volume;
+    musicAudioRef.current = audio;
+
+    const handleCanPlay = () => {
+      const autoplayPromise = audio.play();
+      if (autoplayPromise) {
+        autoplayPromise
+          .then(() => {
+            setIsMusicPlaying(true);
+            setMusicNotice("Musikk spiller.");
+          })
+          .catch(() => {
+            setIsMusicPlaying(false);
+            setMusicNotice("Trykk pa musikk-knappen for a starte.");
+          });
+      }
+    };
+
+    const handleError = () => {
+      setIsMusicPlaying(false);
+      setMusicNotice("Fant ikke startsangen. Legg inn StartTheme.mp3.");
+    };
+
+    audio.addEventListener("canplay", handleCanPlay, { once: true });
+    audio.addEventListener("error", handleError);
+
+    return () => {
+      audio.pause();
+      audio.removeEventListener("canplay", handleCanPlay);
+      audio.removeEventListener("error", handleError);
+      audio.src = "";
+      musicAudioRef.current = null;
+    };
+  }, []);
 
   return (
     <main className="black-hole-page">
@@ -126,6 +196,12 @@ export function BlackHoleEscapeRoom({
       </div>
 
       <section className="escape-card">
+        <div className="escape-music-row">
+          <button type="button" className="escape-music-button" onClick={handleMusicToggle}>
+            {isMusicPlaying ? "Pause music" : "Play music"}
+          </button>
+          {musicNotice && <p className="escape-music-status">{musicNotice}</p>}
+        </div>
         {showDevSkip && (
           <button className="escape-skip" type="button" onClick={onEscapeCompleted}>
             Skip escape (dev)

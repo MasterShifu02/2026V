@@ -1,6 +1,6 @@
 import { useState } from "react";
-import type { TimedMessage } from "../types/valentine";
-import { StarfieldCanvas } from "./StarfieldCanvas";
+import { StarfieldCanvas } from "../../../flows/intro";
+import type { TimedMessage } from "../../../flows/intro";
 
 type TicketGateSceneProps = {
   recipientName: string;

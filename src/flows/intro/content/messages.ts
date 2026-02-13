@@ -1,4 +1,4 @@
-import type { TimedMessage } from "../types/valentine";
+import type { TimedMessage } from "../types/timedMessage";
 
 type MessageTemplate = Omit<TimedMessage, "desktop" | "mobile"> & {
   desktopTemplate: string[];
