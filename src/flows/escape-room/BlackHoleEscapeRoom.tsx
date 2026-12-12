@@ -1,4 +1,5 @@
 import { FormEvent, useMemo, useState } from "react";
+import { TicketIssuer } from "../../shared/TicketIssuer";
 import { useBackgroundMusic } from "../../shared/useBackgroundMusic";
 import { useDelayedAction } from "../../shared/useDelayedAction";
 import { usePageTitle } from "../../shared/usePageTitle";
@@ -194,6 +195,7 @@ export function BlackHoleEscapeRoom({
             <div className="escape-coupon">
               <p>{escapeReward.ticketLabel}</p>
               <strong>{escapeReward.ticketValue}</strong>
+              <TicketIssuer />
             </div>
 
             <p className="escape-redirect">

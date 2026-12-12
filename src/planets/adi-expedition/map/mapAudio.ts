@@ -1,6 +1,7 @@
 import { withBase } from "../../../shared/basePath";
 
 export const mapAudioConfig = {
+  missingMessage: "Fant ikke hovedside-musikken. Legg inn HovedTheme.mp3 og HovedTheme2.mp3.",
   tracks: [
     {
       title: "HovedTheme",

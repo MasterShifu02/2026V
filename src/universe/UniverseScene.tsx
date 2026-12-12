@@ -29,11 +29,24 @@ export function UniverseScene({
   const music = useBackgroundMusic(universeAudioConfig);
   const [selected, setSelected] = useState<Planet | null>(null);
   const [isUnlocking, unlock] = useDelayedAction(900);
-  const [isTicketLaidDown, setIsTicketLaidDown] = useState(false);
-  const multiple = planets.length > 1;
+
+  function dismissPlanet() {
+    if (!isUnlocking) setSelected(null);
+  }
 
   return (
-    <main className={`ticket-gate-page ${multiple ? "has-multiple-planets" : ""}`} {...parallax}>
+    <main
+      className="ticket-gate-page"
+      {...parallax}
+      onClick={({ target }) => {
+        if (target instanceof Element && !target.closest("button, .universal-ticket")) {
+          dismissPlanet();
+        }
+      }}
+      onKeyDown={(event) => {
+        if (event.key === "Escape") dismissPlanet();
+      }}
+    >
       <StarfieldCanvas />
       <h1 className="ticket-gate-title">The Universe</h1>
       <button type="button" className="ticket-gate-music-control" onClick={music.toggle}>
@@ -64,37 +77,19 @@ export function UniverseScene({
       </div>
 
       {selected && (
-        <section className="ticket-gate-console" aria-label={selected.name}>
+        <section className={`ticket-gate-console ${hasAccessKey ? "has-ticket" : ""}`} aria-label={selected.name}>
           <p className="ticket-gate-console__eyebrow">PLANET DETECTED</p>
-          <h2>{selected.name}</h2>
           {hasAccessKey ? (
-            <>
-              <button
-                type="button"
-                className="ticket-gate-console__ticket-toggle"
-                onClick={() => setIsTicketLaidDown((previous) => !previous)}
-                aria-expanded={!isTicketLaidDown}
-              >
-                {isTicketLaidDown ? "Vis nøkkel" : "Legg ned nøkkel"}
-              </button>
-              <div className={`ticket-gate-console__ticket-wrap ${isTicketLaidDown ? "is-collapsed" : ""}`}>
-                <UniversalAccessTicket
-                  className="ticket-gate-console__ticket"
-                  destination={selected.name}
-                  holderName={recipientName}
-                />
-              </div>
-              <button
-                type="button"
-                className="ticket-gate-console__unlock"
-                onClick={() => unlock(() => onTravel(selected.path))}
-                disabled={isUnlocking}
-              >
-                {isUnlocking ? "Låser opp..." : "Reis til planeten"}
-              </button>
-            </>
+            <UniversalAccessTicket
+              key={selected.path}
+              planet={selected}
+              holderName={recipientName}
+              departing={isUnlocking}
+              onTravel={() => unlock(() => onTravel(selected.path))}
+            />
           ) : (
             <>
+              <h2>{selected.name}</h2>
               <p>Porten krever en universnøkkel fra Black Hole.</p>
               <button type="button" className="ticket-gate-console__unlock" onClick={onRequestAccessKey}>
                 Start Black Hole-quizen

@@ -1,126 +1,43 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useState } from "react";
+import { useBackgroundMusic } from "../../../shared/useBackgroundMusic";
 import { mapAudioConfig } from "./mapAudio";
 
+const { tracks, volume, missingMessage } = mapAudioConfig;
+const trackKey = "ani_map_music_track";
+
 export function MapMusic() {
-  const [isMusicPlaying, setIsMusicPlaying] = useState(false);
-  const [musicNotice, setMusicNotice] = useState<string | null>(null);
-  const [currentTrackIndex, setCurrentTrackIndex] = useState(0);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
-  const currentTrackIndexRef = useRef(0);
-  const playTrack = (trackIndex: number, reason: "auto" | "manual") => {
-    if (!audioRef.current) {
-      setMusicNotice("Fant ikke hovedside-musikken. Legg inn HovedTheme.mp3 og HovedTheme2.mp3.");
-      return;
-    }
+  const [trackIndex, setTrackIndex] = useState(() => {
+    const saved = sessionStorage.getItem(trackKey);
+    return Math.max(0, tracks.findIndex(track => track.path === saved));
+  });
 
-    const track = mapAudioConfig.tracks[trackIndex];
-    if (!track) {
-      return;
-    }
+  const nextTrack = useCallback(() => {
+    const next = (trackIndex + 1) % tracks.length;
+    sessionStorage.setItem(trackKey, tracks[next].path);
+    setTrackIndex(next);
+  }, [trackIndex]);
 
-    currentTrackIndexRef.current = trackIndex;
-    setCurrentTrackIndex(trackIndex);
-    audioRef.current.src = track.path;
-    audioRef.current.currentTime = 0;
-    audioRef.current.load();
-
-    const playPromise = audioRef.current.play();
-    if (playPromise) {
-      playPromise
-        .then(() => {
-          setIsMusicPlaying(true);
-          setMusicNotice(
-            reason === "auto" ? `Spiller: ${track.title}` : `Byttet til: ${track.title}`
-          );
-        })
-        .catch(() => {
-          setIsMusicPlaying(false);
-          setMusicNotice("Trykk pa musikk-knappen for a starte hovedside-musikken.");
-        });
-    }
-  };
-
-  const handleMusicToggle = () => {
-    if (!audioRef.current) {
-      setMusicNotice("Fant ikke hovedside-musikken. Legg inn HovedTheme.mp3 og HovedTheme2.mp3.");
-      return;
-    }
-
-    if (isMusicPlaying) {
-      audioRef.current.pause();
-      setIsMusicPlaying(false);
-      setMusicNotice("Musikk pauset.");
-      return;
-    }
-
-    if (!audioRef.current.src) {
-      playTrack(currentTrackIndexRef.current, "manual");
-      return;
-    }
-
-    const playPromise = audioRef.current.play();
-    if (playPromise) {
-      playPromise
-        .then(() => {
-          setIsMusicPlaying(true);
-          const track = mapAudioConfig.tracks[currentTrackIndexRef.current];
-          setMusicNotice(track ? `Spiller: ${track.title}` : "Musikk spiller.");
-        })
-        .catch(() => {
-          setIsMusicPlaying(false);
-          setMusicNotice("Trykk igjen for a starte musikken.");
-        });
-    }
-  };
-
-  const handleNextTrack = () => {
-    const nextTrackIndex = (currentTrackIndexRef.current + 1) % mapAudioConfig.tracks.length;
-    playTrack(nextTrackIndex, "manual");
-  };
-
-  useEffect(() => {
-    const audio = new Audio();
-    audio.preload = "auto";
-    audio.loop = false;
-    audio.volume = mapAudioConfig.volume;
-    audioRef.current = audio;
-
-    const handleAudioError = () => {
-      setIsMusicPlaying(false);
-      setMusicNotice("Fant ikke hovedside-musikken. Legg inn HovedTheme.mp3 og HovedTheme2.mp3.");
-    };
-
-    const handleAudioEnded = () => {
-      const nextTrackIndex = (currentTrackIndexRef.current + 1) % mapAudioConfig.tracks.length;
-      playTrack(nextTrackIndex, "auto");
-    };
-
-    audio.addEventListener("error", handleAudioError);
-    audio.addEventListener("ended", handleAudioEnded);
-
-    playTrack(0, "auto");
-
-    return () => {
-      audio.pause();
-      audio.removeEventListener("error", handleAudioError);
-      audio.removeEventListener("ended", handleAudioEnded);
-      audio.src = "";
-      audioRef.current = null;
-    };
-  }, []);
+  const track = tracks[trackIndex];
+  const music = useBackgroundMusic({
+    path: track.path,
+    label: track.title,
+    volume,
+    missingMessage,
+    onEnded: nextTrack
+  });
 
   return (
     <div className="world-map-audio">
-      <button type="button" className="world-map-audio__button" onClick={handleMusicToggle}>
-        {isMusicPlaying ? "Pause music" : "Play music"}
+      <button type="button" className="world-map-audio__button" onClick={music.toggle}>
+        {music.isPlaying ? "Pause music" : "Play music"}
       </button>
-      <button type="button" className="world-map-audio__button" onClick={handleNextTrack}>
+      <button type="button" className="world-map-audio__button" onClick={nextTrack}>
         Neste sang
       </button>
       <span className="world-map-audio__track">
-        Spor {currentTrackIndex + 1}/{mapAudioConfig.tracks.length}
+        Spor {trackIndex + 1}/{tracks.length}
       </span>
-      {musicNotice && <p className="world-map-audio__status">{musicNotice}</p>}
+      {music.notice && <p className="world-map-audio__status">{music.notice}</p>}
     </div>
   );
 }

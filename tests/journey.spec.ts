@@ -34,6 +34,9 @@ test("kodeord, universnøkkel og alle fem gåtene på mobil", async ({ page }) =
   await unlock(page, "univers");
 
   await page.getByRole("button", { name: adiGate }).press("Enter");
+  await page.mouse.click(195, 350);
+  await expect(page.getByText("Start Black Hole-quizen")).toHaveCount(0);
+  await page.getByRole("button", { name: adiGate }).press("Enter");
   await page.getByText("Start Black Hole-quizen").click();
   await expect(page).toHaveURL(/\/2026V\/black-hole$/);
   const input = page.getByPlaceholder("Skriv svaret her");
@@ -45,6 +48,7 @@ test("kodeord, universnøkkel og alle fem gåtene på mobil", async ({ page }) =
     await input.fill(` ${riddle.answers[0].toLowerCase()} `);
     await input.press("Enter");
   }
+  await expect(page.getByText("Granted by Guardian of the galaxy", { exact: true })).toBeVisible();
   await page.getByText("Forlat black hole").click();
   await page.getByRole("button", { name: adiGate }).press("Enter");
   await page.getByText("Legg ned nøkkel").click();
@@ -97,6 +101,79 @@ test("Minner bruker universnøkkelen og kan besøkes før Adi", async ({ page })
   await expect(page).toHaveURL(/\/univers$/);
   await expect(minnerGate).toBeVisible();
   await expect(page.getByRole("button", { name: adiGate })).toBeVisible();
+});
+
+test("billetten kan snus, skifter med planeten og virker fra begge sider", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await unlock(page, "black-hole");
+  await page.getByText("Skip escape (dev)").click();
+  const minner = page.getByRole("button", { name: "Aktiver inngangen til Minner" });
+  const adi = page.getByRole("button", { name: adiGate });
+  const positions = () => Promise.all([minner.boundingBox(), adi.boundingBox()]);
+  const initialPositions = await positions();
+  await minner.click();
+
+  const ticket = page.getByLabel("Universal access ticket");
+  const flip = ticket.getByRole("button", { name: "Snu billetten" });
+  const travel = ticket.getByRole("button", { name: "Reis til planeten" });
+  await expect(ticket.getByRole("heading", { name: "Minner" })).toBeVisible();
+  await expect(ticket.getByText("Sete", { exact: true })).toBeVisible();
+  await expect(ticket.getByText("A1", { exact: true })).toBeVisible();
+  const issuer = ticket.getByText("Granted by Guardian of the galaxy", { exact: true });
+  await expect(issuer).toBeVisible();
+  await expect(travel).toBeInViewport({ ratio: 1 });
+  expect(await positions()).toEqual(initialPositions);
+  await flip.click();
+  const front = ticket.getByRole("button", { name: "Vis forsiden" });
+  await expect(front).toHaveAccessibleDescription("Husk varme klær.");
+  await expect(issuer).toBeVisible();
+  await front.click();
+  await flip.press("Enter");
+  await expect(front).toBeVisible();
+  expect(await positions()).toEqual(initialPositions);
+
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const landscapePositions = await positions();
+  await adi.click();
+  await expect(ticket.getByRole("heading", { name: "Adi Expedition 33" })).toBeVisible();
+  await expect(travel).toBeInViewport({ ratio: 1 });
+  await flip.click();
+  await expect(front).toHaveAccessibleDescription("Eventyret begynner her.");
+  await expect(issuer).toBeVisible();
+  expect(await positions()).toEqual(landscapePositions);
+  await travel.click();
+  await expect(page).toHaveTitle(/Gestral Briefing/);
+});
+
+test("trykk i tomrommet lukker menyen til neste planetvalg", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await unlock(page, "black-hole");
+  await page.getByText("Skip escape (dev)").click();
+  const adi = page.getByRole("button", { name: adiGate });
+  const ticket = page.getByLabel("Universal access ticket");
+  const detected = page.getByText("PLANET DETECTED");
+
+  await adi.click();
+  await ticket.getByRole("button", { name: "Snu billetten" }).click();
+  await page.getByRole("button", { name: /music/i }).click();
+  await expect(ticket.getByRole("button", { name: "Vis forsiden" })).toBeVisible();
+  await page.mouse.click(195, 350);
+  await expect(detected).toHaveCount(0);
+  await expect(ticket).toHaveCount(0);
+  await expect(adi).toHaveAttribute("aria-pressed", "false");
+
+  await adi.click();
+  await expect(ticket.getByRole("heading", { name: "Adi Expedition 33" })).toBeVisible();
+  await ticket.getByRole("button", { name: "Legg ned nøkkel" }).click();
+  await expect(page.getByText("Vis nøkkel")).toBeVisible();
+  await page.mouse.click(12, 790);
+  await expect(detected).toHaveCount(0);
+  await expect(page.getByText("Vis nøkkel")).toHaveCount(0);
+  await page.getByRole("button", { name: "Aktiver inngangen til Minner" }).click();
+  await expect(ticket.getByRole("heading", { name: "Minner" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(detected).toHaveCount(0);
 });
 
 test("Adi fra Gestral til blomsterbrev, med lagret fremdrift og omspill", async ({ page }) => {
@@ -176,6 +253,56 @@ test("snarveien gir nøkkel og beholder stjerneintroen", async ({ page }) => {
   await page.goto("univers");
   await page.getByRole("button", { name: adiGate }).press("Enter");
   await expect(page.getByText("Reis til planeten")).toBeVisible();
+});
+
+test("musikk beholder pause, valgt sang og posisjon gjennom reiser og omlasting", async ({ page }) => {
+  // Observe real playback, including any unexpected attempts to start a paused track.
+  type MusicWindow = Window & { lastPlayed?: HTMLMediaElement };
+  await page.addInitScript(() => {
+    const play = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function () {
+      (window as MusicWindow).lastPlayed = this;
+      return play.call(this);
+    };
+  });
+
+  const pause = page.getByRole("button", { name: "Pause music" });
+  const play = page.getByRole("button", { name: "Play music" });
+  await unlock(page, "black-hole");
+  await pause.click();
+  await page.getByText("Skip escape (dev)").click();
+  await expect(play).toBeVisible();
+  await page.reload();
+  await page.getByRole("button", { name: adiGate }).click();
+  await page.getByText("Reis til planeten").click();
+  await page.getByText("Ta imot Gestral Stone").click();
+  await page.getByText("Neste sang").click();
+  await expect(page.getByText("Spor 2/2")).toBeVisible();
+  await expect(play).toBeVisible();
+  expect(await page.evaluate(() => Boolean((window as MusicWindow).lastPlayed))).toBe(false);
+
+  await play.click();
+  await expect(pause).toBeVisible();
+  await page.evaluate(() => { (window as MusicWindow).lastPlayed!.currentTime = 12; });
+  await pause.click();
+  await page.getByText("Start Camp-oppdraget").click();
+  await expect(page.getByText("Camp-musikk pauset.")).toBeVisible();
+  await page.goBack();
+  await expect(page.getByText("Spor 2/2")).toBeVisible();
+  await page.reload();
+  await expect(page.getByText("Spor 2/2")).toBeVisible();
+  await expect(play).toBeVisible();
+  await play.click();
+  await expect(pause).toBeVisible();
+  const time = await page.evaluate(() => (window as MusicWindow).lastPlayed!.currentTime);
+  expect(time).toBeGreaterThanOrEqual(12);
+
+  await page.evaluate(() => {
+    const audio = (window as MusicWindow).lastPlayed!;
+    audio.currentTime = audio.duration - 0.25;
+  });
+  await expect(page.getByText("Spor 1/2")).toBeVisible();
+  await expect(pause).toBeVisible();
 });
 
 test("Valentine-spørsmålet, stemme, stjerneintro og musikk", async ({ page }) => {

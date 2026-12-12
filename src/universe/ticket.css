@@ -1,0 +1,301 @@
+.universal-ticket {
+  --gold: #efcf96;
+  --ink: #141e32;
+  container-type: inline-size;
+  position: relative;
+  margin-top: 12px;
+  border-radius: 12px;
+  text-align: left;
+  font-family: system-ui, sans-serif;
+}
+
+/* The notches stay centred on the perforation at any ticket width. */
+.ticket-paper {
+  --inset: 5cqw;
+  display: grid;
+  grid-template-columns: 74% 26%;
+  border-radius: inherit;
+  background: linear-gradient(115deg, #172034f5, #0a1020f5 70%);
+  box-shadow: inset 0 0 0 1px #bdcdee50;
+  color: #fff6df;
+  mask: radial-gradient(circle at 74% 0, transparent 7px, #000 8px),
+    radial-gradient(circle at 74% 100%, transparent 7px, #000 8px);
+  mask-composite: intersect;
+}
+
+.ticket-main {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  padding: 0 var(--inset);
+  perspective: 800px;
+}
+
+.ticket-turn {
+  display: grid;
+  transform-style: preserve-3d;
+  transition: transform 0.42s ease-in-out;
+}
+
+.ticket-turn.is-flipped {
+  transform: rotateX(180deg);
+}
+
+.ticket-face {
+  grid-area: 1 / 1;
+  display: grid;
+  align-content: center;
+  padding: max(12px, 3.5cqw) 0;
+  backface-visibility: hidden;
+}
+
+.ticket-front__heading,
+.ticket-flip {
+  display: flex;
+  align-items: center;
+  gap: 0.55em;
+}
+
+.ticket-front__heading {
+  color: var(--gold);
+  font-size: clamp(8px, 2.45cqw, 10px);
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.ticket-front__heading svg {
+  width: 2.6em;
+}
+
+.ticket-front h2 {
+  margin: 0.26em 0 0.36em;
+  font: 400 7.4cqw/1.1 Georgia, serif;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.ticket-front dl,
+.ticket-front dl div {
+  display: flex;
+  margin: 0;
+  align-items: baseline;
+  gap: 0.5em;
+  font-size: max(11px, 2.65cqw);
+}
+
+.ticket-front dl {
+  gap: 4cqw;
+  color: #b2bfd6;
+}
+
+.ticket-front dd {
+  margin: 0;
+  font-weight: 600;
+  color: #f2f6ff;
+}
+
+.ticket-main .ticket-issuer {
+  padding: max(9px, 2.4cqw) 0;
+  border-top: 1px solid #d8e7ff2e;
+  font-size: clamp(10px, 3.15cqw, 13px);
+}
+
+.ticket-back {
+  transform: rotateX(180deg);
+  text-align: center;
+}
+
+.ticket-back span {
+  font-size: max(11px, 3cqw);
+  color: var(--gold);
+  letter-spacing: 0.2em;
+}
+
+.ticket-back p {
+  margin: 0.45em 0;
+  font: italic 6.2cqw/1.2 Georgia, serif;
+  text-wrap: balance;
+}
+
+.ticket-stub {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  display: grid;
+  justify-items: center;
+  align-content: space-evenly;
+  background: #f1e3c6;
+  border-left: 1px dashed #937753;
+  border-radius: 0 12px 12px 0;
+  color: var(--ink);
+}
+
+.ticket-seal {
+  display: grid;
+  place-items: center;
+  width: 10cqw;
+  aspect-ratio: 1;
+  font: 700 3.2cqw Georgia, serif;
+  transform: rotate(-12deg);
+  color: #884731;
+  border: 1px solid;
+  outline: 1px dotted;
+  outline-offset: 2px;
+  border-radius: 50%;
+}
+
+.ticket-seal svg {
+  width: 1.85em;
+  color: inherit;
+  filter: none;
+  transform: none;
+}
+
+.ticket-code {
+  position: relative;
+  font: bold max(8px, 2.05cqw)/1 "Courier New", monospace;
+  letter-spacing: 0.06em;
+  text-align: center;
+}
+
+.ticket-code svg {
+  display: block;
+  width: 20cqw;
+  height: 5cqw;
+  margin: 0 auto 0.5em;
+}
+
+.ticket-flip {
+  gap: 0.35em;
+  padding: 0;
+  color: inherit;
+  border: none;
+  background: none;
+  font: 600 max(10px, 2.3cqw)/1.3 system-ui, sans-serif;
+  cursor: pointer;
+}
+
+/* Tapping either face flips it. Keep the travel controls above this target. */
+.ticket-flip::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.ticket-flip svg {
+  width: 1.2em;
+}
+
+.ticket-flip:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.ticket-flip:disabled {
+  visibility: hidden;
+}
+
+.universal-ticket:has(.ticket-flip:focus-visible) {
+  outline: 2px solid white;
+  outline-offset: 3px;
+}
+
+.ticket-actions {
+  grid-column: 1;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--inset) max(10px, 3cqw);
+}
+
+.ticket-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4em;
+  min-height: 38px;
+  border: none;
+  padding: 0;
+  font: 600 clamp(11px, 2.95cqw, 13px)/1.2 system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.ticket-actions svg {
+  width: 1.3em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ticket-hide {
+  color: #bdc8dd;
+  background: transparent;
+}
+
+.ticket-hide:hover {
+  color: white;
+}
+
+.ticket-actions .ticket-travel {
+  width: 51%;
+  border-radius: 99px;
+  background: #f1e3c6;
+  color: var(--ink);
+}
+
+.ticket-travel:hover {
+  background: #fff0cb;
+}
+
+.ticket-punch {
+  position: absolute;
+  left: 50%;
+  top: 30%;
+  translate: -50% -50%;
+  font: 800 2.65cqw/1.25 system-ui, sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: #fff3da;
+  color: #942f18;
+  border: 3px double;
+  padding: 0.2em 0.5em;
+  border-radius: 0.35em;
+  transform: rotate(-13deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ticket-punch {
+    animation: stamp-ticket 0.3s 0.24s both;
+  }
+
+  @keyframes stamp-ticket {
+    from { opacity: 0; scale: 1.6; }
+    75% { opacity: 1; scale: 0.93; }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ticket-turn {
+    transition: none;
+  }
+}
+
+@container (max-width: 390px) {
+  .ticket-hide svg {
+    display: none;
+  }
+}
+
+@container (max-width: 330px) {
+  .ticket-travel svg,
+  .ticket-flip svg {
+    display: none;
+  }
+
+  .ticket-paper {
+    --inset: 3.5cqw;
+  }
+}

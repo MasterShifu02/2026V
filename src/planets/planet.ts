@@ -19,6 +19,7 @@ export type Planet = {
   path: `/${string}`;
   aliases?: readonly `/${string}`[];
   hueShift?: number;
+  ticketNote?: string;
   activities?: readonly Activity[];
   Scene: ComponentType<PlanetProps>;
 };
