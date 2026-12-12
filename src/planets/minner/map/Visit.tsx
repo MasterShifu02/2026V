@@ -49,7 +49,9 @@ function Help() {
       <h2 id="visit-title">På tur med Freia</h2>
       <p>Trykk i snøen eller styr Freia med piltastene eller WASD. Hun finner veien rundt skinnene når du trykker på et sted.</p>
       <p>Velg huset, toget eller spilledåsen. Når Freia er fremme, trykker du igjen eller bruker <kbd>E</kbd>.</p>
-      <p>Trykk på Freia eller bruk <kbd>K</kbd> for å gi henne litt kos. På perrongen kan du ta henne med på toget eller la toget kjøre alene.</p>
+      <p>Klapp Freia ved å trykke på henne eller på <kbd>K</kbd>. Prøv tre klapp på rad!</p>
+      <p>Trykk på den røde esken for å legge Freia, og to ganger for å vekke henne. Konvolutten ved siden av er brevet fra Adi.</p>
+      <p>På perrongen kan du ta Freia med på toget eller la toget kjøre alene.</p>
     </>
   );
 }

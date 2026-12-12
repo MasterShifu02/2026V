@@ -1,11 +1,12 @@
 import { expect, test, type Page } from "@playwright/test";
+import { rollFrame } from "../src/planets/minner/map/petting";
 import { Walk } from "../src/planets/minner/map/walk";
-import { canWalk, clearLine, places, start, track, world } from "../src/planets/minner/map/world";
+import { bed, canWalk, clearLine, places, start, track, world } from "../src/planets/minner/map/world";
 import { onTrain, passenger, trainAngle, tripDuration } from "../src/planets/minner/map/train";
 
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 
-async function enter(page: Page) {
+async function arrive(page: Page) {
   // The full code, quiz and ticket flow is covered by journey.spec.ts.
   await page.addInitScript(() => {
     sessionStorage.setItem("ani_site_access", "granted");
@@ -13,8 +14,21 @@ async function enter(page: Page) {
     localStorage.setItem("ani_music_paused", "true");
   });
   await page.goto("minner");
+}
+
+async function wake(page: Page) {
+  const box = button(page, "Vekk Freia");
+  await box.click();
+  await box.click();
+  await expect(button(page, "Klapp Freia")).toBeVisible();
+}
+
+async function enter(page: Page) {
+  await arrive(page);
+  await page.evaluate(() => localStorage.setItem("ani_minner_freia_gift", "opened"));
   await button(page, "Utforsk Minner").click();
   await expect(page).toHaveURL(/\/minner\/vinterkart$/);
+  await wake(page);
   await expect(button(page, "Slik spiller du")).toBeVisible();
 }
 
@@ -26,6 +40,7 @@ async function takeHouseKey(page: Page) {
 }
 
 test("alle stopp kan nås fra hverandre uten å krysse spor, lykter eller skog", () => {
+  expect(canWalk(bed)).toBe(false);
   const points = [start, ...Object.values(places).map(place => place.stop)];
   for (const from of points) {
     for (const to of points) {
@@ -103,6 +118,130 @@ test("katten lander på samme sted etter turen og følger vogna gjennom begge sv
   expect(passenger(tripDuration / 2, dock, false).position.y).toBeLessThan(track.y);
 });
 
+test("tre klapp på rad får Freia til å rulle, mer kos forlenger rullen og bevegelse avbryter den", () => {
+  const freia = new Walk();
+  const pose = (time: number) => rollFrame(freia.petting, time, true);
+  freia.pet(0);
+  freia.pet(2);
+  freia.pet(2.4);
+  expect(pose(2.5)).toBeUndefined();
+  freia.pet(2.8);
+  expect(pose(2.8)).toBe(0);
+  expect(pose(3.6)).toBeGreaterThanOrEqual(5);
+  expect(rollFrame(freia.petting, 3, false)).toBe(5);
+  const before = pose(4.4);
+  freia.pet(4.4);
+  expect(pose(4.4)).toBe(before);
+  expect(pose(6.1)).toBeGreaterThanOrEqual(5);
+  const sittingUp = pose(7.3);
+  expect(sittingUp).toBeLessThan(5);
+  freia.pet(7.3);
+  expect(pose(7.3)).toBe(sittingUp);
+  expect(pose(10.6)).toBeUndefined();
+  expect(freia.position).toEqual(start);
+  freia.pet(11);
+  expect(pose(11)).toBeUndefined();
+  freia.pet(11.3);
+  freia.pet(11.5);
+  expect(pose(12)).toBeDefined();
+  freia.go(places.train.stop);
+  freia.advance(.04, 12);
+  expect(pose(12)).toBeUndefined();
+  expect(freia.moving).toBe(true);
+  freia.pet(12.2);
+  expect(pose(12.2)).toBeUndefined();
+});
+
+test("gaven åpnes på fem trykk, så får Ani brevet og kan styre Freia", async ({ page }) => {
+  await arrive(page);
+  await expect(page.getByRole("img", { name: /rød julegave/ })).toBeVisible();
+  await button(page, "Utforsk Minner").click();
+  const gift = button(page, "Åpne gaven til Ani");
+  const pet = button(page, "Klapp Freia");
+  const stage = page.locator(".winter__stage");
+  await expect(gift).toBeVisible();
+  const width = (await stage.boundingBox())!.width;
+  await page.keyboard.press("k");
+  await page.keyboard.press("ArrowUp");
+  await page.keyboard.press("e");
+  await expect(pet).toHaveCount(0);
+  await expect(button(page, "Huset")).toHaveCount(0);
+  await gift.click();
+  await expect.poll(async () => (await stage.boundingBox())!.width).toBeGreaterThan(width * 1.5);
+  await gift.click();
+  await gift.press("Enter");
+  await expect(page.getByRole("status")).toContainText("pote");
+  await gift.press("Space");
+  await expect(page.getByRole("status")).toContainText("blå øyne");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  expect(await page.evaluate(() => localStorage.getItem("ani_minner_freia_gift"))).toBeNull();
+  await gift.click();
+  const letter = page.getByRole("dialog", { name: "Brev fra Adi til Ani" });
+  await expect(letter).toContainText("fjordene ved Bergen");
+  await expect(letter).toContainText("Jeg skulle egentlig bare sende deg skjerfet.");
+  await expect(pet).toHaveCount(0);
+  await letter.getByText("Din Adi").click();
+  await expect(pet).toBeVisible();
+  await expect.poll(async () => (await stage.boundingBox())!.width).toBeCloseTo(width, 0);
+  await pet.click({ clickCount: 3 });
+  await expect(pet).toHaveAttribute("data-rolling", "");
+  await page.goto("minner");
+  await expect(page.getByRole("img", { name: /Sibirkatten Freia/ })).toBeVisible();
+  await button(page, "Utforsk Minner").click();
+  await expect(button(page, "Vekk Freia")).toBeVisible();
+  await expect(gift).toHaveCount(0);
+  await expect(letter).toHaveCount(0);
+});
+
+test("Freia kan legge seg igjen, og brevet forstyrrer verken søvn eller oppvåkning", async ({ page }) => {
+  await enter(page);
+  const bedButton = button(page, "Legg Freia i esken");
+  const wakeButton = button(page, "Vekk Freia");
+  const pet = button(page, "Klapp Freia");
+  const envelope = button(page, "Les brevet fra Adi");
+  await envelope.click();
+  await expect(page.getByRole("dialog")).toContainText("Gi henne tre klapp");
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(pet).toBeVisible();
+  await button(page, "Toget").click();
+  await expect(button(page, "Besøk perrongen")).toBeVisible();
+  await bedButton.click();
+  await page.keyboard.press("Escape");
+  await expect(pet).toBeVisible();
+  await bedButton.click();
+  await expect(wakeButton).toBeVisible();
+  await expect(pet).toHaveCount(0);
+  await wakeButton.press("Enter");
+  await expect(page.getByRole("status")).toContainText("gjesper");
+  await envelope.click();
+  await button(page, "Brett sammen brevet fra Adi").click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(wakeButton).toBeVisible();
+  await expect(button(page, "Huset")).toHaveCount(0);
+  await wakeButton.press("Space");
+  await expect(pet).toBeVisible();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await page.reload();
+  await expect(wakeButton).toBeVisible();
+  await wakeButton.click();
+  await expect(pet).toHaveCount(0);
+  await wakeButton.click();
+  await expect(pet).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem("ani_music_paused"))).toBe("true");
+});
+
+test("klikk og K kan kombineres for å klappe Freia", async ({ page }) => {
+  await enter(page);
+  const pet = button(page, "Klapp Freia");
+  await pet.click({ clickCount: 2 });
+  await expect(pet).not.toHaveAttribute("data-rolling", "");
+  await page.keyboard.press("k");
+  await expect(pet).toHaveAttribute("data-rolling", "");
+  await page.keyboard.press("Escape");
+  await expect(pet).not.toHaveAttribute("data-rolling", "");
+});
+
 test("Freia kan få kos og bli med toget, og kontrollene virker igjen etter turen", async ({ page }) => {
   await enter(page);
   const pet = button(page, "Klapp Freia");
@@ -147,6 +286,7 @@ test("puslespillet lagrer brikker, låser riktig plass og tenner lysene på huse
   await expect(puzzle.locator("button:disabled")).toHaveCount(1);
   await button(page, "Lukk").click();
   await page.reload();
+  await wake(page);
   await button(page, "Huset").click();
   await button(page, "Gå inn i huset").click();
   await expect(puzzle.locator("button:disabled")).toHaveCount(1);
@@ -186,6 +326,7 @@ test("Ani kan gå til toget, sende det av sted og besøke huset uten å miste po
   await expect(page.getByRole("heading", { name: "På tur med Freia" })).toBeVisible();
   await button(page, "Lukk").click();
   await page.reload();
+  await wake(page);
   await expect(button(page, "Huset")).toBeVisible();
   expect(await page.evaluate(() => localStorage.getItem("ani_music_paused"))).toBe("true");
   await button(page, "Tilbake til universet").click();
@@ -268,6 +409,7 @@ test("brevet er lesbart også uten lyd og historien kan leses på nytt etter oml
   await expect(dialog).toContainText("julegave til Ani");
   await expect(button(page, "Sett inn nøkkelen")).toBeVisible();
   await page.reload();
+  await wake(page);
   await open();
   await expect(dialog).not.toContainText("julegave til Ani");
   await button(page, "Les historien").click();
@@ -320,6 +462,7 @@ test("favorittsokken gir nøkkelen, og først når Ani setter den inn åpnes skr
   await expect(button(page, "Stopp melodien")).toHaveCount(0);
   await expect(letter.locator(".letter__reason")).toHaveCount(0);
   await page.reload();
+  await wake(page);
   await button(page, "Spilledåsen").click();
   await button(page, "Åpne spilledåsen").click();
   await expect(insert).toHaveCount(0);
@@ -328,6 +471,17 @@ test("favorittsokken gir nøkkelen, og først når Ani setter den inn åpnes skr
 
 test.describe("berøring", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, reducedMotion: "reduce" });
+
+  test("Freia legger seg på ryggen etter tre trykk og reiser seg selv", async ({ page }) => {
+    await enter(page);
+    const pet = button(page, "Klapp Freia");
+    const sitting = (await pet.boundingBox())!;
+    for (let i = 0; i < 3; i++) await pet.tap();
+    await expect(pet).toHaveAttribute("data-rolling", "");
+    expect((await pet.boundingBox())!.width).toBeGreaterThan(sitting.width);
+    await expect(pet).not.toHaveAttribute("data-rolling", "");
+    expect((await pet.boundingBox())!.width).toBe(sitting.width);
+  });
 
   test("kameraet følger katten til spilledåsen og tilbake fra kanten", async ({ page }) => {
     await enter(page);
@@ -385,5 +539,37 @@ test.describe("berøring", () => {
     await expect(page.getByRole("button", { pressed: true })).toHaveCount(0);
     await button(page, "Lukk").tap();
     await expect(button(page, "Gå inn i huset")).toBeVisible();
+  });
+
+  test("gaven, brevet og oppvåkningen virker med berøring og redusert bevegelse", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 844 });
+    await arrive(page);
+    await button(page, "Utforsk Minner").tap();
+    for (let i = 0; i < 5; i++) await button(page, "Åpne gaven til Ani").tap();
+    const letter = button(page, "Brett sammen brevet fra Adi");
+    await expect(letter).toBeVisible();
+    await expect(letter).toHaveCSS("animation-name", "none");
+    await letter.tap();
+    await expect(button(page, "Klapp Freia")).toBeVisible();
+    const envelope = button(page, "Les brevet fra Adi");
+    await expect(envelope).toBeInViewport({ ratio: .99 });
+    await envelope.tap();
+    await letter.tap();
+    await button(page, "Legg Freia i esken").tap();
+    await button(page, "Vekk Freia").tap();
+    await button(page, "Vekk Freia").tap();
+    await expect(button(page, "Klapp Freia")).toBeVisible();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+  });
+
+  test("snarveien fører Freia tilbake til esken uten å legge henne", async ({ page }) => {
+    await enter(page);
+    await button(page, "Spilledåsen").tap();
+    await expect(button(page, "Åpne spilledåsen")).toBeVisible({ timeout: 8000 });
+    await button(page, "Gå tilbake til esken").tap();
+    await expect(button(page, "Les brevet fra Adi")).toBeInViewport({ ratio: .99, timeout: 8000 });
+    await expect(button(page, "Klapp Freia")).toBeVisible();
+    await button(page, "Legg Freia i esken").tap();
+    await expect(button(page, "Vekk Freia")).toBeVisible();
   });
 });

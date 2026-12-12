@@ -50,7 +50,7 @@
   }
 }
 
-.winter__stage > canvas {
+.winter__stage > .winter__world {
   left: 50%;
   transform: translateX(-50%);
   width: auto;
@@ -76,7 +76,7 @@
   border-radius: 8px;
 }
 
-.winter__cat {
+.winter__cat, .winter__gift {
   position: absolute;
   width: max(44px, 5.6%);
   height: max(44px, 7.6%);
@@ -87,7 +87,29 @@
   background: transparent;
 }
 
-.winter[data-riding="true"] canvas { pointer-events: none; }
+.winter__gift {
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 14px;
+}
+
+/* The letter is 82 map pixels left of the box. Keep their hit areas separate. */
+@media (max-height: 600px) {
+  .winter__gift { min-width: 7.25dvh; }
+}
+
+.winter__voice {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+}
+
+.winter__cat[data-rolling] {
+  width: max(58px, 8.2%);
+  border-radius: 32%;
+}
 
 .winter__spot span,
 .winter__edge,
@@ -153,6 +175,10 @@
   padding: 10px 16px;
   font-size: .88rem;
   animation: winter-hint 6s both;
+}
+
+.winter__nudge > span {
+  animation-delay: 3s;
 }
 
 .winter__prompt button {
