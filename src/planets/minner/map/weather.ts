@@ -26,6 +26,43 @@ export function steam(c: Pen, x: number, y: number, time: number, speed: number)
   c.restore();
 }
 
+// The porch follows the eaves in winter.webp. Each length of wire sags between hooks.
+export function drawGarland(c: Pen, time: number) {
+  c.save();
+  const hooks = [[387, 164], [492, 164], [545, 124], [601, 164], [698, 164]];
+  const bulbs = ["#ffe48d", "#ff8778", "#d2f8fa"];
+  for (let i = 1; i < hooks.length; i++) {
+    const [ax, ay] = hooks[i - 1], [bx, by] = hooks[i];
+    const sag = ay === by ? 12 : 5;
+    c.beginPath();
+    c.moveTo(ax, ay);
+    c.quadraticCurveTo((ax + bx) / 2, (ay + by) / 2 + sag, bx, by);
+    c.strokeStyle = "#4b202c";
+    c.lineWidth = 2;
+    c.stroke();
+    const count = Math.round(Math.hypot(bx - ax, by - ay) / 13);
+    for (let j = 0; j < count; j++) {
+      const t = j / count;
+      const x = Math.round(ax + t * (bx - ax));
+      const y = Math.round(ay + t * (by - ay) + 2 * sag * t * (1 - t)) + 3;
+      const color = bulbs[(i + j) % bulbs.length];
+      glow(c, x, y, 11 + Math.sin(time * 2 + x) * 3, color);
+      c.fillStyle = color;
+      c.fillRect(x - 3, y - 3, 6, 7);
+      c.fillStyle = "#fff8df";
+      c.fillRect(x - 1, y - 2, 3, 4);
+    }
+  }
+  glow(c, 545, 150, 26, "#ff483a");
+  c.fillStyle = "#ffb293";
+  c.fillRect(535, 144, 8, 7);
+  c.fillRect(547, 144, 8, 7);
+  c.fillRect(538, 148, 14, 6);
+  c.fillRect(541, 154, 8, 3);
+  c.fillRect(543, 157, 4, 2);
+  c.restore();
+}
+
 export function drawLights(c: Pen, t: number) {
   steam(c, 667, 40, t, .5);
   c.save();

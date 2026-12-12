@@ -20,8 +20,8 @@ export const places: Record<Place, {
   },
   train: {
     name: "Toget", action: "Besøk perrongen",
-    stop: { x: 670, y: 855 }, face: "north",
-    hit: { x: 548, y: 769, width: 238, height: 56 }
+    stop: { x: 670, y: 886 }, face: "north",
+    hit: { x: 548, y: 748, width: 238, height: 77 }
   },
   box: {
     name: "Spilledåsen", action: "Åpne spilledåsen",
