@@ -12,20 +12,33 @@ type VisitProps = {
   panel: Panel;
   box: MusicBoxLock;
   running: boolean;
+  powered: boolean;
   depart: (ride: boolean) => void;
   onSolved: () => void;
   walkTo: (id: Place) => void;
   close: () => void;
 };
 
-function Platform({ running, depart }: Pick<VisitProps, "running" | "depart">) {
+function Platform({ running, powered, depart }: Pick<VisitProps, "running" | "powered" | "depart">) {
   const preview = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const c = preview.current?.getContext("2d");
     if (!c) return;
     c.setTransform(1, 0, 0, 1, -460, -608);
-    drawTrain(c, trainAngle(0), .5);
-  }, []);
+    drawTrain(c, trainAngle(0), .5, { engineOn: powered, warmth: powered ? 1 : 0 });
+  }, [powered]);
+  if (!powered) return (
+    <>
+      <p className="visit__label">Est. 1896</p>
+      <h2 id="visit-title">The Memory Express</h2>
+      <canvas ref={preview} className="visit__train" width="434" height="186" aria-hidden />
+      <blockquote className="visit__plaque">
+        This world runs on memories.<br />When the last train returns,<br />so will the light.
+        <cite>— Adi</cite>
+      </blockquote>
+      <button type="button" className="visit__action" onClick={() => depart(true)}>Ta med Freia</button>
+    </>
+  );
   return (
     <>
       <p className="visit__label">Perrongen</p>
@@ -42,7 +55,7 @@ function Platform({ running, depart }: Pick<VisitProps, "running" | "depart">) {
   );
 }
 
-function Help() {
+function Help({ powered }: { powered: boolean }) {
   return (
     <>
       <div className="visit__freia" role="img" aria-label="Freia, en støvgrå sibirkatt med blå øyne og rødt skjerf" />
@@ -51,12 +64,13 @@ function Help() {
       <p>Velg huset, toget eller spilledåsen. Når Freia er fremme, trykker du igjen eller bruker <kbd>E</kbd>.</p>
       <p>Klapp Freia ved å trykke på henne eller på <kbd>K</kbd>. Prøv tre klapp på rad!</p>
       <p>Trykk på den røde esken for å legge Freia, og to ganger for å vekke henne. Konvolutten ved siden av er brevet fra Adi.</p>
-      <p>På perrongen kan du ta Freia med på toget eller la toget kjøre alene.</p>
+      <p>{powered ? "På perrongen kan du ta Freia med på toget eller la toget kjøre alene."
+        : "Kjør en hel runde rundt juletreet med Freia for å få strømmen tilbake og låse opp huset."}</p>
     </>
   );
 }
 
-export function Visit({ panel, box, running, depart, close, onSolved, walkTo }: VisitProps) {
+export function Visit({ panel, box, powered, running, depart, close, onSolved, walkTo }: VisitProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const element = dialog.current!;
@@ -69,14 +83,18 @@ export function Visit({ panel, box, running, depart, close, onSolved, walkTo }: 
       onClick={event => { if (event.target === event.currentTarget) close(); }}>
       <div className="visit__inside">
         <button type="button" className="visit__close" aria-label="Lukk" onClick={close}>×</button>
-        {panel === "house" && (
+        {panel === "house" && !powered && <>
+          <h2 id="visit-title">Huset er låst</h2>
+          <p>Strømmen er borte. Kanskje Freia kan få i gang toget?</p>
+        </>}
+        {panel === "house" && powered && (
           <PhotoPuzzle onSolved={onSolved}>
             <HouseKey unlocked={box.unlocked} goToBox={() => walkTo("box")} />
           </PhotoPuzzle>
         )}
-        {panel === "train" && <Platform running={running} depart={depart} />}
+        {panel === "train" && <Platform running={running} powered={powered} depart={depart} />}
         {panel === "box" && <MusicBox {...box} />}
-        {panel === "help" && <Help />}
+        {panel === "help" && <Help powered={powered} />}
       </div>
     </dialog>
   );

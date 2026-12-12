@@ -2,8 +2,9 @@ import { withBase } from "../../../shared/basePath";
 import type { Frame, Journey } from "../../../universe/travel/journey";
 import { mix, smooth } from "../../../universe/travel/light";
 import { nightSky } from "../../../universe/travel/nightSky";
-import { hasOpenedGift } from "../giftProgress";
-import { globe } from "./globe";
+import { giftProgress, powerProgress } from "../progress";
+import { globe, type GlobeView } from "./globe";
+import { landscapeUrl, loadNight } from "../map/night";
 import { landing } from "./landing";
 import { mysteryFor, mysteryInSky, starlight, type Mystery } from "./mysteries";
 import { railway } from "./railway";
@@ -48,7 +49,7 @@ function surprise(opened: boolean) {
 
 function space(
   frame: Frame,
-  landscape: HTMLImageElement,
+  landscape: GlobeView,
   portrait: HTMLImageElement,
   visitor: Visitor,
   mystery?: Mystery
@@ -85,14 +86,17 @@ function space(
 }
 
 export function winterJourney(path: string): Journey {
-  const opened = hasOpenedGift();
+  const opened = giftProgress.reached();
   const { message, visitor, mystery } = surprise(opened);
-  const landscape = new Image(),
-    portrait = new Image();
-  landscape.src = withBase("/images/worlds/minner/winter.webp");
+  const landscape: GlobeView = { powered: powerProgress.reached(), day: new Image() };
+  if (landscape.powered) landscape.day.src = landscapeUrl;
+  else void loadNight().then(night => { landscape.night = night; }).catch(() => {
+    // WinterMap owns the retry controls if a map asset failed to load.
+  });
+  const portrait = new Image();
   portrait.src = withBase("/images/worlds/minner/freia-sit.webp");
   // Keep the one-second stamp in real time. Camera and sound share cues
-  // from 1 to 10 so the house lights up on the same note in both cuts.
+  // from 1 to 10 so the first light appears on the same note in both cuts.
   const duration = firstTrip() ? 18 : 12;
   const lastCue = 10;
   const cloudCover = 8.73;

@@ -1,13 +1,16 @@
 import type { Frame } from "../../../universe/travel/journey";
 import { dot, glow, mix, random, smooth, star, tau } from "../../../universe/travel/light";
 import { drawTrain, trainAngle } from "../map/train";
+import { lastLamp, type Night } from "../map/night";
 import { drawLights } from "../map/weather";
 import { track, world } from "../map/world";
 
 const rng = random(867);
 const snow = Array.from({ length: 120 }, () => ({ x: rng() * 2 - 1, y: rng(), r: rng() }));
 
-export function globe({ c, w, h, time: t }: Frame, landscape: HTMLImageElement) {
+export type GlobeView = { powered: boolean; day: HTMLImageElement; night?: Night };
+
+export function globe({ c, w, h, time: t }: Frame, { powered, day, night }: GlobeView) {
   if (t < 6.46) return;
   const size = Math.min(w, h);
   const house = smooth(6.78, 7.38, t);
@@ -16,8 +19,9 @@ export function globe({ c, w, h, time: t }: Frame, landscape: HTMLImageElement) 
   const dive = smooth(7.99, 9.02, t);
   const r = (size * (0.051 + 0.117 * house + 0.112 * smooth(7.23, 8.07, t))) / (1 - 0.92 * dive);
   const k = (2 * r) / world.height;
-  const lightX = (634 - track.x) * k;
-  const lightY = (209 - track.y) * k;
+  const [xLight, yLight] = powered ? [634, 209] : lastLamp;
+  const lightX = (xLight - track.x) * k;
+  const lightY = (yLight - track.y) * k;
   c.save();
   c.translate(mix(w * 0.561, w * 0.5, dive), mix(h * 0.414, h * 0.5, dive));
   glow(c, 0, 0, 1.85 * r, "#5585cc", 0.48 * emerge);
@@ -26,23 +30,27 @@ export function globe({ c, w, h, time: t }: Frame, landscape: HTMLImageElement) 
   c.beginPath();
   c.arc(0, 0, r, 0, tau);
   c.clip();
-  if (landscape.naturalWidth && house > 0) {
+  const landscape = powered && day.naturalWidth ? day : night?.background;
+  if (landscape && house > 0) {
     c.save();
     c.scale(k, k);
     c.translate(-track.x, -track.y);
     c.drawImage(landscape, 0, 0);
-    drawLights(c, t);
-    drawTrain(c, trainAngle(10.27 + (t - 6.74) * 1.83), t);
+    if (powered) drawLights(c, t);
+    else night?.lights(c, t, 0);
+    drawTrain(c, trainAngle(powered ? 10.27 + (t - 6.74) * 1.83 : 0), t, {
+      engineOn: powered,
+      warmth: powered ? 1 : 0
+    });
     c.restore();
 
-    // Grow the visible patch outwards from the actual right-hand window.
-    // The house is followed by the tree, then the moving train below it.
+    // Follow the last lantern until the first full lap restores the house.
     const radius = r * (0.01 + 0.54 * house + 1.75 * reveal);
-    const night = c.createRadialGradient(lightX, lightY, radius * 0.3, lightX, lightY, radius);
-    night.addColorStop(0, "#11111100");
-    night.addColorStop(0.66, "#111111a6");
-    night.addColorStop(1, "#111111");
-    c.fillStyle = night;
+    const shade = c.createRadialGradient(lightX, lightY, radius * 0.3, lightX, lightY, radius);
+    shade.addColorStop(0, "#11111100");
+    shade.addColorStop(0.66, "#111111a6");
+    shade.addColorStop(1, "#111111");
+    c.fillStyle = shade;
     c.globalAlpha = 1 - smooth(7.5, 7.92, t);
     c.fillRect(-r, -r, r * 2, r * 2);
     c.globalAlpha = 1;

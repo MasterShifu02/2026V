@@ -1,13 +1,14 @@
 import type { GiftScene } from "./gift/useGift";
 import { bed, envelope, start, world } from "./world";
 
-function targetView(gift: GiftScene, halfWidth: number, followX: number, time: number) {
+function targetView(gift: GiftScene, halfWidth: number, followX: number, time: number, closeUp: boolean) {
   const { phase, since, taps } = gift;
   const sleeping = phase === "sleeping" || phase === "settling" || (phase === "waking" && time - since < .53);
   const opening = phase === "opening" || (phase === "wrapped" && taps > 0);
   // Keep the envelope and the jump in view even in portrait orientation.
-  const zoom = Math.max(1, Math.min(halfWidth / 124, sleeping ? 2.65 : opening ? 2.95 : 1));
-  const shift = Math.min(85, Math.max(0, start.x - envelope.x + 42 - halfWidth));
+  const zoom = Math.max(1, Math.min(halfWidth / 124, sleeping ? 2.65 : opening ? 2.95 : closeUp ? 1.42 : 1));
+  // Frame the lantern to the left of the envelope on small phones.
+  const shift = Math.min(85, Math.max(0, start.x - envelope.x + 110 - halfWidth));
   const walkingFocus = followX - shift * Math.max(0, 1 - Math.abs(followX - start.x) / 125);
   const focus = sleeping ? bed.x : opening ? start.x : walkingFocus;
   const edge = halfWidth / zoom;
@@ -22,8 +23,8 @@ export class Camera {
 
   // Tapping again during a zoom should not restart it. Ordinary walks follow
   // the cat continuously instead of starting a new transition on each step.
-  update(gift: GiftScene, halfWidth: number, followX: number, time: number, dt: number, instant: boolean) {
-    const target = targetView(gift, halfWidth, followX, time);
+  update(gift: GiftScene, halfWidth: number, followX: number, time: number, dt: number, instant: boolean, closeUp: boolean) {
+    const target = targetView(gift, halfWidth, followX, time, closeUp);
     if (target.zoom !== this.targetZoom) {
       this.from = { x: this.x, zoom: this.zoom, time };
       this.targetZoom = target.zoom;

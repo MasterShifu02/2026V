@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { dawnDuration, firstReturn, Railway } from "../src/planets/minner/map/railway";
 import { rollFrame } from "../src/planets/minner/map/petting";
 import { Walk } from "../src/planets/minner/map/walk";
 import { bed, canWalk, clearLine, places, start, track, world } from "../src/planets/minner/map/world";
@@ -29,6 +30,12 @@ async function enter(page: Page) {
   await expect(page).toHaveURL(/\/minner\/vinterkart$/);
   await wake(page);
   await expect(button(page, "Slik spiller du")).toBeVisible();
+}
+
+// Independent activities can resume from the saved state after the first lap.
+async function enterPowered(page: Page) {
+  await page.addInitScript(() => localStorage.setItem("ani_minner_power", "restored"));
+  await enter(page);
 }
 
 async function takeHouseKey(page: Page) {
@@ -237,8 +244,71 @@ test("klikk og K kan kombineres for å klappe Freia", async ({ page }) => {
   await expect(pet).not.toHaveAttribute("data-rolling", "");
 });
 
-test("Freia kan få kos og bli med toget, og kontrollene virker igjen etter turen", async ({ page }) => {
+test("bare en hel første runde kan tenne lysene", () => {
+  const train = new Railway(false);
+  const quiet = () => {};
+  train.depart(false);
+  expect(train.phase).toBe("dormant");
+  train.startFirstLap();
+  const start = train.angle;
+  train.advance(firstReturn - .01, quiet);
+  expect(train.phase).toBe("restoring");
+  expect(train.angle - start).toBeLessThan(Math.PI * 2);
+  expect(train.warmth).toBe(0);
+  train.stop();
+  expect(train.phase).toBe("dormant");
+  expect(train.engineOn).toBe(false);
+  train.startFirstLap();
+  train.advance(firstReturn, quiet);
+  expect(train.angle - start).toBeCloseTo(Math.PI * 2);
+  expect(train.phase).toBe("awakening");
+  train.advance(dawnDuration, quiet);
+  expect(train.phase).toBe("powered");
+  train.depart(false);
+  train.stop();
+  expect(train.powered).toBe(true);
+});
+
+test("låst hus gir ingen nøkkel, heller ikke etter en avbrutt tur", async ({ page }) => {
   await enter(page);
+  await button(page, "Toget").click();
+  await button(page, "Besøk perrongen").click();
+  await expect(button(page, "Kjør en runde")).toHaveCount(0);
+  await button(page, "Ta med Freia").click();
+  await expect(button(page, "Avslutt turen")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await button(page, "Huset").click();
+  await expect(button(page, "Prøv døra")).toBeVisible({ timeout: 9000 });
+  await page.keyboard.press("e");
+  await expect(page.getByRole("heading", { name: "Huset er låst" })).toBeVisible();
+  await expect(page.getByRole("group", { name: "Bildepuslespill" })).toHaveCount(0);
+  expect(await page.evaluate(() => sessionStorage.getItem("ani_minner_music_box_key"))).toBeNull();
+  expect(await page.evaluate(() => localStorage.getItem("ani_minner_power"))).toBeNull();
+});
+
+test("Freias første runde åpner huset og strømmen forblir på når hun våkner igjen", async ({ page }) => {
+  test.setTimeout(65000);
+  await enter(page);
+  const map = page.locator(".winter");
+  await expect(map).toHaveAttribute("data-phase", "dormant");
+  await button(page, "Toget").click();
+  await button(page, "Besøk perrongen").click();
+  await button(page, "Ta med Freia").click();
+  await expect(map).toHaveAttribute("data-phase", "restoring");
+  await expect(button(page, "Klapp Freia")).toHaveCount(0);
+  await expect(map).toHaveAttribute("data-phase", "awakening", { timeout: 31000 });
+  expect(await page.evaluate(() => localStorage.getItem("ani_minner_power"))).toBe("restored");
+  await expect(map).toHaveAttribute("data-phase", "powered", { timeout: 11000 });
+  await button(page, "Besøk perrongen").click();
+  await expect(button(page, "Kjør en runde")).toBeVisible();
+  await page.reload();
+  await wake(page);
+  await expect(map).toHaveAttribute("data-phase", "powered");
+  await takeHouseKey(page);
+});
+
+test("Freia kan få kos og bli med toget, og kontrollene virker igjen etter turen", async ({ page }) => {
+  await enterPowered(page);
   const pet = button(page, "Klapp Freia");
   const hint = page.getByText("Trykk i snøen for å gå med Freia");
   await expect(hint).toBeVisible();
@@ -260,7 +330,7 @@ test("Freia kan få kos og bli med toget, og kontrollene virker igjen etter ture
 });
 
 test("puslespillet lagrer brikker, låser riktig plass og tenner lysene på huset", async ({ page }) => {
-  await enter(page);
+  await enterPowered(page);
   await button(page, "Huset").click();
   await button(page, "Gå inn i huset").click();
   const puzzle = page.getByRole("group", { name: "Bildepuslespill" });
@@ -295,7 +365,7 @@ test("puslespillet lagrer brikker, låser riktig plass og tenner lysene på huse
 });
 
 test("Ani kan gå til toget, sende det av sted og besøke huset uten å miste posisjonen", async ({ page }) => {
-  await enter(page);
+  await enterPowered(page);
   const rect = (await page.locator(".winter__stage").boundingBox())!;
   const click = (x: number, y: number) => page.mouse.click(
     rect.x + x / world.width * rect.width, rect.y + y / world.height * rect.height
@@ -329,7 +399,7 @@ test("Ani kan gå til toget, sende det av sted og besøke huset uten å miste po
 });
 
 test("messingnøkkelen husker halve omdreininger og avslører brevet først ved full opptrekking", async ({ page }) => {
-  await enter(page);
+  await enterPowered(page);
   await takeHouseKey(page);
   await button(page, "Spilledåsen").click();
   await button(page, "Åpne spilledåsen").click();
@@ -393,7 +463,7 @@ test("messingnøkkelen husker halve omdreininger og avslører brevet først ved 
 
 test("brevet er lesbart også uten lyd og historien kan leses på nytt etter omlasting", async ({ page }) => {
   await page.addInitScript(() => Object.defineProperty(window, "AudioContext", { value: undefined }));
-  await enter(page);
+  await enterPowered(page);
   const open = async () => {
     await button(page, "Spilledåsen").click();
     await button(page, "Åpne spilledåsen").click();
@@ -417,7 +487,7 @@ test("brevet er lesbart også uten lyd og historien kan leses på nytt etter oml
 });
 
 test("favorittsokken gir nøkkelen, og først når Ani setter den inn åpnes skrinet", async ({ page }) => {
-  await enter(page);
+  await enterPowered(page);
   await button(page, "Spilledåsen").click();
   await button(page, "Åpne spilledåsen").click();
   const dialog = page.getByRole("dialog");
@@ -479,7 +549,7 @@ test.describe("berøring", () => {
   });
 
   test("kameraet følger katten til spilledåsen og tilbake fra kanten", async ({ page }) => {
-    await enter(page);
+    await enterPowered(page);
     const stage = page.locator(".winter__stage");
     const before = (await stage.boundingBox())!;
     await button(page, "Spilledåsen").tap();
