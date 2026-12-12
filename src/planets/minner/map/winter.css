@@ -1,0 +1,193 @@
+.winter {
+  --amber: #ffe1a1;
+  position: relative;
+  isolation: isolate;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: #081331;
+  font: 500 1rem/1.4 system-ui, sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.winter__stage {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  height: 100%;
+  aspect-ratio: 1402 / 1122;
+  transform: translateX(-50%);
+  transition: opacity .5s;
+}
+
+.winter__stage > :is(img, canvas) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Continue the forest out to either side on a wide screen. */
+@media (min-aspect-ratio: 5/4) {
+  .winter::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at center, #08133133 35%, #07112bd6 100%),
+      url("/images/worlds/minner/forest.webp") center / auto 100% repeat-x;
+  }
+
+  .winter__stage > img {
+    mask-image: linear-gradient(90deg, transparent, #000 8%, #000 94%, transparent);
+  }
+}
+
+.winter__stage > canvas {
+  left: 50%;
+  transform: translateX(-50%);
+  width: auto;
+  cursor: crosshair;
+}
+
+.winter button, .winter + .universe-return-button {
+  cursor: pointer;
+  font: 600 .88rem/1.3 system-ui, sans-serif;
+  letter-spacing: .01em;
+  color: #fff3da;
+}
+
+.winter button:focus-visible, .winter + .universe-return-button:focus-visible {
+  outline: 3px solid #ffde87;
+  outline-offset: 3px;
+}
+
+.winter__spot {
+  position: absolute;
+  background: none;
+  border: 0;
+  border-radius: 8px;
+}
+
+.winter__spot span,
+.winter__edge,
+.winter__help,
+.winter__prompt > *,
+.winter + .universe-return-button {
+  box-sizing: border-box;
+  border: 1px solid #ffde946b;
+  color: #fff1cb;
+  background: linear-gradient(#1b2343eb, #0a1028f2);
+  border-radius: 10px;
+  box-shadow: 0 3px 12px #0711354d, inset 0 0 0 2px #111732;
+  white-space: nowrap;
+  padding: 10px 16px;
+}
+
+.winter__spot span {
+  opacity: 0;
+  transition: opacity .18s;
+  pointer-events: none;
+  padding: 6px 12px;
+}
+
+.winter__spot:focus-visible span { opacity: 1; }
+@media (hover: hover) {
+  .winter__spot:hover span { opacity: 1; }
+  .winter :is(.winter__help, .winter__edge, .winter__prompt button):hover {
+    border-color: var(--amber);
+    color: var(--amber);
+  }
+}
+
+.winter__edge {
+  position: absolute;
+  transform: translateY(-50%);
+  min-height: 44px;
+  padding: 8px 12px;
+}
+
+.winter__help, .winter + .universe-return-button {
+  position: absolute;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  min-height: 44px;
+}
+
+.winter .winter__help {
+  left: max(14px, env(safe-area-inset-left));
+  padding: 0;
+  width: 44px;
+  font: 600 1.25rem Georgia, serif;
+}
+
+.winter__prompt {
+  position: absolute;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.winter__prompt > span {
+  display: block;
+  padding: 10px 16px;
+  font-size: .88rem;
+  animation: winter-hint 6s both;
+}
+
+.winter__prompt button {
+  pointer-events: auto;
+  min-height: 46px;
+  border-color: var(--amber);
+  animation: winter-appear .25s both;
+}
+
+.winter kbd {
+  margin-left: .5em;
+  padding: .08em .4em;
+  font: 600 .8rem system-ui, sans-serif;
+  border: 1px solid #ffd68f99;
+  border-radius: 4px;
+  color: var(--amber);
+}
+
+@keyframes winter-hint {
+  0%, 100% { opacity: 0; }
+  12%, 86% { opacity: 1; }
+}
+
+@keyframes winter-appear {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 620px) {
+  .winter__prompt {
+    bottom: auto;
+    top: max(14px, env(safe-area-inset-top));
+  }
+  .winter__prompt kbd { display: none; }
+}
+
+@media (max-height: 525px) and (min-width: 621px) {
+  .winter__prompt {
+    left: auto;
+    bottom: auto;
+    right: max(14px, env(safe-area-inset-right));
+    top: max(14px, env(safe-area-inset-top));
+    transform: none;
+  }
+  .winter__prompt kbd { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .winter__stage, .winter__prompt > *, .winter__spot span {
+    animation: none;
+    transition: none;
+  }
+}

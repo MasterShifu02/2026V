@@ -38,6 +38,7 @@ npm run dev
 | `/black-hole` | Spilleren løser gåtene, får universnøkkelen og kommer tilbake til universet. |
 | `/hovedside` | Inngangen til Adi Expedition 33. Her vises først Gestral og deretter kartet. |
 | `/minner` | [Minner](../src/planets/minner/index.tsx) viser ankomstscenen og bruker den samme universnøkkelen som Adi. |
+| `/minner/vinterkart` | **Utforsk Minner** åpner [vinterkartet](memories.md) med katten, toget, huset og spilledåsen. |
 
 ### Planeter og aktiviteter
 

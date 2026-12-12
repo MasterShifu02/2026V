@@ -1,0 +1,92 @@
+import { route } from "./path";
+import { clearLine, distance, places, start, type Direction, type Place, type Point } from "./world";
+
+const arrows = {
+  ArrowLeft: { x: -1, y: 0 }, ArrowRight: { x: 1, y: 0 },
+  ArrowUp: { x: 0, y: -1 }, ArrowDown: { x: 0, y: 1 }
+};
+export const directions: Record<string, Point> = {
+  ...arrows, KeyW: arrows.ArrowUp, KeyA: arrows.ArrowLeft,
+  KeyS: arrows.ArrowDown, KeyD: arrows.ArrowRight
+};
+
+export class Walk {
+  position = { ...start };
+  facing: Direction = "north";
+  moving = false;
+  steps = 0;
+  keys = new Set<string>();
+  prints: (Point & { time: number; angle: number })[] = [];
+  path: Point[] = [];
+  private destination?: Place;
+  private lastPrint = 0;
+
+  go(point: Point, destination?: Place) {
+    this.keys.clear();
+    this.path = route(this.position, point);
+    this.destination = destination;
+    return this.path.length > 0;
+  }
+
+  stop() {
+    this.keys.clear();
+    this.path = [];
+    this.moving = false;
+    this.destination = undefined;
+  }
+
+  advance(dt: number, time: number) {
+    while (this.prints.length && this.prints[0].time < time - 6) this.prints.shift();
+    this.moving = false;
+    const stride = 248 * dt;
+    if (this.keys.size) {
+      this.path = [];
+      this.destination = undefined;
+      let dx = 0, dy = 0;
+      for (const key of this.keys) {
+        dx += directions[key].x;
+        dy += directions[key].y;
+      }
+      const scale = stride / (Math.hypot(dx, dy) || 1);
+      const { x, y } = this.position;
+      const next = { x: x + dx * scale, y: y + dy * scale };
+      // Slide along an obstacle instead of getting stuck on a diagonal step.
+      for (const point of [next, { x: next.x, y }, { x, y: next.y }]) {
+        if (distance(this.position, point) && clearLine(this.position, point)) {
+          this.move(point, time);
+          break;
+        }
+      }
+    } else if (this.path.length) {
+      const next = this.path[0];
+      const { x, y } = this.position;
+      const length = distance(this.position, next);
+      if (length <= stride) {
+        this.move(next, time);
+        this.path.shift();
+        if (!this.path.length && this.destination) this.facing = places[this.destination].face;
+      } else {
+        this.move({ x: x + (next.x - x) * stride / length, y: y + (next.y - y) * stride / length }, time);
+      }
+    }
+  }
+
+  private move(next: Point, time: number) {
+    const dx = next.x - this.position.x;
+    const dy = next.y - this.position.y;
+    const length = Math.hypot(dx, dy);
+    if (!length) return;
+    this.facing = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "east" : "west") : (dy > 0 ? "south" : "north");
+    this.moving = true;
+    this.steps += length;
+    if (this.steps >= this.lastPrint + 23) {
+      this.lastPrint += 23;
+      const side = Math.round(this.lastPrint / 23) % 2 ? 8 : -8;
+      this.prints.push({
+        x: next.x - dy * side / length, y: next.y + dx * side / length,
+        time, angle: Math.atan2(dy, dx)
+      });
+    }
+    this.position = next;
+  }
+}

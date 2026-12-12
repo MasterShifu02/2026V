@@ -61,6 +61,39 @@
   letter-spacing: 0.025em;
 }
 
+.minner__enter {
+  position: absolute;
+  left: 50%;
+  bottom: max(4.5dvh, 24px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+  white-space: nowrap;
+  padding: 0.85em 1.6em;
+  border: 1px solid #ffe0aecc;
+  border-radius: 32px;
+  color: #fff2d7;
+  background: #090e25e6;
+  box-shadow: 0 6px 24px #070c22aa, inset 0 0 18px #ffca8019;
+  font: 600 1rem system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.minner__enter .minner-badge {
+  width: 1.3em;
+  color: #ffda9f;
+}
+
+.minner__enter:is(:hover, :focus-visible) {
+  background: #25203b;
+  box-shadow: 0 0 24px #ffa04755;
+}
+
+@media (max-width: 560px) {
+  .minner__enter { bottom: calc(78px + env(safe-area-inset-bottom)); }
+}
+
 .minner + .universe-return-button {
   opacity: 1;
   border-color: #ffda9f80;

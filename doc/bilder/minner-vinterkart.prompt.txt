@@ -1,0 +1,15 @@
+ImageGen · Minner
+
+Begge bakgrunnene ble laget med minner-vinterkart.png som utgangspunkt.
+Bildene i public/images/worlds/minner er lagret som WebP.
+
+winter.webp
+
+Use case: precise-object-edit. Image 1 is the existing original pixel-art game map. Prepare this exact pixel art as the stationary environment layer for the playable game by erasing only the moving subjects. Localized clean plate edit. Retain exact framing, positions, scale, pixel art resolution, twilight palette and every structure and object except for the specific removals below. Same landscape 5:4 format, full bleed.
+1. Remove the little black cat, its scarf, shadow and all four blue paw prints at bottom center and replace them with continuous clean pale snowy footpath to the bottom edge exactly as around them.
+2. Remove ONLY the entire toy train (locomotive and both wagons), its smoke, glow and shadow, revealing the matching undisturbed snowy ground and the continuing elliptical railroad rails beneath it. The empty track MUST BE a single continuous smooth perfect oval of matching double metal rails with sleepers, complete through the entire front section where the train used to be. Retain the small wooden boarding platform with both lanterns below the track. No trains or wagons anywhere.
+3. Remove the falling white dots of snow in midair and the smoke from the house chimney so these can be animated later. Keep the settled snow on the scenery. Keep the open music box on the right, house, lit tree in center, lamps, trees, snow trail and everything else precisely the same and in the same locations. No characters except the tiny top-hat figurine inside the music box. No new objects or tracks, letters, words, UI, border or overlay.
+
+forest.webp
+
+Use case: precise-object-edit. Edit this original winter pixel art map to make a matching forest-only background layer. Keep ONLY the snowy blue spruce trees and dark blue woodland snow from the outer edges of Image 1, then extend those forest borders to completely cover EVERY part of the canvas with an unbroken expanse of snowy twilight evergreen forest. Replace everything else. The entire frame must be made up of the same distant evergreen forest edge, snowy dark blue fir trees from left edge to right edge and top to bottom edge. A dense, evenly varied pattern of many many overlapping trees like the ones along the top-left border; slightly irregular little gaps deep navy-blue between the tree trunks with small clumps of twigs or snowy rocks. No clearing at all. No lights, no orange tones, no track, no tree decorations, no paths, no animals, no lamps, no houses, no music box, no railway, no characters, no text, no UI, no falling snow. Preserve the reference's rich, dark indigo and cool powdery periwinkle blue palette as at the upper left edge. Strictly preserve the top-down camera view and the original pixel art style and scale. Each fir occupies only 8 to 14 percent of the frame width, and 16 to 25 percent of the frame height. At least 60 snow-laden firs. No horizon, no perspective. Full bleed. Landscape 5:4.
