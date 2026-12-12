@@ -1,6 +1,8 @@
 import { route } from "./path";
 import { clearLine, distance, places, start, type Direction, type Place, type Point } from "./world";
 
+export const printSpacing = 23;
+
 const arrows = {
   ArrowLeft: { x: -1, y: 0 }, ArrowRight: { x: 1, y: 0 },
   ArrowUp: { x: 0, y: -1 }, ArrowDown: { x: 0, y: 1 }
@@ -12,7 +14,7 @@ export const directions: Record<string, Point> = {
 
 export class Walk {
   position = { ...start };
-  facing: Direction = "north";
+  facing: Direction = "south";
   moving = false;
   lastPet = -Infinity;
   steps = 0;
@@ -20,12 +22,14 @@ export class Walk {
   prints: (Point & { time: number; angle: number })[] = [];
   path: Point[] = [];
   private destination?: Place;
+  private onArrival?: () => void;
   private lastPrint = 0;
 
-  go(point: Point, destination?: Place) {
+  go(point: Point, destination?: Place, onArrival?: () => void) {
     this.keys.clear();
     this.path = route(this.position, point);
     this.destination = destination;
+    this.onArrival = onArrival;
     return this.path.length > 0;
   }
 
@@ -41,6 +45,7 @@ export class Walk {
     this.moving = false;
     this.lastPet = -Infinity;
     this.destination = undefined;
+    this.onArrival = undefined;
   }
 
   advance(dt: number, time: number) {
@@ -50,6 +55,7 @@ export class Walk {
     if (this.keys.size) {
       this.path = [];
       this.destination = undefined;
+      this.onArrival = undefined;
       let dx = 0, dy = 0;
       for (const key of this.keys) {
         dx += directions[key].x;
@@ -72,7 +78,12 @@ export class Walk {
       if (length <= stride) {
         this.move(next, time);
         this.path.shift();
-        if (!this.path.length && this.destination) this.facing = places[this.destination].face;
+        if (!this.path.length) {
+          if (this.destination) this.facing = places[this.destination].face;
+          const arrive = this.onArrival;
+          this.onArrival = undefined;
+          arrive?.();
+        }
       } else {
         this.move({ x: x + (next.x - x) * stride / length, y: y + (next.y - y) * stride / length }, time);
       }
@@ -88,9 +99,9 @@ export class Walk {
     this.facing = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "east" : "west") : (dy > 0 ? "south" : "north");
     this.moving = true;
     this.steps += length;
-    if (this.steps >= this.lastPrint + 23) {
-      this.lastPrint += 23;
-      const side = Math.round(this.lastPrint / 23) % 2 ? 8 : -8;
+    if (this.steps >= this.lastPrint + printSpacing) {
+      this.lastPrint += printSpacing;
+      const side = (this.lastPrint / printSpacing) % 2 ? 8 : -8;
       this.prints.push({
         x: next.x - dy * side / length, y: next.y + dx * side / length,
         time, angle: Math.atan2(dy, dx)

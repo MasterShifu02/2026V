@@ -4,16 +4,18 @@ dialog.visit--house {
 
 .visit--house .visit__inside {
   grid-template-columns: minmax(0, 1fr);
-  padding-inline: clamp(12px, 3.5vw, 26px);
+  padding: 22px clamp(12px, 3.5vw, 26px);
+  gap: 10px;
 }
 
-.puzzle {
+.visit--house .puzzle {
   position: relative;
-  width: min(100%, 80dvh);
+  /* Reserve room for the key and controls when the board sits below them. */
+  width: min(100%, max(310px, (100dvh - 400px) * 16 / 9));
   aspect-ratio: 16 / 9;
   background: #101327;
   box-shadow: 0 0 0 3px #e8c492, 0 0 0 6px #7b4638, 0 8px 26px #020618aa;
-  margin-block: 8px;
+  margin-block: 6px;
   touch-action: none;
 }
 
@@ -81,10 +83,11 @@ dialog.visit--house {
 @media (max-height: 520px) and (min-width: 600px) {
   dialog.visit--house { width: min(840px, 100vw - 28px); }
   .visit--house .visit__inside {
-    grid-template-columns: 3fr 2fr;
-    column-gap: 24px;
+    grid-template-columns: 3fr minmax(226px, 2fr);
+    gap: 5px 24px;
+    padding-block: 12px 16px;
     align-items: center;
   }
-  .visit--house .puzzle { grid-row: 1 / 6; grid-column: 1; }
+  .visit--house .puzzle { width: min(100%, 80dvh); grid-row: 1 / 6; grid-column: 1; }
   .visit--house .visit__label { margin-top: 6px; }
 }

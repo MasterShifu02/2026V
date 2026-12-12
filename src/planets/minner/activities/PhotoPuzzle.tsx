@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState, type PointerEvent } from "react";
+import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import { withBase } from "../../../shared/basePath";
 import "./puzzle.css";
 
-const photo = withBase("/images/worlds/minner/arrival.webp");
+const photo = withBase("/images/worlds/minner/freia-arrival.webp");
 const saveKey = "ani_minner_puzzle_v1";
 const columns = 4;
 const rows = 3;
@@ -27,7 +27,7 @@ function loadPieces(): number[] {
 
 type Drag = { pointer: number; slot: number; x: number; y: number; moving: boolean };
 
-export function PhotoPuzzle({ onSolved }: { onSolved: () => void }) {
+export function PhotoPuzzle({ onSolved, children }: { onSolved: () => void; children: ReactNode }) {
   const [pieces, setPieces] = useState(loadPieces);
   const [selected, setSelected] = useState<number>();
   const [preview, setPreview] = useState(false);
@@ -84,9 +84,10 @@ export function PhotoPuzzle({ onSolved }: { onSolved: () => void }) {
     <>
       <p className="visit__label">Huset</p>
       <h2 id="visit-title">{solved ? "Et helt minne" : "På kjøkkenbordet"}</h2>
+      {children}
       <div className="puzzle" data-solved={solved} role="group" aria-label="Bildepuslespill">
         {preview || solved ? (
-          <img src={photo} alt="Katten på taket over den opplyste kanalbyen" draggable={false} />
+          <img src={photo} alt="Freia på taket over den opplyste kanalbyen" draggable={false} />
         ) : pieces.map((piece, i) => {
           const locked = piece === i;
           return (
