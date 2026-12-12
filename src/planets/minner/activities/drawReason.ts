@@ -1,12 +1,12 @@
+import { getSave, updateSave } from "../../../shared/storage/gameSave";
 import text from "./reasons.txt?raw";
 
 const reasons = [...new Set(text.split("\n").map(line => line.trim()).filter(Boolean))];
-const historyKey = "ani_minner_reasons";
 
 export function drawReason() {
   if (!reasons.length) return undefined;
 
-  let shown = sessionStorage.getItem(historyKey)?.split("\n") ?? [];
+  let shown = getSave().minner.reasons;
   let choices = reasons.filter(reason => !shown.includes(reason));
   if (!choices.length) {
     // Start a new round without repeating the last letter at the boundary.
@@ -16,6 +16,6 @@ export function drawReason() {
   }
 
   const next = choices[Math.floor(Math.random() * choices.length)];
-  sessionStorage.setItem(historyKey, [...shown, next].join("\n"));
+  updateSave({ minner: { reasons: [...shown, next] } });
   return next;
 }

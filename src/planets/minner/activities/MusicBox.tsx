@@ -1,3 +1,4 @@
+import { getSave, updateSave } from "../../../shared/storage/gameSave";
 import { useEffect, useRef, useState } from "react";
 import { withBase } from "../../../shared/basePath";
 import { Clockmaker } from "./Clockmaker";
@@ -12,16 +13,6 @@ export type MusicBoxLock = {
   unlocked: boolean;
   unlock: () => void;
 };
-
-const historyKey = "ani_minner_music_box_story_v2";
-
-function firstVisit() {
-  try {
-    return localStorage.getItem(historyKey) !== "read";
-  } catch {
-    return true;
-  }
-}
 
 function Story() {
   return (
@@ -81,18 +72,14 @@ function ClosedBox({ hasKey, unlock }: MusicBoxLock) {
 }
 
 export function MusicBox(props: MusicBoxLock) {
-  const [story, setStory] = useState(firstVisit);
+  const [story, setStory] = useState(() => !getSave().minner.story);
   const [reason, setReason] = useState<string>();
   const [playing, setPlaying] = useState(false);
   const [failed, setFailed] = useState(false);
   const mechanism = useRef<ReturnType<typeof createClockwork>>();
 
   useEffect(() => {
-    try {
-      localStorage.setItem(historyKey, "read");
-    } catch {
-      // The box is still usable if this browser blocks persistent storage.
-    }
+    updateSave({ minner: { story: true } });
     return () => {
       mechanism.current?.close();
       mechanism.current = undefined;

@@ -1,11 +1,21 @@
 import { useCallback, useState } from "react";
 
-// Existing saves use both "granted" (access/items) and "completed" (activities).
+// Access lasts for this tab only, even when progress is persistent.
 export function useSessionFlag(key: string, value: "granted" | "completed" = "completed") {
-  const [active, setActive] = useState(() => sessionStorage.getItem(key) === value);
+  const [active, setActive] = useState(() => {
+    try {
+      return sessionStorage.getItem(key) === value;
+    } catch {
+      return false;
+    }
+  });
 
   const activate = useCallback(() => {
-    sessionStorage.setItem(key, value);
+    try {
+      sessionStorage.setItem(key, value);
+    } catch {
+      /* Keep access in memory for this visit. */
+    }
     setActive(true);
   }, [key, value]);
 

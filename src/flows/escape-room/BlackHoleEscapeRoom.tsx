@@ -11,6 +11,7 @@ type BlackHoleEscapeRoomProps = {
   recipientName: string;
   singlePlanetName?: string;
   showDevSkip?: boolean;
+  onSolved: () => void;
   onEscapeCompleted: () => void;
 };
 
@@ -54,6 +55,7 @@ export function BlackHoleEscapeRoom({
   recipientName,
   singlePlanetName,
   showDevSkip = false,
+  onSolved,
   onEscapeCompleted
 }: BlackHoleEscapeRoomProps): JSX.Element {
   usePageTitle("Black Hole Escape");
@@ -93,6 +95,7 @@ export function BlackHoleEscapeRoom({
     }
 
     if (currentIndex === totalRiddles - 1) {
+      onSolved();
       setIsCompleted(true);
       setStatus(null);
       return;

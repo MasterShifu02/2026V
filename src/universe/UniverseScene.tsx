@@ -1,4 +1,6 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { getSave, updateSave } from "../shared/storage/gameSave";
+import { Settings } from "./Settings";
 import type { Planet } from "../planets/planet";
 import { StarfieldCanvas } from "../shared/starfield/StarfieldCanvas";
 import { useBackgroundMusic } from "../shared/useBackgroundMusic";
@@ -34,9 +36,21 @@ export function UniverseScene({
   const [journey, setJourney] = useState<Journey>();
 
   const sky = useRef<Sky | null>(null);
+  const [welcome, setWelcome] = useState(() => {
+    const { lastVisit } = getSave();
+    return lastVisit > 0 && Date.now() - lastVisit >= 24 * 60 * 60 * 1000;
+  });
+
+  useEffect(() => {
+    updateSave({ universe: { entered: true, prelude: true }, lastVisit: Date.now() });
+    if (!welcome) return;
+    const timer = window.setTimeout(() => setWelcome(false), 6500);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   function select(planet: Planet) {
     if (planet === selected) return;
+    setWelcome(false);
     setSelected(planet);
     if (hasAccessKey) setJourney(planet.prepareJourney?.() ?? portalJourney(planet.path));
   }
@@ -67,6 +81,8 @@ export function UniverseScene({
     >
       <StarfieldCanvas skyRef={sky} />
       <h1 className="ticket-gate-title">The Universe</h1>
+      {welcome && <p className="universe-welcome">Hello, {recipientName}. Welcome.</p>}
+      <Settings playing={music.isPlaying} toggle={music.toggle} />
       <button type="button" className="ticket-gate-music-control" onClick={music.toggle}>
         {music.isPlaying ? "Pause music" : "Play music"}
       </button>

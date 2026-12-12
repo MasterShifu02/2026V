@@ -1,20 +1,17 @@
-import { useCallback, useState } from "react";
+import { useGameSave, updateSave } from "../../../shared/storage/gameSave";
+import { useCallback } from "react";
 import { useBackgroundMusic } from "../../../shared/useBackgroundMusic";
 import { mapAudioConfig } from "./mapAudio";
 
 const { tracks, volume, missingMessage } = mapAudioConfig;
-const trackKey = "ani_map_music_track";
 
 export function MapMusic() {
-  const [trackIndex, setTrackIndex] = useState(() => {
-    const saved = sessionStorage.getItem(trackKey);
-    return Math.max(0, tracks.findIndex(track => track.path === saved));
-  });
+  const { settings } = useGameSave();
+  const trackIndex = Math.max(0, tracks.findIndex(track => track.path === settings.track));
 
   const nextTrack = useCallback(() => {
     const next = (trackIndex + 1) % tracks.length;
-    sessionStorage.setItem(trackKey, tracks[next].path);
-    setTrackIndex(next);
+    updateSave({ settings: { track: tracks[next].path } });
   }, [trackIndex]);
 
   const track = tracks[trackIndex];

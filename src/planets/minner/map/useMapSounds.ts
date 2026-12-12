@@ -1,3 +1,4 @@
+import { getSave } from "../../../shared/storage/gameSave";
 import { useCallback, useEffect, useRef } from "react";
 
 type Sound = "paper" | "reveal" | "purr" | "wake" | "start" | "wheel" | "steam" | number;
@@ -12,7 +13,7 @@ export function useMapSounds() {
 
   return useCallback((sound: Sound) => {
     try {
-      if (!window.AudioContext || localStorage.getItem("ani_music_paused") === "true") return;
+      if (!window.AudioContext || getSave().settings.paused) return;
       const audio = context.current ??= new AudioContext();
       if (audio.state === "suspended") void audio.resume().catch(() => {});
       const now = audio.currentTime;

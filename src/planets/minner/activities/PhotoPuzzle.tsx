@@ -1,9 +1,9 @@
+import { useGameSave, updateSave } from "../../../shared/storage/gameSave";
 import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import { withBase } from "../../../shared/basePath";
 import "./puzzle.css";
 
 const photo = withBase("/images/worlds/minner/freia-arrival.webp");
-const saveKey = "ani_minner_puzzle_v1";
 const columns = 4;
 const rows = 3;
 const count = columns * rows;
@@ -18,17 +18,12 @@ function shuffle() {
   return pieces;
 }
 
-function loadPieces(): number[] {
-  const saved = sessionStorage.getItem(saveKey)?.split(",").map(Number);
-  if (saved?.length === count && new Set(saved).size === count &&
-      saved.every(i => Number.isInteger(i) && i >= 0 && i < count)) return saved;
-  return shuffle();
-}
-
 type Drag = { pointer: number; slot: number; x: number; y: number; moving: boolean };
 
-export function PhotoPuzzle({ onSolved, children }: { onSolved: () => void; children: ReactNode }) {
-  const [pieces, setPieces] = useState(loadPieces);
+export function PhotoPuzzle({ children }: { children: ReactNode }) {
+  const { puzzle } = useGameSave().minner;
+  const [initial] = useState(shuffle);
+  const pieces = puzzle ?? initial;
   const [selected, setSelected] = useState<number>();
   const [preview, setPreview] = useState(false);
   const drag = useRef<Drag>();
@@ -36,9 +31,13 @@ export function PhotoPuzzle({ onSolved, children }: { onSolved: () => void; chil
   const solved = correct === count;
 
   useEffect(() => {
-    sessionStorage.setItem(saveKey, pieces.join(","));
-    if (solved) onSolved();
-  }, [pieces, solved, onSolved]);
+    if (!puzzle) updateSave({ minner: { puzzle: initial } });
+  }, [puzzle, initial]);
+
+  function setPieces(next: number[]) {
+    const complete = next.every((piece, i) => piece === i);
+    updateSave({ minner: complete ? { puzzle: next, decorated: true } : { puzzle: next } });
+  }
 
   function swap(a: number, b: number) {
     setSelected(undefined);

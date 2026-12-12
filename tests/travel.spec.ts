@@ -1,3 +1,4 @@
+import { readSave } from "./save";
 import { expect, test, type Page } from "@playwright/test";
 import { mysteryFor, starlight } from "../src/planets/minner/warp/mysteries";
 
@@ -46,7 +47,7 @@ test("reisen beholder stjernene og gir også tidligere reisende hele den nye nat
   await page.clock.resume();
   await page.keyboard.press("Escape");
   await expect(trip(page)).toHaveCount(0);
-  expect(await page.evaluate(() => localStorage.getItem("ani_minner_winter_warp_seen"))).toBe("night");
+  expect((await readSave(page)).minner.warp).toBe("night");
 });
 
 test("høyst ett mysterium trekkes på en tur, og bare The Void slukker hele himmelen", () => {
@@ -73,7 +74,7 @@ test("Esc før avreise hopper til start uten å åpne gaven eller legge til et m
   await expect(page).toHaveURL(/\/minner\/vinterkart$/);
   await expect(trip(page)).toHaveCount(0);
   await expect(page.getByRole("status")).toHaveText("Trykk på gaven til Ani.");
-  expect(await page.evaluate(() => localStorage.getItem("ani_minner_winter_warp_seen"))).toBeNull();
+  expect((await readSave(page)).minner.warp).toBe("");
   expect(requests.some((url) => url.endsWith("arrival.webp"))).toBe(false);
   await page.goBack();
   await expect(page).toHaveURL(/\/univers$/);
@@ -92,7 +93,7 @@ test("hvis en kartfil mangler kan Ani laste inn på nytt uten å miste gaven", a
   await expect(trip(page)).toHaveCount(0);
   await page.getByRole("button", { name: "Prøv igjen" }).click({ timeout: 5000 });
   await expect(page.getByRole("button", { name: "Åpne gaven til Ani" })).toBeVisible();
-  expect(await page.evaluate(() => localStorage.getItem("ani_minner_winter_warp_seen"))).toBeNull();
+  expect((await readSave(page)).minner.warp).toBe("");
 });
 
 async function delayMap(page: Page) {
@@ -135,7 +136,7 @@ test("reisen venter på et tregt kart og et trykk for å hoppe over vekker ikke 
   await expect(page.getByRole("status")).toContainText("Freia sover i esken");
   await page.getByRole("button", { name: "Vekk Freia" }).click();
   await expect(page.getByRole("status")).toContainText("gjesper");
-  expect(await page.evaluate(() => localStorage.getItem("ani_music_paused"))).toBe("true");
+  expect((await readSave(page)).settings.paused).toBe(true);
 });
 
 test("tilbake under reisen avbryter kameraet og frigjør universet", async ({ page }) => {
@@ -171,7 +172,7 @@ test.describe("berøring", () => {
     await expect(trip(page)).toBeVisible();
     await expect(trip(page)).toHaveCount(0, { timeout: 3500 });
     await expect(page.getByRole("status")).toHaveText("Trykk på gaven til Ani.");
-    expect(await page.evaluate(() => localStorage.getItem("ani_minner_winter_warp_seen"))).toBeNull();
+    expect((await readSave(page)).minner.warp).toBe("");
   });
 });
 

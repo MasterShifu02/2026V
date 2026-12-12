@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { giftProgress } from "../../progress";
+import { getSave, updateSave } from "../../../../shared/storage/gameSave";
 import type { Walk } from "../walk";
 import { start } from "../world";
 import type { useMapSounds } from "../useMapSounds";
@@ -27,7 +27,7 @@ function scene(phase: Phase, pose: Pose, taps = 0): GiftScene {
 }
 
 export function useGift(walk: Walk, sound: ReturnType<typeof useMapSounds>) {
-  const [gift, setGift] = useState(() => scene(giftProgress.reached() ? "sleeping" : "wrapped", nextPose()));
+  const [gift, setGift] = useState(() => scene(getSave().minner.gift ? "sleeping" : "wrapped", nextPose()));
   const [reading, setReading] = useState(false);
 
   useEffect(() => {
@@ -55,7 +55,7 @@ export function useGift(walk: Walk, sound: ReturnType<typeof useMapSounds>) {
     if (phase === "wrapped") {
       sound(taps === 4 ? "reveal" : "paper");
       if (taps === 4) {
-        giftProgress.save();
+        updateSave({ minner: { gift: true } });
         setGift(scene("opening", pose));
       } else {
         setGift(scene("wrapped", pose, taps + 1));

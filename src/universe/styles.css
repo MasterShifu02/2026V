@@ -397,9 +397,9 @@
 @media (max-width: 551px) and (max-height: 630px) {
   .ticket-gate-title {
     top: 15px;
-    left: 12px;
+    left: 54px;
     transform: none;
-    font-size: min(4.5vw, 18px);
+    font-size: min(4vw, 18px);
   }
 
   .ticket-gate-page {

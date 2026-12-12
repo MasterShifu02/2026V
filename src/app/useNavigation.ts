@@ -10,11 +10,12 @@ export function useNavigation() {
     return () => window.removeEventListener("popstate", onPopState);
   }, []);
 
-  const navigate = useCallback((path: string) => {
+  const navigate = useCallback((path: string, replace = false) => {
     const url = withBase(path);
     if (window.location.pathname === url) return;
 
-    window.history.pushState({}, "", url);
+    if (replace) window.history.replaceState({}, "", url);
+    else window.history.pushState({}, "", url);
     setPathname(window.location.pathname);
   }, []);
 

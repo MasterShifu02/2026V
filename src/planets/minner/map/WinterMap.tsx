@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
 import { withBase } from "../../../shared/basePath";
-import { useSessionFlag } from "../../../shared/useSessionFlag";
-import { powerProgress } from "../progress";
+import { useGameSave, updateSave } from "../../../shared/storage/gameSave";
 import { landscapeUrl, loadNight, stumpUrl, type Night } from "./night";
 import { ignition, Railway } from "./railway";
 import { railLight } from "./railLight";
@@ -54,10 +53,8 @@ export default function WinterMap({ onLanding }: { onLanding?: (target: HTMLElem
   const [near, setNear] = useState<Place>();
   const [panel, setPanel] = useState<Panel>();
   const [hidden, setHidden] = useState<Place[]>([]);
-  const [decorated, decorate] = useSessionFlag("ani_minner_house_lights");
-  const [hasKey, takeKey] = useSessionFlag("ani_minner_music_box_key", "granted");
-  const [unlocked, unlock] = useSessionFlag("ani_minner_music_box_unlocked");
-  const [railway] = useState(() => new Railway(powerProgress.reached()));
+  const { decorated, key: hasKey, unlocked, power } = useGameSave().minner;
+  const [railway] = useState(() => new Railway(power));
   const [phase, setPhase] = useState(railway.phase);
   const { powered, riding } = railway;
   const awake = ready && gift.phase === "awake";
@@ -119,9 +116,9 @@ export default function WinterMap({ onLanding }: { onLanding?: (target: HTMLElem
   const visit = useCallback((id: Panel) => {
     walk.stop();
     setHint(false);
-    if (id === "house" && powered) takeKey();
+    if (id === "house" && powered) updateSave({ minner: { key: true } });
     setPanel(id);
-  }, [walk, takeKey, powered]);
+  }, [walk, powered]);
 
   function walkToVisit(id: Place) {
     setPanel(undefined);
@@ -250,7 +247,7 @@ export default function WinterMap({ onLanding }: { onLanding?: (target: HTMLElem
       railway.advance(dt, sound);
       if (before !== railway.phase) {
         if (railway.phase === "awakening") {
-          powerProgress.save();
+          updateSave({ minner: { power: true } });
           walk.facing = "north";
         }
         setPhase(railway.phase);
@@ -367,8 +364,8 @@ export default function WinterMap({ onLanding }: { onLanding?: (target: HTMLElem
             <button type="button" aria-keyshortcuts="E" onClick={() => visit(near)}>{near === "house" && !powered ? "Prøv døra" : places[near].action} <kbd aria-hidden>E</kbd></button>
           ) : hint && <span>Trykk i snøen for å gå med Freia</span>}
         </div>
-        {panel && <Visit panel={panel} running={railway.running} powered={powered} onSolved={decorate}
-          box={{ hasKey: powered && hasKey, unlocked: powered && unlocked, unlock }}
+        {panel && <Visit panel={panel} running={railway.running} powered={powered}
+          box={{ hasKey: powered && hasKey, unlocked: powered && unlocked, unlock: () => updateSave({ minner: { unlocked: true } }) }}
           close={() => setPanel(undefined)} walkTo={walkToVisit} depart={depart} />}
       </>}
     </main>

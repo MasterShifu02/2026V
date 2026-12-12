@@ -14,7 +14,6 @@ type VisitProps = {
   running: boolean;
   powered: boolean;
   depart: (ride: boolean) => void;
-  onSolved: () => void;
   walkTo: (id: Place) => void;
   close: () => void;
 };
@@ -70,7 +69,7 @@ function Help({ powered }: { powered: boolean }) {
   );
 }
 
-export function Visit({ panel, box, powered, running, depart, close, onSolved, walkTo }: VisitProps) {
+export function Visit({ panel, box, powered, running, depart, close, walkTo }: VisitProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const element = dialog.current!;
@@ -88,7 +87,7 @@ export function Visit({ panel, box, powered, running, depart, close, onSolved, w
           <p>Strømmen er borte. Kanskje Freia kan få i gang toget?</p>
         </>}
         {panel === "house" && powered && (
-          <PhotoPuzzle onSolved={onSolved}>
+          <PhotoPuzzle>
             <HouseKey unlocked={box.unlocked} goToBox={() => walkTo("box")} />
           </PhotoPuzzle>
         )}

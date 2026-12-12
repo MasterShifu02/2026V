@@ -1,3 +1,4 @@
+import { readSave } from "./save";
 import { expect, test, type Page } from "@playwright/test";
 import { dawnDuration, firstReturn, Railway } from "../src/planets/minner/map/railway";
 import { rollFrame } from "../src/planets/minner/map/petting";
@@ -178,7 +179,7 @@ test("gaven åpnes på fem trykk, så får Ani brevet og kan styre Freia", async
   await gift.press("Space");
   await expect(page.getByRole("status")).toContainText("blå øyne");
   await expect(page.getByRole("dialog")).toHaveCount(0);
-  expect(await page.evaluate(() => localStorage.getItem("ani_minner_freia_gift"))).toBeNull();
+  expect((await readSave(page)).minner.gift).toBe(false);
   await gift.click();
   const letter = page.getByRole("dialog", { name: "Brev fra Adi til Ani" });
   await expect(letter).toContainText("fjordene ved Bergen");
@@ -230,7 +231,7 @@ test("Freia kan legge seg igjen, og brevet forstyrrer verken søvn eller oppvåk
   await expect(pet).toHaveCount(0);
   await wakeButton.click();
   await expect(pet).toBeVisible();
-  expect(await page.evaluate(() => localStorage.getItem("ani_music_paused"))).toBe("true");
+  expect((await readSave(page)).settings.paused).toBe(true);
 });
 
 test("klikk og K kan kombineres for å klappe Freia", async ({ page }) => {
@@ -282,8 +283,8 @@ test("låst hus gir ingen nøkkel, heller ikke etter en avbrutt tur", async ({ p
   await page.keyboard.press("e");
   await expect(page.getByRole("heading", { name: "Huset er låst" })).toBeVisible();
   await expect(page.getByRole("group", { name: "Bildepuslespill" })).toHaveCount(0);
-  expect(await page.evaluate(() => sessionStorage.getItem("ani_minner_music_box_key"))).toBeNull();
-  expect(await page.evaluate(() => localStorage.getItem("ani_minner_power"))).toBeNull();
+  expect((await readSave(page)).minner.key).toBe(false);
+  expect((await readSave(page)).minner.power).toBe(false);
 });
 
 test("Freias første runde åpner huset og strømmen forblir på når hun våkner igjen", async ({ page }) => {
@@ -297,7 +298,7 @@ test("Freias første runde åpner huset og strømmen forblir på når hun våkne
   await expect(map).toHaveAttribute("data-phase", "restoring");
   await expect(button(page, "Klapp Freia")).toHaveCount(0);
   await expect(map).toHaveAttribute("data-phase", "awakening", { timeout: 31000 });
-  expect(await page.evaluate(() => localStorage.getItem("ani_minner_power"))).toBe("restored");
+  expect((await readSave(page)).minner.power).toBe(true);
   await expect(map).toHaveAttribute("data-phase", "powered", { timeout: 11000 });
   await button(page, "Besøk perrongen").click();
   await expect(button(page, "Kjør en runde")).toBeVisible();
@@ -361,7 +362,7 @@ test("puslespillet lagrer brikker, låser riktig plass og tenner lysene på huse
   await button(page, "Legg på nytt").click();
   await expect(page.getByText("0 av 12 på plass")).toBeVisible();
   await button(page, "Lukk").click();
-  expect(await page.evaluate(() => sessionStorage.getItem("ani_minner_house_lights"))).toBe("completed");
+  expect((await readSave(page)).minner.decorated).toBe(true);
 });
 
 test("Ani kan gå til toget, sende det av sted og besøke huset uten å miste posisjonen", async ({ page }) => {
@@ -393,7 +394,7 @@ test("Ani kan gå til toget, sende det av sted og besøke huset uten å miste po
   await page.reload();
   await wake(page);
   await expect(button(page, "Huset")).toBeVisible();
-  expect(await page.evaluate(() => localStorage.getItem("ani_music_paused"))).toBe("true");
+  expect((await readSave(page)).settings.paused).toBe(true);
   await button(page, "Tilbake til universet").click();
   await expect(page).toHaveURL(/\/univers$/);
 });
@@ -589,7 +590,7 @@ test.describe("berøring", () => {
     for (let i = 0; i < 4; i++) await key.tap();
     await expect(reason).not.toHaveText(second);
     await button(page, "Lukk").tap();
-    expect(await page.evaluate(() => localStorage.getItem("ani_music_paused"))).toBe("true");
+    expect((await readSave(page)).settings.paused).toBe(true);
     await expect(button(page, "Åpne spilledåsen")).toBeVisible();
     await button(page, "Huset").tap();
     await expect(button(page, "Gå inn i huset")).toBeVisible({ timeout: 8000 });

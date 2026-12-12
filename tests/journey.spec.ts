@@ -1,3 +1,4 @@
+import { readSave } from "./save";
 import { expect, test, type Page } from "@playwright/test";
 import { siteConfig } from "../src/app/siteConfig";
 import { escapeRiddles } from "../src/flows/escape-room/escapeRoom";
@@ -98,7 +99,7 @@ test("Minner bruker universnøkkelen og kan besøkes før Adi", async ({ page })
   await expect(page).toHaveURL(/\/2026V\/minner\/vinterkart$/);
   await expect(page).toHaveTitle("Vinterkartet · Minner");
   await expect(trip).toHaveCount(0, { timeout: 23000 });
-  expect(await page.evaluate(() => localStorage.getItem("ani_minner_winter_warp_seen"))).toBe("night-wide");
+  expect((await readSave(page)).minner.warp).toBe("night-wide");
   const gift = page.getByRole("button", { name: "Åpne gaven til Ani" });
   await expect(gift).toBeVisible();
   await expect(page.getByRole("status")).toContainText("Trykk på gaven til Ani");
