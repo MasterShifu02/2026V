@@ -1,0 +1,49 @@
+.music-box {
+  width: min(85%, 35dvh);
+  overflow: visible;
+  background: radial-gradient(ellipse, #faa54936, transparent 69%);
+}
+
+.music-box__notes { opacity: 0; }
+.music-box[data-playing="true"] .music-box__notes { opacity: 1; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .music-box__lid {
+    transform-origin: 110px 83px;
+    animation: box-open .68s ease-out both;
+  }
+  .music-box__lift {
+    transform-origin: 110px 94px;
+    animation: box-lift .65s .43s cubic-bezier(.19,1,.22,1) both;
+  }
+  .music-box[data-playing="true"] .music-box__figure {
+    transform-origin: 110px 93px;
+    animation: box-dance 1.08s ease-in-out infinite alternate;
+  }
+  .music-box[data-playing="true"] .music-box__notes {
+    animation: box-chime 2.16s ease-out infinite;
+  }
+  .music-box[data-playing="true"] .music-box__key {
+    transform-origin: 200px 129px;
+    animation: box-turn 1.08s ease-in-out infinite alternate;
+  }
+  @keyframes box-open {
+    from { transform: perspective(320px) rotateX(-106deg); }
+    80% { transform: perspective(320px) rotateX(10deg); }
+  }
+  @keyframes box-lift { from { transform: scaleY(.06); opacity: 0; } }
+  @keyframes box-dance {
+    from { transform: rotate(-5deg); }
+    to { transform: rotate(5deg); }
+  }
+  @keyframes box-chime {
+    from { transform: translateY(20px); opacity: 0; }
+    25%, 60% { opacity: 1; }
+    to { transform: translateY(-24px); opacity: 0; }
+  }
+  @keyframes box-turn { to { transform: rotateX(180deg); } }
+}
+
+@media (max-height: 500px) {
+  .music-box { width: 26dvh; }
+}

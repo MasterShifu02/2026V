@@ -1,4 +1,4 @@
-import { track, type Point } from "./world";
+import { track, type Direction, type Point } from "./world";
 import { glow, steam } from "./weather";
 
 const tau = Math.PI * 2;
@@ -139,6 +139,24 @@ export function trainAngle(elapsed: number) {
   // Ease away from the platform and brake gently on the approach.
   const phase = Math.min(1, elapsed / tripDuration) * tau;
   return parked + phase - .76 * Math.sin(phase);
+}
+
+// Keep the walking position on the platform. The rider follows the same projection
+// as the red carriage, with a short jump at each end of the trip.
+export function passenger(elapsed: number, platform: Point, reducedMotion: boolean) {
+  const angle = trainAngle(elapsed);
+  const roof = carriage(angle, 1).project(0, 0, 72);
+  const t = Math.min(1, elapsed / .62, (tripDuration - elapsed) / .62);
+  const arc = reducedMotion ? 0 : 4 * t * (1 - t);
+  const position = {
+    x: platform.x + t * (roof.x - platform.x),
+    y: platform.y + t * (roof.y - platform.y) - arc * 94
+  };
+  const heading = angle - spacing[1] / track.rx;
+  const facing: Direction = Math.abs(Math.sin(heading)) > .55
+    ? Math.sin(heading) > 0 ? "west" : "east"
+    : Math.cos(heading) > 0 ? "south" : "north";
+  return { position, facing, scale: 1 - t * .23 };
 }
 
 export function drawTrain(c: CanvasRenderingContext2D, angle: number, time: number) {

@@ -14,6 +14,7 @@ export class Walk {
   position = { ...start };
   facing: Direction = "north";
   moving = false;
+  lastPet = -Infinity;
   steps = 0;
   keys = new Set<string>();
   prints: (Point & { time: number; angle: number })[] = [];
@@ -28,10 +29,17 @@ export class Walk {
     return this.path.length > 0;
   }
 
+  pet(time: number) {
+    this.stop();
+    this.facing = "south";
+    this.lastPet = time;
+  }
+
   stop() {
     this.keys.clear();
     this.path = [];
     this.moving = false;
+    this.lastPet = -Infinity;
     this.destination = undefined;
   }
 
@@ -76,6 +84,7 @@ export class Walk {
     const dy = next.y - this.position.y;
     const length = Math.hypot(dx, dy);
     if (!length) return;
+    this.lastPet = -Infinity;
     this.facing = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "east" : "west") : (dy > 0 ? "south" : "north");
     this.moving = true;
     this.steps += length;

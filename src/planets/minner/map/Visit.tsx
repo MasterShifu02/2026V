@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from "react";
-import { withBase } from "../../../shared/basePath";
+import { useEffect, useRef } from "react";
+import { PhotoPuzzle } from "../activities/PhotoPuzzle";
+import { MusicBox } from "../activities/MusicBox";
 import { drawTrain, trainAngle } from "./train";
 import type { Place } from "./world";
 import "./visit.css";
@@ -9,26 +10,10 @@ export type Panel = Place | "help";
 type VisitProps = {
   panel: Panel;
   running: boolean;
-  depart: () => void;
+  depart: (ride: boolean) => void;
+  onSolved: () => void;
   close: () => void;
 };
-
-function House() {
-  const [whole, setWhole] = useState(false);
-  return (
-    <>
-      <p className="visit__label">Huset</p>
-      <h2 id="visit-title">På kjøkkenbordet</h2>
-      <div className="visit__photo" data-whole={whole}>
-        <img src={withBase("/images/worlds/minner/arrival.webp")} alt="Katten på taket over den opplyste kanalbyen" />
-      </div>
-      <p>Et puslespill i lyset fra vinduet. Kjenner du igjen utsikten?</p>
-      <button type="button" className="visit__action" onClick={() => setWhole(!whole)}>
-        {whole ? "Vis brikkene" : "Se hele bildet"}
-      </button>
-    </>
-  );
-}
 
 function Platform({ running, depart }: Pick<VisitProps, "running" | "depart">) {
   const preview = useRef<HTMLCanvasElement>(null);
@@ -45,19 +30,11 @@ function Platform({ running, depart }: Pick<VisitProps, "running" | "depart">) {
       <canvas ref={preview} className="visit__train" width="434" height="186" aria-hidden />
       <p aria-live="polite">{running
         ? "Toget er ute på tur. Snart er det tilbake ved perrongen."
-        : "Her begynner reisen gjennom historien vår. Vil du se toget ta en runde rundt juletreet?"}</p>
-      {!running && <button type="button" className="visit__action" onClick={depart}>Kjør en runde</button>}
-    </>
-  );
-}
-
-function MusicBox() {
-  return (
-    <>
-      <p className="visit__label">Spilledåsen</p>
-      <div className="visit__box" aria-hidden />
-      <h2 id="visit-title" lang="en">Reasons Why I Love You</h2>
-      <blockquote lang="en">“I wish I could watch the first <em>Dune</em> again, just so I could sit next to her.”</blockquote>
+        : "Det er en ledig plass på den røde vogna. Skal katten bli med rundt juletreet?"}</p>
+      {!running && <div className="visit__tickets">
+        <button type="button" className="visit__action" onClick={() => depart(true)}>Ta med katten</button>
+        <button type="button" className="visit__solo" onClick={() => depart(false)}>Kjør en runde</button>
+      </div>}
     </>
   );
 }
@@ -69,12 +46,12 @@ function Help() {
       <h2 id="visit-title">Spor i snøen</h2>
       <p>Trykk der du vil gå, eller bruk piltastene eller WASD. Katten finner veien rundt skinnene når du trykker på et sted.</p>
       <p>Velg huset, toget eller spilledåsen. Når katten er fremme, trykker du igjen eller bruker <kbd>E</kbd>.</p>
-      <p>Du kan alltid gå til perrongen, også når toget er ute på tur.</p>
+      <p>Trykk på katten eller bruk <kbd>K</kbd> for å gi den litt kos. På perrongen kan du ta katten med på toget eller la toget kjøre alene.</p>
     </>
   );
 }
 
-export function Visit({ panel, running, depart, close }: VisitProps) {
+export function Visit({ panel, running, depart, close, onSolved }: VisitProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const element = dialog.current!;
@@ -83,11 +60,11 @@ export function Visit({ panel, running, depart, close }: VisitProps) {
   }, []);
 
   return (
-    <dialog className="visit" ref={dialog} aria-labelledby="visit-title" onCancel={close}
+    <dialog className={`visit visit--${panel}`} ref={dialog} aria-labelledby="visit-title" onCancel={close}
       onClick={event => { if (event.target === event.currentTarget) close(); }}>
       <div className="visit__inside">
         <button type="button" className="visit__close" aria-label="Lukk" onClick={close}>×</button>
-        {panel === "house" && <House />}
+        {panel === "house" && <PhotoPuzzle onSolved={onSolved} />}
         {panel === "train" && <Platform running={running} depart={depart} />}
         {panel === "box" && <MusicBox />}
         {panel === "help" && <Help />}

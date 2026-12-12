@@ -58,34 +58,9 @@
   filter: drop-shadow(0 6px 9px #070822a1);
 }
 
-.visit__box {
-  width: min(150px, 30dvh);
-  aspect-ratio: 1;
-  border: 2px solid #f3ca88;
-  border-radius: 50%;
-  background: var(--winter-image) 95% 47.75% / 504% auto;
-  box-shadow: 0 0 0 4px #142142, 0 0 0 5px #f3ca8877, 0 0 35px #ffbd6e30;
-  margin: 6px auto;
-}
-
-.visit__photo {
-  position: relative;
-  width: 86%;
-  border: 5px solid #fff2da;
-  box-shadow: 0 7px 16px #030b2a80;
-  margin: 4px 0;
-  transform: rotate(-2deg);
-}
-.visit__photo img { display: block; width: 100%; }
-.visit__photo::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, transparent calc(100% - 2px), #111935 0) 0 0 / 25% 100%,
-              linear-gradient(transparent calc(100% - 2px), #111935 0) 0 0 / 100% 33.33%;
-  transition: opacity .35s;
-}
-.visit__photo[data-whole="true"]::after { opacity: 0; }
+.visit__tickets { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.visit__solo { padding: 8px 14px; border-radius: 8px; border: 1px solid #ffda8799; background: #121e39; }
+.visit__solo:hover { background: #243356; }
 
 .visit button { min-height: 44px; }
 .visit button:hover { filter: brightness(1.12); }
@@ -117,12 +92,9 @@
   .visit__inside { padding: 18px 24px 8px; gap: 6px; }
   .visit h2 { font-size: 1.35rem; }
   .visit__inside p:not(.visit__label), .visit blockquote { font-size: .9rem; line-height: 1.4; }
-  .visit__photo { width: min(32%, 40dvh); }
-  .visit__box { width: min(100px, 22dvh); }
   .visit__train { width: min(48%, 52dvh); }
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .visit[open] { animation: winter-appear .25s ease-out; }
-  .visit__box { animation: winter-appear .45s ease-out; }
 }

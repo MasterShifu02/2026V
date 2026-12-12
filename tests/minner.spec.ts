@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { Walk } from "../src/planets/minner/map/walk";
 import { canWalk, clearLine, places, start, track, world } from "../src/planets/minner/map/world";
-import { onTrain, trainAngle, tripDuration } from "../src/planets/minner/map/train";
+import { onTrain, passenger, trainAngle, tripDuration } from "../src/planets/minner/map/train";
 
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 
@@ -66,6 +66,69 @@ test("lokomotivet kan velges hele runden og stopper ved perrongen", () => {
   expect(trainAngle(2 * tripDuration)).toBe(trainAngle(tripDuration));
 });
 
+test("katten lander på samme sted etter turen og følger vogna gjennom begge svingene", () => {
+  const dock = places.train.stop;
+  expect(passenger(0, dock, false).position).toEqual(dock);
+  expect(passenger(tripDuration, dock, false).position).toEqual(dock);
+  const seats = Array.from({ length: 141 }, (_, i) => passenger(i / 10, dock, false).position);
+  expect(Math.min(...seats.map(p => p.x))).toBeLessThan(track.x - track.rx + 2);
+  expect(Math.max(...seats.map(p => p.x))).toBeGreaterThan(track.x + track.rx - 2);
+  expect(passenger(tripDuration / 2, dock, false).position.y).toBeLessThan(track.y);
+});
+
+test("katten kan få kos og bli med toget, og kontrollene virker igjen etter turen", async ({ page }) => {
+  await enter(page);
+  await button(page, "Klapp katten").click();
+  await expect(page.getByText("Trykk i snøen for å gå")).toHaveCount(0);
+  await button(page, "Toget").click();
+  await button(page, "Besøk perrongen").click();
+  await button(page, "Ta med katten").click();
+  await expect(button(page, "Klapp katten")).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(button(page, "Klapp katten")).toBeVisible();
+  await page.keyboard.press("e");
+  await button(page, "Ta med katten").click();
+  await expect(button(page, "Besøk perrongen")).toBeVisible({ timeout: 22000 });
+  await page.keyboard.press("k");
+  await page.keyboard.down("ArrowDown");
+  await expect(button(page, "Besøk perrongen")).toHaveCount(0);
+  await page.keyboard.up("ArrowDown");
+});
+
+test("puslespillet lagrer brikker, låser riktig plass og tenner lysene på huset", async ({ page }) => {
+  await enter(page);
+  await button(page, "Huset").click();
+  await button(page, "Gå inn i huset").click();
+  const puzzle = page.getByRole("group", { name: "Bildepuslespill" });
+  const pieces = puzzle.getByRole("button");
+  async function matchOne(drag: boolean) {
+    const piece = puzzle.locator("button:enabled").first();
+    const label = await piece.getAttribute("aria-label");
+    const number = Number(label?.match(/Brikke (\d+)/)?.[1]);
+    const target = pieces.nth(number - 1);
+    if (drag) await piece.dragTo(target);
+    else {
+      await piece.click();
+      await target.click();
+    }
+  }
+  await expect(pieces).toHaveCount(12);
+  await matchOne(true);
+  await expect(puzzle.locator("button:disabled")).toHaveCount(1);
+  await button(page, "Tilbake til kartet").click();
+  await page.reload();
+  await button(page, "Huset").click();
+  await button(page, "Gå inn i huset").click();
+  await expect(puzzle.locator("button:disabled")).toHaveCount(1);
+  for (let i = 0; i < 10; i++) await matchOne(false);
+  await expect(page.getByText("12 av 12 på plass")).toBeVisible();
+  await expect(puzzle.getByRole("img")).toBeVisible();
+  await button(page, "Legg på nytt").click();
+  await expect(page.getByText("0 av 12 på plass")).toBeVisible();
+  await button(page, "Lukk").click();
+  expect(await page.evaluate(() => sessionStorage.getItem("ani_minner_house_lights"))).toBe("completed");
+});
+
 test("Ani kan gå til toget, sende det av sted og besøke huset uten å miste posisjonen", async ({ page }) => {
   await enter(page);
   const rect = (await page.locator(".winter__stage").boundingBox())!;
@@ -110,12 +173,21 @@ test.describe("berøring", () => {
     expect((await stage.boundingBox())!.x).toBeLessThan(before.x);
     await button(page, "Åpne spilledåsen").tap();
     await expect(page.getByRole("dialog")).toContainText("Dune");
+    await button(page, "Trekk opp spilledåsen").tap();
+    await button(page, "Stopp melodien").tap();
+    await button(page, "Trekk opp spilledåsen").tap();
     await button(page, "Lukk").tap();
+    expect(await page.evaluate(() => localStorage.getItem("ani_music_paused"))).toBe("true");
     await expect(button(page, "Åpne spilledåsen")).toBeVisible();
     await button(page, "Huset").tap();
     await expect(button(page, "Gå inn i huset")).toBeVisible({ timeout: 8000 });
     await page.setViewportSize({ width: 844, height: 390 });
     await button(page, "Gå inn i huset").tap();
+    const tiles = page.getByRole("group", { name: "Bildepuslespill" }).getByRole("button");
+    await tiles.nth(0).tap();
+    await expect(tiles.nth(0)).toHaveAttribute("aria-pressed", "true");
+    await tiles.nth(1).tap();
+    await expect(page.getByRole("button", { pressed: true })).toHaveCount(0);
     await button(page, "Tilbake til kartet").tap();
     await expect(button(page, "Gå inn i huset")).toBeVisible();
   });
