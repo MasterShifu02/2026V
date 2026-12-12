@@ -31,7 +31,7 @@ function location(event: MouseEvent<HTMLCanvasElement>): Point {
   };
 }
 
-export default function WinterMap() {
+export default function WinterMap({ onLanding }: { onLanding?: (target: HTMLElement | null) => void }) {
   const stage = useRef<HTMLDivElement>(null);
   const landscape = useRef<HTMLImageElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -56,6 +56,12 @@ export default function WinterMap() {
   const awake = ready && gift.phase === "awake";
   const elapsed = useRef(tripDuration);
   const blocked = useRef<Point & { until: number }>();
+
+  useEffect(() => {
+    if (!onLanding) return;
+    if (failed) onLanding(null);
+    else if (ready) onLanding(stage.current!.querySelector(".winter__gift"));
+  }, [ready, failed, onLanding]);
 
   useLayoutEffect(() => {
     // Keep one camera and animation loop through all five taps.
@@ -255,7 +261,7 @@ export default function WinterMap() {
   }, [sprites, walk, riding, finishTrip, finishZoom, decorated, unlocked]);
 
   return (
-    <main className="minner winter" aria-label="Vinterkartet på Minner" lang="nb">
+    <main className="minner winter" aria-label="Vinterkartet på Minner" lang="nb" data-landing={onLanding ? "" : undefined}>
       <div className="winter__stage" ref={stage} style={{ opacity: ready ? 1 : 0, pointerEvents: ready ? "auto" : "none" }}>
         <img ref={landscape} className="winter__landscape" src={background} alt="" draggable={false} />
         {!unlocked && <img className="winter__stump" src={closedStump} alt="" draggable={false}
@@ -290,7 +296,7 @@ export default function WinterMap() {
       {!ready && !failed && <p role="status">På vei til lysningen …</p>}
       {failed && <p role="alert">Kartet kunne ikke lastes. <button onClick={() => window.location.reload()}>Prøv igjen</button></p>}
       {reading && <GiftLetter close={close} />}
-      {ready && !reading && (gift.phase === "wrapped" || gift.phase === "sleeping") && (
+      {ready && !onLanding && !reading && (gift.phase === "wrapped" || gift.phase === "sleeping") && (
         <div key={gift.phase + gift.taps} className="winter__prompt winter__nudge" aria-hidden>
           <span>{gift.phase === "wrapped" ? gift.taps ? "Trykk igjen …" : "Trykk på gaven"
             : gift.taps ? "Én gang til …" : "Trykk for å vekke Freia"}</span>

@@ -8,13 +8,15 @@ På **Minner** styrer Ani sibirkatten **Freia** gjennom en vinterverden bygget r
 
 ![Freia går en runde i snøen ved perrongen og får kos.](bilder/katter/freia.webp)
 
+I [The Winter Warp](winter-warp.md) tar Ani nattoget gjennom stjernene. Fra sete A1 kan hun se lyset i vinduet på huset før hun lander på vinterkartet.
+
 ## Slik spiller du
 
-[Start spillet lokalt](oppsett.md#start-lokalt), reis til Minner fra universet og velg **Utforsk Minner** på ankomstsiden. Med universnøkkelen i samme nettleserfane kan du også åpne `/minner/vinterkart` direkte.
+[Start spillet lokalt](oppsett.md#start-lokalt), velg **Minner** i universet og trykk på **Reis til planeten**. Trykk på skjermen eller bruk **Esc** underveis for å hoppe over reisen. Med universnøkkelen i samme nettleserfane kan du åpne `/minner/vinterkart` direkte.
 
 ### En julegave fra Adi
 
-Første gang Ani kommer til Minner, står det en [rød julegave på taket](../public/images/worlds/minner/gift-arrival.webp). På kartet venter gaven nederst på stien. Trykk **fem ganger** på den. Kameraet glir nærmere, sløyfen løsner, en liten pote vinker og to blå øyne titter frem. Så hopper Freia ut.
+Første gang Ani kommer til Minner, venter en rød julegave nederst på stien. Trykk **fem ganger** på den. Kameraet glir nærmere, sløyfen løsner, en liten pote vinker og to blå øyne titter frem. Så hopper Freia ut.
 
 Adi har lagt ved et brev om et rødt skjerf, en togtur langs fjordene ved Bergen og hvordan Freia havnet i esken. Trykk på brevet eller bruk **Esc** for å brette det sammen. Nå kan du styre Freia. Trykk på konvolutten ved siden av esken for å lese brevet igjen.
 
@@ -61,7 +63,7 @@ Når Freia kommer inn i huset, finner hun automatisk messingnøkkelen i Adis rø
 
 Trykk på to brikker for å bytte plass, eller dra én brikke over en annen. Riktige brikker låses og får et lite merke. **Se hele bildet** viser motivet uten å endre det du har lagt. Brikkene lagres i samme nettleserfane, også om du lukker besøket eller laster siden på nytt.
 
-Når alle brikkene er på plass, tennes en lyslenke og et hjerte over inngangen. **Legg på nytt** blander brikkene og lar lysene stå på. Motivet er [Freia på taket over kanalbyen](../public/images/worlds/minner/freia-arrival.webp), det samme bildet som møter Ani ved ankomst etter at gaven er åpnet.
+Når alle brikkene er på plass, tennes en lyslenke og et hjerte over inngangen. **Legg på nytt** blander brikkene og lar lysene stå på. Motivet er [Freia på taket over kanalbyen](../public/images/worlds/minner/freia-arrival.webp). Det tidligere ankomstbildet med [gaven på taket](../public/images/worlds/minner/gift-arrival.webp) er også bevart.
 
 ### Adi sin spilledåse – Reasons Why I Love You
 
@@ -103,7 +105,7 @@ En idé er å la juletreet i midten vise fremdriften. For hvert riktig plassert 
 
 ## Hvor ligger koden?
 
-[Planetens inngang](../src/planets/minner/index.tsx) registrerer adressen og laster kartet først når Ani åpner det. React viser knappene og besøkene. Canvas 2D tegner figurene og været over [vinterlandskapet](../public/images/worlds/minner/winter.webp). [Skogbildet](../public/images/worlds/minner/forest.webp) fyller sidene på brede skjermer.
+[Planetens inngang](../src/planets/minner/index.tsx) registrerer adressen og begynner å laste kartet når Ani velger Minner med universnøkkelen. [Reisen](../src/planets/minner/warp/winterJourney.ts) avsluttes ved gaven. React viser knappene og besøkene. Canvas 2D tegner figurene og været over [vinterlandskapet](../public/images/worlds/minner/winter.webp). [Skogbildet](../public/images/worlds/minner/forest.webp) fyller sidene på brede skjermer.
 
 | Fil i [minner](../src/planets/minner) | Ansvar |
 | --- | --- |

@@ -7,7 +7,8 @@ type UniversalAccessTicketProps = {
   planet: Planet;
   holderName: string;
   departing: boolean;
-  onTravel: () => void;
+  message?: string;
+  onTravel: (ticket: DOMRect) => void;
 };
 
 function buildTicketCode(destination: string, holderName: string): string {
@@ -58,7 +59,7 @@ function TicketDetails({ planet, holderName }: Pick<UniversalAccessTicketProps, 
   );
 }
 
-export function UniversalAccessTicket({ planet, holderName, departing, onTravel }: UniversalAccessTicketProps) {
+export function UniversalAccessTicket({ planet, holderName, departing, message, onTravel }: UniversalAccessTicketProps) {
   const [view, setView] = useState<"front" | "back" | "hidden">("front");
   const showNote = view === "back" && !departing;
   const noteId = useId();
@@ -76,6 +77,7 @@ export function UniversalAccessTicket({ planet, holderName, departing, onTravel 
 
   return (
     <article className="universal-ticket" aria-label="Universal access ticket">
+      {message && !departing && <p className="ticket-message">{message}</p>}
       <div className="ticket-paper">
         <div className="ticket-main">
           <div className={`ticket-turn ${showNote ? "is-flipped" : ""}`}>
@@ -95,7 +97,6 @@ export function UniversalAccessTicket({ planet, holderName, departing, onTravel 
           <div className="ticket-code">
             <MorseBarcode />
             {buildTicketCode(planet.name, holderName)}
-            {departing && <span className="ticket-punch">Godkjent</span>}
           </div>
           <button
             type="button"
@@ -115,7 +116,8 @@ export function UniversalAccessTicket({ planet, holderName, departing, onTravel 
             <svg viewBox="0 0 24 24" aria-hidden><path d="M5 8l7 7 7-7" /></svg>
             Legg ned nøkkel
           </button>
-          <button type="button" className="ticket-travel" onClick={onTravel} disabled={departing}>
+          <button type="button" className="ticket-travel"
+            onClick={event => onTravel(event.currentTarget.closest("article")!.getBoundingClientRect())} disabled={departing}>
             {departing ? "God reise!" : "Reis til planeten"}
             <svg viewBox="0 0 24 24" aria-hidden><path d="M4 12h16m-7-7 7 7-7 7" /></svg>
           </button>

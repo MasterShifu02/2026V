@@ -22,6 +22,7 @@ npm run dev
 | [src/app](../src/app) | Felles innstillinger, adresser og navigasjon i nettleseren. |
 | [src/flows](../src/flows) | Kodeord, Valentine-spørsmål, stjerneintro og Black Hole-quiz. |
 | [src/universe](../src/universe) | Planetvalg, universnøkkel, billett og knappen tilbake til universet. |
+| [src/universe/travel](../src/universe/travel) | Felles avreise, stjernehimmel, lyd og styring av reisen. |
 | [src/planets](../src/planets) | Planetregisteret og en egen mappe for hver planet. |
 | [src/shared](../src/shared) | Felles kode for stjernehimmel, lyd, overganger, låste sider og lagring. |
 | [public](../public) | Bilder, lyd og andre filer som kopieres til produksjonsbygget. |
@@ -37,8 +38,8 @@ npm run dev
 | `/univers` | Spilleren velger en planet og kan starte quizen hvis universnøkkelen mangler. |
 | `/black-hole` | Spilleren løser gåtene, får universnøkkelen og kommer tilbake til universet. |
 | `/hovedside` | Inngangen til Adi Expedition 33. Her vises først Gestral og deretter kartet. |
-| `/minner` | [Minner](../src/planets/minner/index.tsx) viser ankomstscenen og bruker den samme universnøkkelen som Adi. |
-| `/minner/vinterkart` | **Utforsk Minner** åpner [vinterkartet](memories.md) med katten, toget, huset og spilledåsen. |
+| `/minner` og `/katteplaneten` | Begge åpner [Minner](../src/planets/minner/index.tsx) rett på kartet. Samme universnøkkel gjelder som for Adi. |
+| `/minner/vinterkart` | Her lander Ani etter [The Winter Warp](winter-warp.md). En direktelenke eller oppdatering åpner [vinterkartet](memories.md) uten å spille av reisen. |
 
 ### Planeter og aktiviteter
 
@@ -49,6 +50,14 @@ npm run dev
 På **Adi Expedition 33** definerer [activities.ts](../src/planets/adi-expedition/activities.ts) adressene og sidetitlene. [index.tsx](../src/planets/adi-expedition/index.tsx) velger hvilken scene som åpnes og sjekker om spilleren har de nødvendige steinene. [map/missions.ts](../src/planets/adi-expedition/map/missions.ts) bestemmer navn og plassering på kartet.
 
 Under [adi-expedition](../src/planets/adi-expedition) ligger introduksjonen i `briefing/`, kartet i `map/`, oppdragene i `camp/`, `vault/` og `finale/`, og hilsenen i `greeting/`. Hver mappe samler komponenten, stilarket og eventuelle dialoger og lydinnstillinger.
+
+### Reisen fra billett til planet
+
+Alle planeter får automatisk [gullseglet og stjernestøvet](../src/universe/travel/departure.ts). [Stjernehimmelen](../src/universe/travel/nightSky.ts) følger med fra universet. Standardankomsten er [portalen](../src/universe/travel/portal.ts) som Adi Expedition 33 bruker. [useTravel.tsx](../src/universe/travel/useTravel.tsx) holder animasjonen i gang mens `App.tsx` bytter side under den. Dermed kan Ani hoppe over reisen med et trykk eller **Esc**, og tilbakeknappen går rett til universet.
+
+For en egen ankomst legger du til `prepareJourney()` i planetens `index.tsx`. Den kjøres når spilleren velger planeten med universnøkkelen. Da kan du forhåndslaste filer og returnere en [Journey](../src/universe/travel/journey.ts) med registrert sti (`path`), varighet i sekunder (`duration`), en funksjon som planlegger [lydene](../src/universe/travel/sound.ts) (`sound`) og en tegnefunksjon (`paint`). Billetten kan få en ekstra beskjed i `message`.
+
+Se [Minner](../src/planets/minner/index.tsx) og [winterJourney.ts](../src/planets/minner/warp/winterJourney.ts) for et fungerende eksempel. Hvis siste bilde må treffe et bestemt sted på kartet, angir du `waitAt` i sekunder. Kall `onLanding?.(element)` når scenen er klar eller `onLanding?.(null)` ved feil. Det gjør at snøfnugget kan lande på gaven også når spilleren snur telefonen.
 
 ### Fremdrift
 

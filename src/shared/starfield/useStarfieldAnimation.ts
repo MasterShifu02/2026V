@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import type { RefObject } from "react";
+import type { RefObject, MutableRefObject } from "react";
 import type { TimedMessage } from "./timedMessage";
 
 type Star = {
@@ -11,7 +11,12 @@ type Star = {
   opacity: number;
 };
 
+export type Sky = { stars: Star[]; width: number; height: number };
+export type SkyRef = MutableRefObject<Sky | null>;
+export const skyColor = "#111";
+
 type StarfieldOptions = {
+  skyRef?: SkyRef;
   starCount?: number;
   hues?: number[];
   fadeFrames?: number;
@@ -19,7 +24,7 @@ type StarfieldOptions = {
   onSequenceComplete?: () => void;
 };
 
-type StarfieldDefaults = Required<Omit<StarfieldOptions, "onSequenceComplete">>;
+type StarfieldDefaults = Required<Omit<StarfieldOptions, "onSequenceComplete" | "skyRef">>;
 
 const DEFAULT_OPTIONS: StarfieldDefaults = {
   starCount: 500,
@@ -46,7 +51,7 @@ function createStars(width: number, height: number, starCount: number, hues: num
   });
 }
 
-function updateStars(stars: Star[]): void {
+export function updateStars(stars: Star[]): void {
   for (let i = 0; i < stars.length; i += 1) {
     if (Math.random() > 0.99) {
       stars[i].opacity = Math.random();
@@ -54,7 +59,7 @@ function updateStars(stars: Star[]): void {
   }
 }
 
-function drawStars(context: CanvasRenderingContext2D, stars: Star[]): void {
+export function drawStars(context: CanvasRenderingContext2D, stars: Star[]): void {
   for (let i = 0; i < stars.length; i += 1) {
     const star = stars[i];
     context.beginPath();
@@ -155,7 +160,7 @@ export function useStarfieldAnimation(
   const hues = options.hues ?? DEFAULT_OPTIONS.hues;
   const fadeFrames = options.fadeFrames ?? DEFAULT_OPTIONS.fadeFrames;
   const mobileBreakpoint = options.mobileBreakpoint ?? DEFAULT_OPTIONS.mobileBreakpoint;
-  const onSequenceComplete = options.onSequenceComplete;
+  const { onSequenceComplete, skyRef } = options;
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -178,10 +183,11 @@ export function useStarfieldAnimation(
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
       stars = createStars(canvas.width, canvas.height, starCount, hues);
+      if (skyRef) skyRef.current = { stars, width: canvas.width, height: canvas.height };
     };
 
     const draw = () => {
-      context.fillStyle = "#111";
+      context.fillStyle = skyColor;
       context.fillRect(0, 0, canvas.width, canvas.height);
 
       drawStars(context, stars);
@@ -210,8 +216,9 @@ export function useStarfieldAnimation(
     animationFrameId = window.requestAnimationFrame(draw);
 
     return () => {
+      if (skyRef) skyRef.current = null;
       window.cancelAnimationFrame(animationFrameId);
       window.removeEventListener("resize", resizeCanvas);
     };
-  }, [canvasRef, fadeFrames, hues, messages, mobileBreakpoint, onSequenceComplete, starCount]);
+  }, [canvasRef, fadeFrames, hues, messages, mobileBreakpoint, onSequenceComplete, skyRef, starCount]);
 }

@@ -1,11 +1,11 @@
 import { lazy, Suspense } from "react";
-import { withBase } from "../../shared/basePath";
 import { usePageTitle } from "../../shared/usePageTitle";
 import type { Planet, PlanetProps } from "../planet";
-import { hasOpenedGift } from "./giftProgress";
+import { winterJourney } from "./warp/winterJourney";
 import "./styles.css";
 
-const WinterMap = lazy(() => import("./map/WinterMap"));
+const loadMap = () => import("./map/WinterMap");
+const WinterMap = lazy(loadMap);
 const winter = {
   path: "/minner/vinterkart",
   title: "Vinterkartet · Minner",
@@ -19,6 +19,10 @@ export const minner: Planet = {
   badge: <PawPrint />,
   hueShift: 150,
   ticketNote: "Winter Is Coming!",
+  prepareJourney() {
+    void loadMap().catch(() => { /* React retries the import at arrival. */ });
+    return winterJourney(winter.path);
+  },
   activities: [winter],
   Scene: Minner
 };
@@ -35,34 +39,12 @@ function PawPrint() {
   );
 }
 
-function Minner({ planetName, recipientName, activity, navigate }: PlanetProps) {
+function Minner({ planetName, activity, onLanding }: PlanetProps) {
   usePageTitle(activity?.title ?? planetName);
 
-  if (activity?.path === winter.path) {
-    return (
-      <Suspense fallback={<main className="minner" aria-busy="true" />}>
-        <WinterMap />
-      </Suspense>
-    );
-  }
-
-  const opened = hasOpenedGift();
   return (
-    <main className="minner">
-      <img
-        className="minner__view"
-        src={withBase(opened ? "/images/worlds/minner/freia-arrival.webp" : "/images/worlds/minner/gift-arrival.webp")}
-        alt={opened
-          ? "Sibirkatten Freia sitter med rødt skjerf på et tak over en opplyst kanalby. Ved siden av henne står en spilledåse under en snor med fotografier."
-          : "En rød julegave med gullsløyfe står ved siden av en spilledåse på et tak over en opplyst kanalby."}
-      />
-      <header className="minner__welcome">
-        <p>Velkommen, {recipientName}</p>
-        <h1>{planetName}</h1>
-      </header>
-      <button type="button" className="minner__enter" onClick={() => navigate(winter.path)}>
-        <PawPrint /> Utforsk Minner
-      </button>
-    </main>
+    <Suspense fallback={<main className="minner" aria-busy="true" />}>
+      <WinterMap onLanding={onLanding} />
+    </Suspense>
   );
 }
