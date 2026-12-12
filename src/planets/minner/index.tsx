@@ -9,6 +9,7 @@ export const minner: Planet = {
   aliases: ["/katteplaneten"],
   badge: <PawPrint />,
   hueShift: 150,
+  ticketNote: "Winter Is Coming!",
   Scene: Minner
 };
 

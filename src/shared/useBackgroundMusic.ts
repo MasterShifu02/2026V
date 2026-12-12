@@ -5,9 +5,17 @@ type MusicTrack = {
   volume: number;
   missingMessage: string;
   label?: string;
+  onEnded?: () => void;
 };
 
-export function useBackgroundMusic({ path, volume, missingMessage, label = "Musikk" }: MusicTrack) {
+// Only the player's explicit choice should change this, never a scene transition.
+const pauseKey = "ani_music_paused";
+
+function pausedByPlayer() {
+  return localStorage.getItem(pauseKey) === "true";
+}
+
+export function useBackgroundMusic({ path, volume, missingMessage, label = "Musikk", onEnded }: MusicTrack) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const fadeFrame = useRef<number>();
   const [isPlaying, setIsPlaying] = useState(false);
@@ -16,11 +24,11 @@ export function useBackgroundMusic({ path, volume, missingMessage, label = "Musi
   const play = useCallback(async (audio: HTMLAudioElement, automatic: boolean) => {
     try {
       await audio.play();
-      if (audioRef.current !== audio) return;
+      if (audioRef.current !== audio || audio.paused) return;
       setIsPlaying(true);
       setNotice(`${label} spiller.`);
     } catch {
-      if (audioRef.current !== audio) return;
+      if (audioRef.current !== audio || pausedByPlayer()) return;
       setIsPlaying(false);
       const action = automatic ? "Trykk pa musikk-knappen" : "Trykk igjen";
       const subject = label === "Musikk" ? (automatic ? "" : " musikken") : ` ${label}`;
@@ -29,36 +37,59 @@ export function useBackgroundMusic({ path, volume, missingMessage, label = "Musi
   }, [label, missingMessage]);
 
   useEffect(() => {
-    const audio = new Audio(path);
-    audio.preload = "auto";
-    audio.loop = true;
+    const paused = pausedByPlayer();
+    const positionKey = `ani_music_position:${path}`;
+    const audio = new Audio();
+    audio.preload = paused ? "none" : "auto";
+    audio.loop = !onEnded;
     audio.volume = volume;
     audioRef.current = audio;
+    setIsPlaying(false);
+    setNotice(paused ? `${label} pauset.` : null);
 
-    const onReady = () => void play(audio, true);
+    const restorePosition = () => {
+      const seconds = Number(sessionStorage.getItem(positionKey));
+      if (seconds > 0 && seconds < audio.duration) audio.currentTime = seconds;
+    };
+    const savePosition = () => {
+      if (audio.readyState < HTMLMediaElement.HAVE_METADATA) return;
+      sessionStorage.setItem(positionKey, String(audio.ended ? 0 : audio.currentTime));
+    };
     const onError = () => {
       setIsPlaying(false);
       setNotice(missingMessage);
     };
 
-    audio.addEventListener("canplay", onReady, { once: true });
+    audio.addEventListener("loadedmetadata", restorePosition, { once: true });
+    audio.addEventListener("pause", savePosition);
     audio.addEventListener("error", onError);
+    if (onEnded) audio.addEventListener("ended", onEnded);
+    window.addEventListener("pagehide", savePosition);
+    audio.src = path;
+    if (!paused) void play(audio, true);
+
     return () => {
       if (fadeFrame.current !== undefined) window.cancelAnimationFrame(fadeFrame.current);
-      audio.removeEventListener("canplay", onReady);
+      savePosition();
+      window.removeEventListener("pagehide", savePosition);
+      audio.removeEventListener("loadedmetadata", restorePosition);
+      audio.removeEventListener("pause", savePosition);
       audio.removeEventListener("error", onError);
+      if (onEnded) audio.removeEventListener("ended", onEnded);
       audio.pause();
       audio.removeAttribute("src");
       audioRef.current = null;
     };
-  }, [path, volume, play, missingMessage]);
+  }, [path, volume, play, missingMessage, label, onEnded]);
 
   function toggle() {
     const audio = audioRef.current;
     if (!audio) return;
     if (audio.paused) {
+      localStorage.removeItem(pauseKey);
       void play(audio, false);
     } else {
+      localStorage.setItem(pauseKey, "true");
       audio.pause();
       setIsPlaying(false);
       setNotice(`${label} pauset.`);
@@ -78,7 +109,6 @@ export function useBackgroundMusic({ path, volume, missingMessage, label = "Musi
         fadeFrame.current = window.requestAnimationFrame(fade);
       } else {
         audio.pause();
-        audio.currentTime = 0;
         audio.volume = volume;
         setIsPlaying(false);
       }

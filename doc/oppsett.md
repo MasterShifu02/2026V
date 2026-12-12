@@ -43,6 +43,8 @@ npm run dev
 
 [planet.ts](../src/planets/planet.ts) definerer hvilke opplysninger en planet har. [registry.ts](../src/planets/registry.ts) samler planetene i listen `planets`. Universet bruker listen til å tegne planetene, og `App.tsx` bruker registeret til å finne planeten og aktiviteten som hører til en adresse. Hver adresse må være unik.
 
+[Reisebilletten](../src/universe/UniversalAccessTicket.tsx) bruker planetens navn og merke. Sett `ticketNote` i planetens `index.tsx` for å velge teksten på baksiden. Uten egen tekst vises planetnavnet. Planetene har faste plasser etter rekkefølgen i registeret. Plasseringen på ulike skjermstørrelser styres i [universets stilark](../src/universe/styles.css).
+
 På **Adi Expedition 33** definerer [activities.ts](../src/planets/adi-expedition/activities.ts) adressene og sidetitlene. [index.tsx](../src/planets/adi-expedition/index.tsx) velger hvilken scene som åpnes og sjekker om spilleren har de nødvendige steinene. [map/missions.ts](../src/planets/adi-expedition/map/missions.ts) bestemmer navn og plassering på kartet.
 
 Under [adi-expedition](../src/planets/adi-expedition) ligger introduksjonen i `briefing/`, kartet i `map/`, oppdragene i `camp/`, `vault/` og `finale/`, og hilsenen i `greeting/`. Hver mappe samler komponenten, stilarket og eventuelle dialoger og lydinnstillinger.
@@ -50,6 +52,8 @@ Under [adi-expedition](../src/planets/adi-expedition) ligger introduksjonen i `b
 ### Fremdrift
 
 [useSessionFlag.ts](../src/shared/useSessionFlag.ts) lagrer fremdrift i nettleserens `sessionStorage`. Det gjør at spilleren kan oppdatere siden og fortsette i samme fane. `App.tsx` holder styr på kodeordstilgang, åpningen og universnøkkelen. Planeten holder styr på egne steiner og fullførte oppdrag.
+
+[Bakgrunnsmusikken](../src/shared/useBackgroundMusic.ts) husker spillerens pausevalg i `localStorage` på tvers av scener og besøk. Avspillingsposisjonen for hver sang og valgt spor på [Adi-kartet](../src/planets/adi-expedition/map/MapMusic.tsx) lagres i `sessionStorage` for den åpne fanen. Replikker og lydeffekter styres separat.
 
 ## Innstillinger og innhold
 

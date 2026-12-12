@@ -15,6 +15,7 @@ export const adiExpedition: Planet = {
   name: expeditionName,
   badge: "E33",
   path: mapPath,
+  ticketNote: "First tale of a gamer.",
   activities: Object.values(activities),
   Scene: AdiExpedition
 };

@@ -268,8 +268,13 @@
   color: #a8b7f6;
 }
 
-.escape-coupon strong {
+.escape-coupon > strong {
   font-size: 18px;
+}
+
+.escape-coupon .ticket-issuer {
+  justify-content: center;
+  margin-top: 8px;
 }
 
 .escape-redirect {
