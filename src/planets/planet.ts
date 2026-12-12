@@ -1,4 +1,4 @@
-import type { ComponentType } from "react";
+import type { ComponentType, ReactElement } from "react";
 
 export type Activity = {
   path: `/${string}`;
@@ -15,8 +15,9 @@ export type PlanetProps = {
 
 export type Planet = {
   name: string;
-  badge: string;
+  badge: string | ReactElement;
   path: `/${string}`;
+  aliases?: readonly `/${string}`[];
   hueShift?: number;
   activities?: readonly Activity[];
   Scene: ComponentType<PlanetProps>;

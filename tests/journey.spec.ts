@@ -75,6 +75,30 @@ test("direktelenker krever billett, steiner og finale", async ({ page }) => {
   await expect(page).toHaveTitle(/Gestral Briefing/);
 });
 
+test("Minner bruker universnøkkelen og kan besøkes før Adi", async ({ page }) => {
+  await unlock(page, "minner");
+  await expect(page.getByText("Du ma fullfore escape room forst")).toBeVisible();
+  await page.getByText("Gaa til black hole").click();
+  await page.getByText("Skip escape (dev)").click();
+
+  await page.getByRole("button", { name: adiGate }).press("Enter");
+  const minnerGate = page.getByRole("button", { name: "Aktiver inngangen til Minner" });
+  await minnerGate.press("Enter");
+  await expect(page.getByLabel("Universal access ticket")).toContainText("Minner");
+  await page.getByText("Reis til planeten").click();
+  await expect(page).toHaveURL(/\/2026V\/minner$/);
+  await expect(page).toHaveTitle("Minner");
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Minner" })).toBeVisible();
+  await page.getByRole("img", { name: /En katt/ }).evaluate((img: HTMLImageElement) => img.decode());
+  await page.goto("katteplaneten");
+  await expect(page).toHaveTitle("Minner");
+  await page.getByRole("button", { name: "Tilbake til universet" }).click();
+  await expect(page).toHaveURL(/\/univers$/);
+  await expect(minnerGate).toBeVisible();
+  await expect(page.getByRole("button", { name: adiGate })).toBeVisible();
+});
+
 test("Adi fra Gestral til blomsterbrev, med lagret fremdrift og omspill", async ({ page }) => {
   await unlock(page, "black-hole");
   await page.getByText("Skip escape (dev)").click();
