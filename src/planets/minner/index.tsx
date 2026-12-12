@@ -1,7 +1,15 @@
+import { lazy, Suspense } from "react";
 import { withBase } from "../../shared/basePath";
 import { usePageTitle } from "../../shared/usePageTitle";
 import type { Planet, PlanetProps } from "../planet";
 import "./styles.css";
+
+const WinterMap = lazy(() => import("./map/WinterMap"));
+const winter = {
+  path: "/minner/vinterkart",
+  title: "Vinterkartet · Minner",
+  ticketHint: "Bruk billetten til Minner for å komme til vinterkartet."
+} as const;
 
 export const minner: Planet = {
   name: "Minner",
@@ -10,6 +18,7 @@ export const minner: Planet = {
   badge: <PawPrint />,
   hueShift: 150,
   ticketNote: "Husk varme klær.",
+  activities: [winter],
   Scene: Minner
 };
 
@@ -25,8 +34,16 @@ function PawPrint() {
   );
 }
 
-function Minner({ planetName, recipientName }: PlanetProps) {
-  usePageTitle(planetName);
+function Minner({ planetName, recipientName, activity, navigate }: PlanetProps) {
+  usePageTitle(activity?.title ?? planetName);
+
+  if (activity?.path === winter.path) {
+    return (
+      <Suspense fallback={<main className="minner" aria-busy="true" />}>
+        <WinterMap />
+      </Suspense>
+    );
+  }
 
   return (
     <main className="minner">
@@ -39,6 +56,9 @@ function Minner({ planetName, recipientName }: PlanetProps) {
         <p>Velkommen, {recipientName}</p>
         <h1>{planetName}</h1>
       </header>
+      <button type="button" className="minner__enter" onClick={() => navigate(winter.path)}>
+        <PawPrint /> Utforsk Minner
+      </button>
     </main>
   );
 }
