@@ -1,0 +1,562 @@
+.universe-return-button {
+  position: fixed;
+  right: max(14px, env(safe-area-inset-right));
+  bottom: max(14px, env(safe-area-inset-bottom));
+  z-index: 9;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+  background: rgba(7, 9, 18, 0.58);
+  color: rgba(255, 255, 255, 0.78);
+  padding: 8px 12px;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  opacity: 0.58;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  backdrop-filter: blur(8px);
+  transition: opacity 0.2s ease, background 0.2s ease, transform 0.2s ease;
+}
+
+.universe-return-button:hover,
+.universe-return-button:focus-visible {
+  opacity: 1;
+  background: rgba(12, 16, 30, 0.88);
+  transform: translateY(-1px);
+}
+
+.ticket-gate-page {
+  --parallax-x: 0px;
+  --parallax-y: 0px;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.ticket-gate-page #starfield {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+}
+
+.ticket-gate-title {
+  position: fixed;
+  width: max-content;
+  left: 50%;
+  top: clamp(16px, 4vh, 36px);
+  transform: translateX(-50%) translate(calc(var(--parallax-x) * 0.28), calc(var(--parallax-y) * 0.2));
+  z-index: 3;
+  margin: 0;
+  font-size: clamp(1.35rem, 3.4vw, 2.4rem);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #d8e7ff;
+  text-shadow:
+    0 0 14px rgba(128, 170, 255, 0.78),
+    0 0 34px rgba(87, 130, 255, 0.52),
+    0 0 56px rgba(87, 130, 255, 0.3);
+}
+
+.ticket-gate-music-control {
+  position: fixed;
+  right: max(16px, 2vw);
+  top: max(14px, 2vh);
+  transform: translate(calc(var(--parallax-x) * -0.14), calc(var(--parallax-y) * -0.14));
+  z-index: 5;
+  border: 1px solid rgba(160, 188, 255, 0.6);
+  border-radius: 999px;
+  background: rgba(14, 22, 42, 0.84);
+  color: #d8e7ff;
+  padding: 7px 13px;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow:
+    0 10px 16px rgba(0, 0, 0, 0.32),
+    inset 0 1px 0 rgba(223, 233, 255, 0.26);
+  transition: background-color 0.2s ease;
+}
+
+.ticket-gate-music-control:hover {
+  background: rgba(24, 35, 62, 0.9);
+}
+
+.ticket-planet-layer {
+  position: fixed;
+  right: max(4vw, 20px);
+  top: 58%;
+  z-index: 4;
+  transform: translate(calc(var(--parallax-x) * 0.9), calc(var(--parallax-y) * 0.72));
+}
+
+.ticket-planet {
+  position: relative;
+  width: min(168px, 26vw);
+  aspect-ratio: 1;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  animation: planet-float 3.2s ease-in-out infinite;
+  transition: transform 0.2s ease;
+}
+
+.ticket-planet:hover {
+  transform: scale(1.03);
+}
+
+.ticket-planet.is-discovered {
+  animation-duration: 2.1s;
+}
+
+.ticket-planet__ring {
+  position: absolute;
+  left: 50%;
+  top: 58%;
+  width: 122%;
+  height: 28%;
+  transform: translate(-50%, -50%) rotate(-18deg);
+  border: 2px solid rgba(155, 185, 255, 0.72);
+  border-radius: 999px;
+  box-shadow:
+    0 0 16px rgba(122, 154, 255, 0.55),
+    inset 0 0 16px rgba(122, 154, 255, 0.35);
+  pointer-events: none;
+}
+
+.ticket-planet__surface {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 28% 28%, #d9e6ff 0 16%, #8eb0ff 28%, #4f6fe0 56%, #1a2760 100%);
+  box-shadow:
+    0 0 34px rgba(112, 143, 255, 0.72),
+    0 0 78px rgba(112, 143, 255, 0.38);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.ticket-planet:hover .ticket-planet__surface {
+  transform: scale(1.06);
+  box-shadow:
+    0 0 40px rgba(141, 169, 255, 0.8),
+    0 0 84px rgba(112, 143, 255, 0.48);
+}
+
+.ticket-planet__lights {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 20% 36%, rgba(255, 222, 140, 0.95) 0 2px, transparent 3px),
+    radial-gradient(circle at 38% 52%, rgba(255, 244, 190, 0.95) 0 2px, transparent 3px),
+    radial-gradient(circle at 66% 44%, rgba(255, 220, 126, 0.9) 0 2px, transparent 3px),
+    radial-gradient(circle at 55% 64%, rgba(255, 236, 170, 0.9) 0 2px, transparent 3px);
+  opacity: 0.9;
+}
+
+.ticket-planet__park-sign {
+  position: absolute;
+  left: 50%;
+  bottom: 22%;
+  transform: translateX(-50%);
+  font-size: clamp(14px, 2.4vw, 20px);
+  letter-spacing: 0.16em;
+  font-weight: 800;
+  color: #d8e7ff;
+  text-shadow:
+    0 0 10px rgba(126, 163, 255, 0.95),
+    0 0 24px rgba(126, 163, 255, 0.8);
+}
+
+.ticket-planet__orbit {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid rgba(208, 224, 255, 0.45);
+}
+
+.ticket-planet__orbit::before {
+  content: "";
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #f9fcff;
+  box-shadow: 0 0 12px rgba(255, 255, 255, 0.8);
+}
+
+.ticket-planet__orbit--one {
+  width: 70%;
+  height: 28%;
+  left: 15%;
+  top: 24%;
+  transform: rotate(18deg);
+}
+
+.ticket-planet__orbit--one::before {
+  right: 4%;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.ticket-planet__orbit--two {
+  width: 82%;
+  height: 34%;
+  left: 9%;
+  top: 52%;
+  transform: rotate(-16deg);
+}
+
+.ticket-planet__orbit--two::before {
+  left: 8%;
+  top: 45%;
+  transform: translateY(-50%);
+}
+
+.ticket-gate-console {
+  position: fixed;
+  left: 50%;
+  bottom: 9%;
+  transform: translateX(-50%) translate(calc(var(--parallax-x) * 0.42), calc(var(--parallax-y) * 0.36));
+  box-sizing: border-box;
+  width: min(554px, calc(100vw - 24px));
+  border-radius: 14px;
+  border: 1px solid rgba(152, 175, 255, 0.44);
+  background: rgba(10, 17, 41, 0.9);
+  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.45);
+  color: #e6edff;
+  padding: 16px;
+  text-align: center;
+  z-index: 4;
+  animation: show-gate 0.25s ease;
+  max-height: 78vh;
+  overflow-y: auto;
+}
+
+@keyframes show-gate {
+  from {
+    opacity: 0;
+    translate: 0 16px;
+  }
+}
+
+/* Keep the original single-planet composition. With more planets, reserve
+   space for the ticket and allow the planet row to wrap and scroll. */
+.ticket-gate-page.has-multiple-planets {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 96px 0 4vh;
+  box-sizing: border-box;
+}
+
+.has-multiple-planets .ticket-planet-layer {
+  position: relative;
+  inset: auto;
+  flex: 1;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-content: safe center;
+  flex-wrap: wrap;
+  gap: 28px 12vw;
+  padding: 30px 0;
+  overflow-y: auto;
+}
+
+.has-multiple-planets .ticket-planet {
+  width: min(168px, 32vw, 20vh);
+  padding: 0;
+}
+
+.ticket-planet:focus-visible,
+.has-multiple-planets .ticket-planet.is-discovered {
+  outline: 2px solid white;
+  outline-offset: 5px;
+}
+
+.ticket-planet:focus-visible {
+  outline-style: dashed;
+}
+
+.has-multiple-planets .ticket-gate-console {
+  position: relative;
+  inset: auto;
+  flex-shrink: 0;
+  max-height: min(58vh, calc(100% - 148px));
+  transform: translate(calc(var(--parallax-x) * 0.42), calc(var(--parallax-y) * 0.36));
+}
+
+.ticket-gate-console__eyebrow {
+  margin: 0;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-size: 12px;
+  color: #a7bbff;
+}
+
+.ticket-gate-console h2 {
+  margin: 6px 0 8px;
+}
+
+.ticket-gate-console p {
+  margin: 0;
+  color: #cad8ff;
+}
+
+.ticket-gate-console__ticket {
+  margin-top: 12px;
+}
+
+.ticket-gate-console__ticket-toggle {
+  margin-top: 12px;
+  border: 1px solid rgba(165, 189, 255, 0.52);
+  border-radius: 10px;
+  background: rgba(18, 29, 52, 0.84);
+  color: #d8e7ff;
+  padding: 8px 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ticket-gate-console__ticket-toggle:hover {
+  background: rgba(27, 41, 69, 0.9);
+}
+
+.ticket-gate-console__ticket-wrap {
+  margin-top: 10px;
+  max-height: 220px;
+  opacity: 1;
+  transform: translateY(0);
+  transition: max-height 0.28s ease, opacity 0.24s ease, transform 0.24s ease;
+  overflow: hidden;
+}
+
+.ticket-gate-console__ticket-wrap.is-collapsed {
+  max-height: 0;
+  opacity: 0;
+  transform: translateY(-6px);
+}
+
+.ticket-gate-console__unlock {
+  margin-top: 12px;
+  border: 0;
+  border-radius: 10px;
+  background: #2d2dff;
+  color: #fff;
+  padding: 10px 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ticket-gate-console__unlock:hover {
+  background: #1f1faa;
+}
+
+.ticket-gate-console__unlock:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.universal-ticket {
+  --ticket-edge: rgba(194, 218, 255, 0.62);
+  --ticket-bg: rgba(19, 156, 53, 0.86);
+  --ticket-glow: rgba(118, 161, 255, 0.34);
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+  border: 1px solid var(--ticket-edge);
+  background:
+    linear-gradient(145deg, rgba(26, 40, 74, 0.76), rgba(7, 12, 30, 0.9)),
+    var(--ticket-bg);
+  box-shadow:
+    inset 0 1px 0 rgba(237, 246, 255, 0.18),
+    0 10px 20px rgba(0, 0, 0, 0.32),
+    0 0 22px var(--ticket-glow);
+  padding: 10px 12px;
+  text-align: left;
+}
+
+.universal-ticket__shine {
+  position: absolute;
+  inset: -130% auto auto -45%;
+  width: 45%;
+  height: 260%;
+  transform: rotate(24deg);
+  background: linear-gradient(90deg, transparent, rgba(233, 245, 255, 0.22), transparent);
+  pointer-events: none;
+}
+
+.universal-ticket__eyebrow {
+  margin: 0;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #a8c4ff;
+}
+
+.universal-ticket__destination {
+  margin: 6px 0 8px;
+  font-size: 15px;
+  font-weight: 800;
+  color: #eef4ff;
+  letter-spacing: 0.02em;
+}
+
+.universal-ticket__meta {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.universal-ticket__meta span {
+  display: grid;
+  gap: 2px;
+}
+
+.universal-ticket__meta strong {
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #a6bbe5;
+}
+
+.universal-ticket__meta em {
+  font-style: normal;
+  font-size: 12px;
+  color: #dbe7ff;
+}
+
+.universal-ticket__footer {
+  margin-top: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.universal-ticket__code {
+  font-family: "Courier New", monospace;
+  font-size: 11px;
+  color: #cce1ff;
+  letter-spacing: 0.06em;
+}
+
+.universal-ticket__barcode {
+  flex: 0 0 122px;
+  height: 16px;
+  border-radius: 4px;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      #f1f5ff 0 2px,
+      transparent 2px 4px,
+      rgba(166, 195, 255, 0.94) 4px 6px,
+      transparent 6px 8px
+    ),
+    linear-gradient(90deg, rgba(8, 15, 34, 0.62), rgba(11, 18, 38, 0.86));
+  border: 1px solid rgba(178, 206, 255, 0.42);
+}
+
+@media (max-width: 900px) {
+  .ticket-planet-layer {
+    right: 12px;
+    top: 68%;
+  }
+
+  .ticket-planet {
+    width: min(132px, 36vw);
+  }
+
+  .ticket-gate-music-control {
+    right: 10px;
+    top: 10px;
+    padding: 6px 11px;
+    font-size: 11px;
+  }
+
+  .ticket-gate-console {
+    bottom: 4%;
+  }
+
+  .universal-ticket__meta {
+    grid-template-columns: 1fr;
+  }
+
+  .universal-ticket__barcode {
+    flex-basis: 96px;
+  }
+}
+
+@media (max-width: 520px) {
+  .ticket-gate-title {
+    top: 48px;
+  }
+}
+
+/* Keep travel controls above the ticket on short screens. */
+@media (max-height: 710px) {
+  .ticket-gate-console {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    column-gap: 8px;
+    padding: 12px;
+  }
+
+  .ticket-gate-console > p,
+  .ticket-gate-console h2,
+  .ticket-gate-console__ticket-wrap {
+    flex-basis: 100%;
+  }
+
+  .ticket-gate-console__ticket-wrap {
+    order: 1;
+    margin-top: 0;
+  }
+
+  .universal-ticket__meta {
+    grid-template-columns: 1fr 2fr;
+  }
+}
+
+@media (max-height: 540px) and (min-width: 521px) {
+  .ticket-gate-page.has-multiple-planets {
+    flex-direction: row;
+    padding: 62px 16px 12px;
+  }
+
+  .has-multiple-planets .ticket-planet-layer {
+    gap: 28px 48px;
+    height: 100%;
+    box-sizing: border-box;
+  }
+
+  .has-multiple-planets .ticket-planet__park-sign {
+    font-size: clamp(12px, 3vh, 16px);
+  }
+
+  .has-multiple-planets .ticket-gate-console {
+    width: min(54vw, 554px);
+    max-height: 100%;
+  }
+}
+
+@keyframes planet-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}

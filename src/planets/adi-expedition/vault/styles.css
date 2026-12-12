@@ -1,0 +1,264 @@
+.vault-mission-page {
+  min-height: 100vh;
+  padding: clamp(20px, 3vw, 36px);
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(circle at 16% 18%, rgba(81, 116, 178, 0.26), transparent 44%),
+    radial-gradient(circle at 82% 78%, rgba(188, 130, 61, 0.22), transparent 44%),
+    linear-gradient(#06080d, #0f1725);
+  color: #efe5ce;
+}
+
+.vault-mission-shell {
+  width: min(980px, 96vw);
+  border-radius: 16px;
+  border: 1px solid rgba(218, 188, 135, 0.4);
+  background: rgba(10, 14, 24, 0.84);
+  box-shadow: 0 22px 40px rgba(0, 0, 0, 0.45);
+  padding: clamp(16px, 2.2vw, 28px);
+}
+
+.vault-mission__eyebrow {
+  margin: 0;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #ddbd7b;
+}
+
+.vault-mission__music-row {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.vault-mission__music-button {
+  border: 1px solid rgba(226, 193, 138, 0.56);
+  border-radius: 999px;
+  background: rgba(16, 24, 39, 0.86);
+  color: #f6e6c5;
+  padding: 7px 12px;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.vault-mission__music-button:hover {
+  background: rgba(25, 36, 56, 0.92);
+}
+
+.vault-mission__music-status {
+  margin: 0;
+  font-size: 12px;
+  color: #c7d8ef;
+}
+
+.vault-mission-shell h1 {
+  margin: 8px 0 10px;
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+  color: #fff0d1;
+}
+
+.vault-mission-shell p {
+  margin: 0;
+  color: #d5e3f5;
+  max-width: 70ch;
+}
+
+.vault-mission-shell p + p {
+  margin-top: 8px;
+}
+
+.vault-mission__statusbar {
+  margin-top: 10px;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.vault-chip {
+  border: 1px solid rgba(211, 178, 119, 0.5);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 12px;
+  color: #e7d7b8;
+  background: rgba(17, 22, 34, 0.72);
+}
+
+.vault-chip.is-active {
+  border-color: rgba(132, 190, 255, 0.75);
+  color: #cbe4ff;
+  background: rgba(16, 28, 48, 0.82);
+}
+
+.vault-mission__feedback {
+  margin-top: 8px;
+  color: #d8e8ff;
+  white-space: pre-line;
+}
+
+.vault-mission__reply-box,
+.vault-mission__replay-box {
+  margin-top: 10px;
+  display: inline-flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.vault-mission__reply-box p {
+  margin: 0;
+  color: #d9e6f9;
+  font-size: 13px;
+}
+
+.vault-mission__reply-box button,
+.vault-mission__replay-box button {
+  border: 1px solid rgba(240, 211, 158, 0.56);
+  border-radius: 10px;
+  background: rgba(18, 28, 45, 0.86);
+  color: #fff3d3;
+  padding: 9px 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.vault-mission__reply-box button:hover,
+.vault-mission__replay-box button:hover {
+  background: rgba(29, 44, 68, 0.92);
+}
+
+.vault-mission-figure {
+  position: relative;
+  margin: 16px 0 0;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(226, 193, 138, 0.5);
+  background: rgba(6, 9, 15, 0.7);
+}
+
+.vault-mission-figure img {
+  display: block;
+  width: 100%;
+  max-height: 62vh;
+  object-fit: contain;
+  cursor: pointer;
+}
+
+.vault-mission-figure__missing {
+  min-height: 260px;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  padding: 18px;
+}
+
+.vault-mission-figure__missing p {
+  margin: 0;
+  color: #cfdaee;
+}
+
+.vault-mission-figure__missing p + p {
+  margin-top: 6px;
+  color: #e6d2a3;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New",
+    monospace;
+  font-size: 12px;
+}
+
+.vault-mission__back {
+  margin-top: 14px;
+  border: 0;
+  border-radius: 10px;
+  background: #ac7c3e;
+  color: #fff8ea;
+  padding: 10px 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.vault-mission__back:hover {
+  background: #c58d45;
+}
+
+.vault-choice-backdrop {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.56);
+  z-index: 12;
+}
+
+.vault-choice-popup {
+  width: min(460px, 90vw);
+  border: 1px solid rgba(246, 216, 164, 0.82);
+  border-radius: 14px;
+  background: rgba(9, 13, 22, 0.95);
+  box-shadow: 0 24px 44px rgba(0, 0, 0, 0.55);
+  padding: 18px;
+}
+
+.vault-choice-popup__eyebrow {
+  margin: 0;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #eccb8a;
+}
+
+.vault-choice-popup h2 {
+  margin: 6px 0 10px;
+  color: #fff2d2;
+}
+
+.vault-choice-popup__actions {
+  display: grid;
+  gap: 8px;
+}
+
+.vault-choice-popup__actions button {
+  border: 0;
+  border-radius: 10px;
+  background: #ac7c3e;
+  color: #fff8ea;
+  padding: 10px 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.vault-choice-popup__actions button:hover {
+  background: #c58d45;
+}
+
+.vault-choice-popup__actions button.is-danger {
+  background: #75373a;
+}
+
+.vault-choice-popup__actions button.is-danger:hover {
+  background: #914549;
+}
+
+.vault-choice-popup__cancel {
+  margin-top: 10px;
+  border: 1px solid rgba(236, 203, 138, 0.5);
+  border-radius: 9px;
+  background: rgba(15, 22, 36, 0.8);
+  color: #e8d9ba;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+
+.vault-choice-popup__cancel:hover {
+  background: rgba(24, 34, 53, 0.88);
+}
+
+@media (max-width: 900px) {
+  .vault-mission-figure img {
+    max-height: 48vh;
+  }
+}

@@ -1,49 +1,26 @@
-# Ani Valentine Website
+# Ani Valentine
 
-Dette prosjektet er satt opp med:
-- React
-- TypeScript
-- Vite
+Et lite univers bygget med React, TypeScript og Vite. Les om [oppstart, arkitektur og prosjektstruktur](doc/oppsett.md).
 
-Nettsiden har stjerner i bakgrunnen, tekst i front og blå pil/cursor.
+## Kjør lokalt
 
-## Prosjektstruktur
+Bruk Node.js 20 eller nyere. Kjør følgende fra prosjektmappen og åpne adressen Vite viser.
 
-Koden er delt i moduler så det er lett å finne riktig del:
-
-- `src/flows/intro`: introsekvensen med stjerner, tekst og warp-overgang.
-- `src/flows/escape-room`: black hole + gåter + ferdigmelding.
-- `src/worlds/adi-expedition`: hovedverdenen (kart, destinasjoner og billett-port).
-- `src/content/siteConfig.ts`: global konfig for navn, ruter og titler.
-- `public/images/worlds/adi-expedition/map.png`: kartbildet for hovedverdenen.
-
-## Rediger innhold
-- Endre navn/tittel i `src/content/siteConfig.ts`
-- Endre tekst og timing i `src/flows/intro/content/messages.ts`
-- Endre escape room-gater og kupong i `src/flows/escape-room/content/escapeRoom.ts`
-- Canvas-animasjon ligger i `src/flows/intro/hooks/useStarfieldAnimation.ts`
-- Selve visningskomponenten ligger i `src/flows/intro/components/StarfieldCanvas.tsx`
-- Hovedsiden/kartet ligger i `src/worlds/adi-expedition/components/MainHub.tsx`
-
-## Kjør lokalt med npm
-1. Installer avhengigheter:
-```bash
-npm install
-```
-
-2. Start utviklingsserver:
-```bash
+```sh
+npm ci
 npm run dev
 ```
 
-3. Åpne URL-en som vises i terminalen (vanligvis `http://localhost:5173`).
+## Finn fram
 
-## Bygg produksjonsversjon
-```bash
-npm run build
-```
+- [Planetregisteret](src/planets/registry.ts) bestemmer hvilke planeter som finnes.
+- [Universet](src/universe/UniverseScene.tsx) viser planetene og håndterer reisen.
+- [Adi Expedition](src/planets/adi-expedition/index.tsx) styrer kartet, oppdragene og steinene.
+- [Innstillingene](src/app/siteConfig.ts) inneholder navn, kodeord og felles adresser.
 
-## Type-sjekk
-```bash
-npm run typecheck
-```
+## Sjekk endringene
+
+- `npm run typecheck` sjekker TypeScript.
+- `npm run build` sjekker typene og bygger for GitHub Pages i `dist/`.
+- `npm run preview` viser siste bygg lokalt under `/2026V/`.
+- `npm test` bygger og spiller gjennom sentrale forløp i Chrome med Playwright. Du må ha Google Chrome installert.
