@@ -11,3 +11,30 @@ body {
   overflow-x: hidden;
   cursor: var(--app-pointer-cursor, auto);
 }
+
+.save-notice {
+  position: fixed;
+  z-index: 1000;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: max(14px, env(safe-area-inset-bottom));
+  width: max-content;
+  max-width: calc(100vw - 60px);
+  padding: 10px 14px;
+  color: #ffe2ac;
+  background: #161725f5;
+  border: 1px solid #ffc98170;
+  border-radius: 12px;
+  text-align: center;
+  font: 14px/1.5 system-ui, sans-serif;
+}
+
+.save-notice button {
+  border: none;
+  padding: 6px 10px;
+  font: inherit;
+  color: white;
+  background: none;
+  text-decoration: underline;
+  cursor: pointer;
+}

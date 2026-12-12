@@ -1,4 +1,6 @@
 import React from "react";
+import { initializeStorage } from "./shared/storage/gameSave";
+import { SaveNotice } from "./shared/storage/SaveNotice";
 import App from "./App";
 import { withBase } from "./shared/basePath";
 import ReactDOM from "react-dom/client";
@@ -9,8 +11,12 @@ document.documentElement.style.setProperty(
   `url("${withBase("/images/pointer.png")}"), auto`
 );
 
-ReactDOM.createRoot(document.getElementById("root")!).render(
-  <React.StrictMode>
-    <App />
-  </React.StrictMode>
+const root = ReactDOM.createRoot(document.getElementById("root")!);
+void initializeStorage().then(() =>
+  root.render(
+    <React.StrictMode>
+      <App />
+      <SaveNotice />
+    </React.StrictMode>
+  )
 );

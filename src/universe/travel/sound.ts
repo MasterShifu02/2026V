@@ -1,3 +1,4 @@
+import { getSave } from "../../shared/storage/gameSave";
 export type Score = {
   tone: (at: number, length: number, hz: number, endHz: number, peak: number, attack?: number) => void;
   air: (at: number, length: number, hz: number, endHz: number, peak: number, attack: number) => void;
@@ -12,7 +13,7 @@ export function playJourney(sound: (score: Score) => void, reduced: boolean) {
     context = undefined;
   };
   try {
-    if (!window.AudioContext || localStorage.getItem("ani_music_paused") === "true") return stop;
+    if (!window.AudioContext || getSave().settings.paused) return stop;
     const audio = (context = new AudioContext());
     if (audio.state === "suspended") void audio.resume().catch(stop);
     const now = audio.currentTime;

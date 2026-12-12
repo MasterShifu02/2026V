@@ -1,3 +1,5 @@
+import { useEffect } from "react";
+import { useGameSave, updateSave } from "./shared/storage/gameSave";
 import { paths, siteConfig } from "./app/siteConfig";
 import { useNavigation } from "./app/useNavigation";
 import { AccessCodeGate } from "./flows/access/AccessCodeGate";
@@ -18,25 +20,27 @@ export default function App() {
   const { pathname, navigate } = useNavigation();
   const travel = useTravel(navigate);
   const [unlocked, unlock] = useSessionFlag("ani_site_access", "granted");
-  const [preludeDone, finishPrelude] = useSessionFlag("ani_prelude_completed");
-  const [escapeDone, finishEscape] = useSessionFlag("ani_escape_completed");
-  const [hasTicket, grantTicket] = useSessionFlag("ani_escape_ticket_granted", "granted");
+  const { universe } = useGameSave();
+  const resume = unlocked && universe.entered && pathname === withBase(paths.start);
+  useEffect(() => {
+    if (resume) navigate(paths.universe, true);
+  }, [resume, navigate]);
 
   if (!unlocked) return <AccessCodeGate onUnlock={unlock} />;
 
   const destination = findDestination(pathname);
   const enterUniverse = () => navigate(paths.universe);
-  const earnTicket = () => {
-    finishEscape();
-    grantTicket();
-  };
+  const earnTicket = () => updateSave({ universe: { prelude: true, entered: true, ticket: true } });
 
   if (pathname === withBase(paths.escape)) {
     return (
       <BlackHoleEscapeRoom
         recipientName={recipientName}
         singlePlanetName={planets.length === 1 ? planets[0].name : undefined}
-        showDevSkip={siteConfig.enableDevEscapeSkip}
+        showDevSkip={siteConfig.enableDevEscapeSkip && (
+          import.meta.env.DEV || ["localhost", "127.0.0.1", "[::1]"].includes(window.location.hostname)
+        )}
+        onSolved={earnTicket}
         onEscapeCompleted={() => {
           earnTicket();
           enterUniverse();
@@ -45,15 +49,13 @@ export default function App() {
     );
   }
 
-  // Older sessions can have a completed quiz without a ticket.
-  const needsGate = destination && !destination.activity && escapeDone && !hasTicket;
-  if (pathname === withBase(paths.universe) || needsGate) {
+  if (pathname === withBase(paths.universe) || resume) {
     return (
       <>
         <UniverseScene
           recipientName={recipientName}
           planets={planets}
-          hasAccessKey={hasTicket}
+          hasAccessKey={universe.ticket}
           onRequestAccessKey={() => navigate(paths.escape)}
           onTravel={travel.depart}
         />
@@ -64,7 +66,7 @@ export default function App() {
 
   if (destination) {
     const { planet, activity } = destination;
-    if (!hasTicket) {
+    if (!universe.ticket) {
       return <TicketRequired planet={planet} activity={activity} navigate={navigate} />;
     }
 
@@ -84,15 +86,12 @@ export default function App() {
     );
   }
 
-  if (!preludeDone) {
+  if (!universe.prelude) {
     return (
       <ValentinePromptScene
         recipientName={recipientName}
-        onStartRealExperience={finishPrelude}
-        onSkipToUniverse={() => {
-          finishPrelude();
-          earnTicket();
-        }}
+        onStartRealExperience={() => updateSave({ universe: { prelude: true } })}
+        onSkipToUniverse={() => updateSave({ universe: { prelude: true, ticket: true } })}
       />
     );
   }

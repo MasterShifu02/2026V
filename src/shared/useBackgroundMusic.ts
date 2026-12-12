@@ -1,3 +1,4 @@
+import { getSave, updateSave, useGameSave } from "./storage/gameSave";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 type MusicTrack = {
@@ -9,10 +10,8 @@ type MusicTrack = {
 };
 
 // Only the player's explicit choice should change this, never a scene transition.
-const pauseKey = "ani_music_paused";
-
 function pausedByPlayer() {
-  return localStorage.getItem(pauseKey) === "true";
+  return getSave().settings.paused;
 }
 
 export function useBackgroundMusic({ path, volume, missingMessage, label = "Musikk", onEnded }: MusicTrack) {
@@ -20,6 +19,15 @@ export function useBackgroundMusic({ path, volume, missingMessage, label = "Musi
   const fadeFrame = useRef<number>();
   const [isPlaying, setIsPlaying] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const { paused } = useGameSave().settings;
+
+  // A pause in another tab should also silence an already playing track.
+  useEffect(() => {
+    if (!paused || !audioRef.current || audioRef.current.paused) return;
+    audioRef.current.pause();
+    setIsPlaying(false);
+    setNotice(`${label} pauset.`);
+  }, [paused, label]);
 
   const play = useCallback(async (audio: HTMLAudioElement, automatic: boolean) => {
     try {
@@ -48,12 +56,15 @@ export function useBackgroundMusic({ path, volume, missingMessage, label = "Musi
     setNotice(paused ? `${label} pauset.` : null);
 
     const restorePosition = () => {
-      const seconds = Number(sessionStorage.getItem(positionKey));
-      if (seconds > 0 && seconds < audio.duration) audio.currentTime = seconds;
+      try {
+        const seconds = Number(sessionStorage.getItem(positionKey));
+        if (seconds > 0 && seconds < audio.duration) audio.currentTime = seconds;
+      } catch { /* Playback can start at zero. */ }
     };
     const savePosition = () => {
       if (audio.readyState < HTMLMediaElement.HAVE_METADATA) return;
-      sessionStorage.setItem(positionKey, String(audio.ended ? 0 : audio.currentTime));
+      try { sessionStorage.setItem(positionKey, String(audio.ended ? 0 : audio.currentTime)); }
+      catch { /* Playback position is optional. */ }
     };
     const onError = () => {
       setIsPlaying(false);
@@ -86,10 +97,10 @@ export function useBackgroundMusic({ path, volume, missingMessage, label = "Musi
     const audio = audioRef.current;
     if (!audio) return;
     if (audio.paused) {
-      localStorage.removeItem(pauseKey);
+      updateSave({ settings: { paused: false } });
       void play(audio, false);
     } else {
-      localStorage.setItem(pauseKey, "true");
+      updateSave({ settings: { paused: true } });
       audio.pause();
       setIsPlaying(false);
       setNotice(`${label} pauset.`);

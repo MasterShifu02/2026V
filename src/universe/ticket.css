@@ -266,7 +266,7 @@
   text-wrap: balance;
 }
 
-[data-departing="true"] :is(.ticket-gate-title, .ticket-gate-music-control, .ticket-planet-layer, .ticket-gate-console__eyebrow) {
+[data-departing="true"] :is(.ticket-gate-title, .ticket-gate-music-control, .universe-settings, .ticket-planet-layer, .ticket-gate-console__eyebrow) {
   opacity: 0;
   transition: opacity .45s ease;
 }

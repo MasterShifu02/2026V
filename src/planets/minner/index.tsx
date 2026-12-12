@@ -1,5 +1,6 @@
 import { lazy, Suspense } from "react";
 import { usePageTitle } from "../../shared/usePageTitle";
+import { useWinterRevision } from "../../shared/storage/gameSave";
 import type { Planet, PlanetProps } from "../planet";
 import { winterJourney } from "./warp/winterJourney";
 import "./styles.css";
@@ -41,10 +42,11 @@ function PawPrint() {
 
 function Minner({ planetName, activity, onLanding }: PlanetProps) {
   usePageTitle(activity?.title ?? planetName);
+  const revision = useWinterRevision();
 
   return (
     <Suspense fallback={<main className="minner" aria-busy="true" />}>
-      <WinterMap onLanding={onLanding} />
+      <WinterMap key={revision} onLanding={onLanding} />
     </Suspense>
   );
 }

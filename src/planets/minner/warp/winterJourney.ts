@@ -2,7 +2,7 @@ import { withBase } from "../../../shared/basePath";
 import type { Frame, Journey } from "../../../universe/travel/journey";
 import { mix, smooth } from "../../../universe/travel/light";
 import { nightSky } from "../../../universe/travel/nightSky";
-import { giftProgress, powerProgress } from "../progress";
+import { getSave, updateSave } from "../../../shared/storage/gameSave";
 import { globe, type GlobeView } from "./globe";
 import { landscapeUrl, loadNight } from "../map/night";
 import { landing } from "./landing";
@@ -11,27 +11,7 @@ import { railway } from "./railway";
 import { trainSounds } from "./trainSounds";
 import { windowFrame, type Visitor } from "./window";
 
-const watchedKey = "ani_minner_winter_warp_seen";
-// Give returning travellers one full viewing of the longer crossing.
 const edition = "night-wide";
-let watched = false;
-
-function firstTrip() {
-  try {
-    return !watched && localStorage.getItem(watchedKey) !== edition;
-  } catch {
-    return !watched;
-  }
-}
-
-function onWatched() {
-  watched = true;
-  try {
-    localStorage.setItem(watchedKey, edition);
-  } catch {
-    // The in-memory flag lasts until the next page load.
-  }
-}
 
 function surprise(opened: boolean) {
   const roll = Math.random();
@@ -86,9 +66,9 @@ function space(
 }
 
 export function winterJourney(path: string): Journey {
-  const opened = giftProgress.reached();
+  const { gift: opened, power, warp } = getSave().minner;
   const { message, visitor, mystery } = surprise(opened);
-  const landscape: GlobeView = { powered: powerProgress.reached(), day: new Image() };
+  const landscape: GlobeView = { powered: power, day: new Image() };
   if (landscape.powered) landscape.day.src = landscapeUrl;
   else void loadNight().then(night => { landscape.night = night; }).catch(() => {
     // WinterMap owns the retry controls if a map asset failed to load.
@@ -97,7 +77,7 @@ export function winterJourney(path: string): Journey {
   portrait.src = withBase("/images/worlds/minner/freia-sit.webp");
   // Keep the one-second stamp in real time. Camera and sound share cues
   // from 1 to 10 so the first light appears on the same note in both cuts.
-  const duration = firstTrip() ? 18 : 12;
+  const duration = warp === edition ? 12 : 18;
   const lastCue = 10;
   const cloudCover = 8.73;
   const secondsPerCue = (duration - 1) / (lastCue - 1);
@@ -108,7 +88,7 @@ export function winterJourney(path: string): Journey {
     message,
     sound: (score) => trainSounds(score, at, mystery),
     waitAt: at(cloudCover),
-    onWatched,
+    onWatched: () => updateSave({ minner: { warp: edition } }),
     paint(frame) {
       const time = frame.time <= 1 ? frame.time : 1 + (frame.time - 1) / secondsPerCue;
       const scene = { ...frame, time };

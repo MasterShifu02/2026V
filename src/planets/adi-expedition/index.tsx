@@ -1,6 +1,6 @@
 import { LockedPage } from "../../shared/LockedPage";
 import { usePageTitle } from "../../shared/usePageTitle";
-import { useSessionFlag } from "../../shared/useSessionFlag";
+import { updateSave, useGameSave } from "../../shared/storage/gameSave";
 import type { Planet, PlanetProps } from "../planet";
 import { activities, expeditionName, mapPath } from "./activities";
 import { GestralBriefingScene } from "./briefing/GestralBriefingScene";
@@ -21,10 +21,7 @@ export const adiExpedition: Planet = {
 };
 
 function AdiExpedition({ recipientName, planetName, activity, navigate }: PlanetProps) {
-  const [hasGestralStone, takeStone] = useSessionFlag("ani_gestral_stone_granted", "granted");
-  const [camp, finishCamp] = useSessionFlag("ani_camp_mission_completed");
-  const [vault, finishVault] = useSessionFlag("ani_vault_mission_completed");
-  const [finale, finishFinale] = useSessionFlag("ani_final_mission_completed");
+  const { gestral: hasGestralStone, camp, vault, finale } = useGameSave().expedition;
   const hasAllThreeStones = hasGestralStone && camp && vault;
   const backToMap = () => navigate(mapPath);
 
@@ -36,7 +33,7 @@ function AdiExpedition({ recipientName, planetName, activity, navigate }: Planet
         <CampMission
           recipientName={recipientName}
           onBackToPortal={backToMap}
-          onMissionCompleted={finishCamp}
+          onMissionCompleted={() => updateSave({ expedition: { camp: true } })}
         />
       );
 
@@ -46,7 +43,7 @@ function AdiExpedition({ recipientName, planetName, activity, navigate }: Planet
           recipientName={recipientName}
           onBackToPortal={() => {
             // The portal button awards the stone, even if the dialogue was skipped.
-            finishVault();
+            updateSave({ expedition: { vault: true } });
             backToMap();
           }}
         />
@@ -69,7 +66,7 @@ function AdiExpedition({ recipientName, planetName, activity, navigate }: Planet
         <FrancoisFinalMission
           recipientName={recipientName}
           onMissionCompleted={() => {
-            finishFinale();
+            updateSave({ expedition: { finale: true } });
             navigate(activities.greeting.path);
           }}
         />
@@ -96,7 +93,7 @@ function AdiExpedition({ recipientName, planetName, activity, navigate }: Planet
       <GestralBriefingScene
         recipientName={recipientName}
         worldName={planetName}
-        onAcceptFirstStone={takeStone}
+        onAcceptFirstStone={() => updateSave({ expedition: { gestral: true } })}
       />
     );
   }
