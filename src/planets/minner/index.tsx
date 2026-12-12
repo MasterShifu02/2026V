@@ -49,8 +49,8 @@ function Minner({ planetName, recipientName, activity, navigate }: PlanetProps) 
     <main className="minner">
       <img
         className="minner__view"
-        src={withBase("/images/worlds/minner/arrival.webp")}
-        alt="En katt sitter på et tak over en opplyst kanalby. Ved siden av den står en spilledåse under en snor med fotografier."
+        src={withBase("/images/worlds/minner/freia-arrival.webp")}
+        alt="Sibirkatten Freia sitter med rødt skjerf på et tak over en opplyst kanalby. Ved siden av henne står en spilledåse under en snor med fotografier."
       />
       <header className="minner__welcome">
         <p>Velkommen, {recipientName}</p>

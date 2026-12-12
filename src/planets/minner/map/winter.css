@@ -32,6 +32,8 @@
   height: 100%;
 }
 
+.winter__stump { mask-image: radial-gradient(ellipse closest-side, #000 82%, transparent); }
+
 /* Continue the forest out to either side on a wide screen. */
 @media (min-aspect-ratio: 5/4) {
   .winter::before {
@@ -43,7 +45,7 @@
       url("/images/worlds/minner/forest.webp") center / auto 100% repeat-x;
   }
 
-  .winter__stage > img {
+  .winter__landscape {
     mask-image: linear-gradient(90deg, transparent, #000 8%, #000 94%, transparent);
   }
 }
@@ -76,8 +78,8 @@
 
 .winter__cat {
   position: absolute;
-  width: max(44px, 5%);
-  height: max(44px, 7.2%);
+  width: max(44px, 5.6%);
+  height: max(44px, 7.6%);
   transform: translate(-50%, -50%);
   border: 0;
   border-radius: 50%;

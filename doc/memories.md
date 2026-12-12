@@ -1,50 +1,74 @@
+
+minne nye ideer-
+lage en snøkulle som man kan trykke på, etter det kan man zoome in og den er infinit. man ser in i kulen  som har en planet zoomer in så ser man mMinner planet såzommer mer in så ser man lille byen vi har laget, så ser man huset, så ser man vindu, går gjennom vindu så ser man snøkullen, repeat dersom man fortsetter å zomme in. en slags recursiv zoom snøkulle.
+
 # Minner – katteplaneten
 
-På **Minner** styrer Ani en svart katt med rødt skjerf gjennom en vinterverden bygget rundt historien vår.
+På **Minner** styrer Ani sibirkatten **Freia** gjennom en vinterverden bygget rundt historien vår. Freia har støvgrå pels, isblå øyne og et rødt skjerf med et lite gullhjerte.
+
+![Freia går en runde i snøen ved perrongen og får kos.](bilder/katter/freia.webp)
 
 ## Slik spiller du
 
 [Start spillet lokalt](oppsett.md#start-lokalt), reis til Minner fra universet og velg **Utforsk Minner** på ankomstsiden. Med universnøkkelen i samme nettleserfane kan du også åpne `/minner/vinterkart` direkte.
 
-- Trykk i snøen, eller styr katten med piltastene eller WASD. Et nytt mål erstatter den forrige ruten.
-- Trykk på katten eller bruk **K** for å klappe den.
-- Trykk på et sted for å gå dit. Når katten er fremme, trykker du på stedet igjen, bruker knappen som dukker opp eller trykker **E**.
-- Velg **Tilbake til kartet** eller trykk **Esc** for å lukke besøket. Katten blir stående på samme sted. Ute på kartet stopper **Esc** katten.
+- Trykk i snøen, eller styr Freia med piltastene eller WASD. Et nytt mål erstatter den forrige ruten.
+- Trykk på Freia eller bruk **K** for å klappe henne. Hun snur seg mot deg, lukker øynene og får et hjerte over hodet.
+- Trykk på et sted for å gå dit. Når Freia er fremme, trykker du på stedet igjen, bruker knappen som dukker opp eller trykker **E**.
+- Velg **×** øverst til høyre eller trykk **Esc** for å lukke besøket. Katten blir stående på samme sted. Ute på kartet stopper **Esc** katten.
 - På smale skjermer følger kameraet katten. Navn med pil langs kanten er snarveier til steder utenfor bildet. **?** viser kontrollene.
 
 ## Vinterkartet
 
 ![Kartskisse i pikselkunst. En svart katt med rødt skjerf står nederst på stien. Toget går rundt juletreet i midten, med huset øverst til venstre og spilledåsen til høyre.](bilder/minner-vinterkart.png)
 
-Kartskissen viser en lysning i granskogen, tegnet i 2D-pikselkunst med inspirasjon fra *Stardew Valley*. Kameraet ser skrått ned ovenfra. Ani ser både stien foran katten og inngangsdøra til huset.
+Den første kartskissen viser en lysning i granskogen, tegnet i 2D-pikselkunst med inspirasjon fra *Stardew Valley*. I spillet har [Freia](bilder/katter/dott.png) tatt plassen til den svarte katten i skissen. Kameraet ser skrått ned ovenfra, slik at Ani ser både stien og inngangsdøra til huset.
 
 Snøen faller sakte. Varmt lys fra vinduene og lyktene treffer den blå kveldssnøen. Det ryker fra pipa, og kattens røde skjerf beveger seg når den går. Potesporene snør gradvis igjen.
 
 ## Dette kan Ani prøve nå
 
-Katten kommer inn på stien nederst i lysningen. Foran den deler stien seg og går rundt hele togbanen. Ani kan besøke stedene i hvilken som helst rekkefølge.
+Freia sitter nederst i lysningen og ser mot Ani. Bak henne deler stien seg og går rundt hele togbanen. Ani kan besøke stedene i hvilken som helst rekkefølge.
 
 | Sted | Hvor går katten? | Hva kan Ani gjøre? |
 | --- | --- | --- |
-| Toget | Til perrongen rett foran startstedet, også når toget er i bevegelse. | Velge **Ta med katten** for en tur på den røde vogna eller **Kjør en runde** for å utforske videre mens toget kjører alene. |
-| Huset | Langs stien til trappa øverst til venstre. | Legge et puslespill med tolv brikker og tenne lysene på huset. |
-| Spilledåsen | Til trestubben ved høyre side av stien. | Lese hilsenen og trekke opp spilledåsen for å høre en kort melodi. |
+| Toget | Til perrongen rett foran startstedet, også når toget er i bevegelse. | Velge **Ta med Freia** for en tur på den røde vogna eller **Kjør en runde** for å utforske videre mens toget kjører alene. |
+| Huset | Langs stien til trappa øverst til venstre. | Finne nøkkelen i Adis favorittsokk, legge et puslespill med tolv brikker og tenne lysene på huset. |
+| Spilledåsen | Til trestubben ved høyre side av stien. | Lese om Adi, sette inn nøkkelen fra huset og trekke opp spilledåsen for å få en personlig hilsen. |
 
 Ani trykker på bakken for å gå dit. Katten kan gå både på stien og i åpen snø. Den finner veien rundt trær, huset og togbanen uten å krysse skinnene.
 
-### Huset – bildepuslespillet
+### Huset – messingnøkkelen og bildepuslespillet
+
+Når Freia kommer inn i huset, finner hun automatisk messingnøkkelen i Adis røde favorittsokk. Ani kan gå til huset først, og hun trenger ikke å fullføre puslespillet. Velg **Gå til spilledåsen** for å følge Freia langs stien og se skrinet når hun er fremme.
 
 Trykk på to brikker for å bytte plass, eller dra én brikke over en annen. Riktige brikker låses og får et lite merke. **Se hele bildet** viser motivet uten å endre det du har lagt. Brikkene lagres i samme nettleserfane, også om du lukker besøket eller laster siden på nytt.
 
-Når alle brikkene er på plass, tennes en lyslenke og et hjerte over inngangen. **Legg på nytt** blander brikkene og lar lysene stå på. Motivet er foreløpig ankomstbildet.
+Når alle brikkene er på plass, tennes en lyslenke og et hjerte over inngangen. **Legg på nytt** blander brikkene og lar lysene stå på. Motivet er [Freia på taket over kanalbyen](../public/images/worlds/minner/freia-arrival.webp), det samme bildet som møter Ani ved ankomst.
 
-### Spilledåsen – Reasons Why I Love You
+### Adi sin spilledåse – Reasons Why I Love You
 
-Lokket åpner seg og trefiguren stiger opp. **Trekk opp spilledåsen** starter melodien og får figuren til å danse. **Stopp melodien** eller lukk besøket for å stoppe lyden. Spilledåsen endrer ingen innstillinger for bakgrunnsmusikken.
+Første gang Ani besøker spilledåsen, får hun lese om Adi og julegaven han laget til henne. Adi er den kongelige urmakeren og det siste gjenlevende mennesket på Minner. Den lille trefiguren forestiller ham, så han alltid kan danse for Ani. Nettleseren husker besøket i `localStorage`. Neste gang ligger det en forseglet konvolutt der. Trykk direkte på konvolutten for å lese historien og på brevpapiret for å snu det tilbake.
 
-Den første hilsenen er med i spillet. Senere vil jeg legge inn flere personlige komplimenter og la figuren velge ett tilfeldig hver gang Ani åpner spilledåsen.
+Spilledåsen er lukket både på kartet og i vinduet. Under skrinet står det at nøkkelen ligger i Adis favorittsokk i huset. Ani må selv lukke vinduet og finne veien dit. Tilbake ved trestubben kan hun trykke på nøkkelhullet eller **Sett inn nøkkelen**. Da åpnes lokket og trefiguren kommer til syne.
+
+Spillet husker både at nøkkelen er funnet og om den er satt inn. I samme nettleserfane kan Ani laste siden på nytt eller besøke en annen planet uten å miste fremdriften.
+
+Drei messingnøkkelen én runde med klokka. Lysringen viser hvor langt du har kommet. Du kan slippe og ta nytt tak, også underveis. Du kan også trykke på nøkkelen fire ganger eller bruke **Enter** eller **mellomrom** når nøkkelen har fokus.
+
+Når du slipper nøkkelen etter en hel runde, kommer hilsenen frem, trefiguren danser og melodien spiller. Trykk på selve brevet for å veksle mellom historien og hilsenen. Når siste tone har klinget ut, lukker brevet seg og konvolutten «Til Ani» vises igjen. Hvis du velger **Stopp melodien**, blir brevet liggende åpent. Du kan trekke opp dåsen på nytt. Å lukke vinduet stopper lyden. Spilledåsen endrer ingen innstillinger for bakgrunnsmusikken.
+
+Trefiguren er inspirert av [portrettet av Adi](../public/images/worlds/adi-expedition/Adi.png). Han holder rosen med begge hender. Når melodien begynner, løfter han rosen i metallhånden og legger den andre hånden over hjertet. [Se dansen uten lyd](bilder/adi-spilledase.webp). Med redusert bevegelse står Adi stille, og et lite hjerte lyser mens melodien spiller.
+
+#### Legg til flere hilsener
+
+Skriv én hilsen per linje i [reasons.txt](../src/planets/minner/activities/reasons.txt). Spillet legger til anførselstegn og signaturen «Din Adi». Bruk stjerner rundt ord som skal stå i kursiv, for eksempel `*Dune*`. Spillet hopper over tomme linjer og duplikater.
+
+Hver gang Ani trekker opp spilledåsen helt, velger spillet tilfeldig blant hilsenene hun ennå ikke har sett i denne runden. Når alle er vist, begynner en ny runde med en annen hilsen enn den forrige. Med to hilsener er den første tilfeldig, og deretter veksler de. Spillet husker hvilke hilsener Ani har fått i samme nettleserfane, også etter omlasting.
 
 > I wish I could watch the first *Dune* again, just so I could sit next to her.
+
+> You my SUGARBOMB, you are BeuTeFuLLreHh
 
 ### Toget – en runde rundt treet
 
@@ -66,13 +90,20 @@ En idé er å la juletreet i midten vise fremdriften. For hvert riktig plassert 
 
 | Fil i [minner](../src/planets/minner) | Ansvar |
 | --- | --- |
-| [WinterMap.tsx](../src/planets/minner/map/WinterMap.tsx) | Kamera, berøring, tastatur, tegning og knapper langs kanten. |
+| [WinterMap.tsx](../src/planets/minner/map/WinterMap.tsx) | Kamera, styring, tegning og knapper langs kanten. Lagrer funnet nøkkel og åpent skrin i `sessionStorage` med navnene `ani_minner_music_box_key` og `ani_minner_music_box_unlocked`. |
 | [world.ts](../src/planets/minner/map/world.ts) | Startpunkt, gangareal, hindringer og de tre stedene. `hit` angir hvor Ani kan trykke og `stop` hvor kattens poter skal stå. |
 | [path.ts](../src/planets/minner/map/path.ts) og [walk.ts](../src/planets/minner/map/walk.ts) | Rutevalg, bevegelse, retning og potespor. |
-| [cat.ts](../src/planets/minner/map/cat.ts), [train.ts](../src/planets/minner/map/train.ts) og [weather.ts](../src/planets/minner/map/weather.ts) | Tegning av katten, toget, lysene, røyken og snøen. |
-| [Visit.tsx](../src/planets/minner/map/Visit.tsx) | Besøkene, reisevalgene på perrongen og hjelpen. |
+| [cat.ts](../src/planets/minner/map/cat.ts) | Tegner Freia, potesporene og hjertet. Hver rad i [gangbildet](../public/images/worlds/minner/freia-walk.webp) har fire steg. [Hvilebildet](../public/images/worlds/minner/freia-sit.webp) viser henne med åpne og lukkede øyne, fra siden og bakfra. Profilen speilvendes mot venstre. [Bildeinstruksjoner](bilder/katter/freia.prompt.txt). |
+| [train.ts](../src/planets/minner/map/train.ts) og [weather.ts](../src/planets/minner/map/weather.ts) | Toget, lysene, røyken og snøen. |
+| [miniature.ts](../src/planets/minner/map/miniature.ts) og [sprite.ts](../src/planets/minner/map/sprite.ts) | Den lille Adi på kartet og tegnefunksjonen som også brukes til hjertet over Freia. Hvert tegn i mønsteret angir en farge. |
+| [Visit.tsx](../src/planets/minner/map/Visit.tsx) | Besøkene, snarveiene, reisevalgene på perrongen og hjelpen. |
+| [HouseKey.tsx](../src/planets/minner/activities/HouseKey.tsx) og [KeyBow.tsx](../src/planets/minner/activities/KeyBow.tsx) | Favorittsokken, nøkkelen og håndtaket som også vises på spilledåsen. |
 | [PhotoPuzzle.tsx](../src/planets/minner/activities/PhotoPuzzle.tsx) | Puslespill og lagring. For å bytte motiv, endre `photo`, bildeteksten og `saveKey`. Bruk et bilde i 16:9-format. |
-| [MusicBox.tsx](../src/planets/minner/activities/MusicBox.tsx) og [melody.ts](../src/planets/minner/activities/melody.ts) | Spilledåsen, hilsenen og melodien som spilles med Web Audio. |
+| [MusicBox.tsx](../src/planets/minner/activities/MusicBox.tsx) | Det [lukkede skrinet](../public/images/worlds/minner/music-box-closed.webp), opplåsing, historien og brevet. På kartet ligger et lite [utsnitt av trestubben](../public/images/worlds/minner/stump-closed.webp) over bakgrunnen til nøkkelen er satt inn. |
+| [drawReason.ts](../src/planets/minner/activities/drawReason.ts) | Trekker en hilsen fra [reasons.txt](../src/planets/minner/activities/reasons.txt) og husker hvilke som er vist i `sessionStorage`. |
+| [WindingKey.tsx](../src/planets/minner/activities/WindingKey.tsx) og [melody.ts](../src/planets/minner/activities/melody.ts) | Nøkkelens omdreininger, mekaniske knepp og melodi med Web Audio. |
+| [Clockmaker.tsx](../src/planets/minner/activities/Clockmaker.tsx) og [clockmaker.css](../src/planets/minner/activities/clockmaker.css) | Trefiguren i SVG og bevegelsene til hodet, armene og rosen. Hver dansefrase følger 16 taktslag fra `melody.ts`. |
+| [music-box.css](../src/planets/minner/activities/music-box.css) | Brevet, vinduet og plasseringen av nøkkelen på [skrinet](../public/images/worlds/minner/music-box.webp). [Bildeinstruksjonene](bilder/minner-spilledase.prompt.txt) beskriver skrinet uten figur og nøkkel. |
 
 Én enhet på kartet tilsvarer én piksel i bakgrunnen på 1402 × 1122 piksler. Hvis du endrer landskapet, sjekk plasseringene i `world.ts` og lysene i `weather.ts`. [Bildeinstruksjonene](bilder/minner-vinterkart.prompt.txt) beskriver hvordan kartskissen ble til bakgrunnene i spillet.
 

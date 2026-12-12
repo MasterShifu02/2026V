@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
 import { withBase } from "../../../shared/basePath";
 import { useSessionFlag } from "../../../shared/useSessionFlag";
-import { drawCat } from "./cat";
+import { drawCat, type CatSprites } from "./cat";
+import { drawMiniature } from "./miniature";
 import { drawTrain, onTrain, passenger, trainAngle, tripDuration } from "./train";
 import { Visit, type Panel } from "./Visit";
 import { directions, Walk } from "./walk";
@@ -10,6 +11,7 @@ import { nearby, placeIds, places, world, type Place, type Point } from "./world
 import "./winter.css";
 
 const background = withBase("/images/worlds/minner/winter.webp");
+const closedStump = withBase("/images/worlds/minner/stump-closed.webp");
 const xPercent = (x: number) => (x / world.width * 100) + "%";
 const yPercent = (y: number) => (y / world.height * 100) + "%";
 const center = world.width / 2;
@@ -25,20 +27,36 @@ function location(event: MouseEvent<HTMLCanvasElement>): Point {
 
 export default function WinterMap() {
   const stage = useRef<HTMLDivElement>(null);
+  const landscape = useRef<HTMLImageElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const catButton = useRef<HTMLButtonElement>(null);
   const [walk] = useState(() => new Walk());
-  const [ready, setReady] = useState(false);
+  const [sprites, setSprites] = useState<CatSprites>();
+  const ready = !!sprites;
   const [failed, setFailed] = useState(false);
   const [hint, setHint] = useState(true);
   const [near, setNear] = useState<Place>();
   const [panel, setPanel] = useState<Panel>();
   const [hidden, setHidden] = useState<Place[]>([]);
   const [decorated, decorate] = useSessionFlag("ani_minner_house_lights");
+  const [hasKey, takeKey] = useSessionFlag("ani_minner_music_box_key", "granted");
+  const [unlocked, unlock] = useSessionFlag("ani_minner_music_box_unlocked");
   const [trip, setTrip] = useState<"ride" | "alone">();
   const riding = trip === "ride";
   const elapsed = useRef(tripDuration);
   const blocked = useRef<Point & { until: number }>();
+
+  useEffect(() => {
+    let active = true;
+    const freia = { sit: new Image(), walk: new Image() };
+    freia.sit.src = withBase("/images/worlds/minner/freia-sit.webp");
+    freia.walk.src = withBase("/images/worlds/minner/freia-walk.webp");
+    Promise.all([landscape.current!.decode(), freia.sit.decode(), freia.walk.decode()]).then(
+      () => { if (active) setSprites(freia); },
+      () => { if (active) setFailed(true); }
+    );
+    return () => { active = false; };
+  }, []);
 
   const pet = useCallback(() => {
     walk.pet(performance.now() / 1000);
@@ -53,8 +71,14 @@ export default function WinterMap() {
   const visit = useCallback((id: Panel) => {
     walk.stop();
     setHint(false);
+    if (id === "house") takeKey();
     setPanel(id);
-  }, [walk]);
+  }, [walk, takeKey]);
+
+  function walkToVisit(id: Place) {
+    setPanel(undefined);
+    walk.go(places[id].stop, id, () => visit(id));
+  }
 
   function select(id: Place) {
     if (nearby(walk.position) === id) {
@@ -110,6 +134,7 @@ export default function WinterMap() {
   }, [ready, panel, visit, walk, riding, finishTrip, pet]);
 
   useEffect(() => {
+    if (!sprites) return;
     const board = stage.current!;
     const surface = canvas.current!;
     const c = surface.getContext("2d");
@@ -177,16 +202,17 @@ export default function WinterMap() {
       updateCamera(dt, rider?.position.x ?? walk.position.x);
       if (catButton.current) {
         catButton.current.style.left = xPercent(walk.position.x);
-        catButton.current.style.top = yPercent(walk.position.y - 38);
+        catButton.current.style.top = yPercent(walk.position.y - 42);
       }
       c.clearRect(-margin, 0, surface.width, world.height);
+      if (unlocked) drawMiniature(c);
       drawLights(c, animation);
       if (decorated) drawGarland(c, animation);
       drawTrain(c, trainAngle(elapsed.current), animation);
       const goal = walk.path[walk.path.length - 1];
       if (goal) drawTarget(c, goal, animation);
       if (blocked.current && blocked.current.until > now) drawTarget(c, blocked.current, animation, true);
-      drawCat(c, walk, time, animation, rider);
+      drawCat(c, sprites, walk, time, animation, rider);
       drawSnow(c, animation, margin);
     };
     frameId = requestAnimationFrame(frame);
@@ -194,14 +220,16 @@ export default function WinterMap() {
       cancelAnimationFrame(frameId);
       resize.disconnect();
     };
-  }, [walk, riding, finishTrip, decorated]);
+  }, [sprites, walk, riding, finishTrip, decorated, unlocked]);
 
   return (
     <main className="minner winter" aria-label="Vinterkartet på Minner" lang="nb" data-riding={riding}>
       <div className="winter__stage" ref={stage} style={{ opacity: ready ? 1 : 0, pointerEvents: ready ? "auto" : "none" }}>
-        <img src={background} alt="" draggable={false} onLoad={() => setReady(true)} onError={() => setFailed(true)} />
+        <img ref={landscape} className="winter__landscape" src={background} alt="" draggable={false} />
+        {!unlocked && <img className="winter__stump" src={closedStump} alt="" draggable={false}
+          style={{ left: xPercent(1088), top: yPercent(368), width: xPercent(264), height: yPercent(304) }} />}
         <canvas ref={canvas} width={world.width} height={world.height}
-          aria-label="En katt på en snødekt sti rundt togbanen. Bruk piltastene eller trykk i snøen for å gå."
+          aria-label="Sibirkatten Freia på en snødekt sti rundt togbanen. Bruk piltastene eller trykk i snøen for å gå."
           onClick={clickMap}
           onMouseMove={event => {
             event.currentTarget.style.cursor = onTrain(location(event), trainAngle(elapsed.current)) ? "pointer" : "";
@@ -218,7 +246,7 @@ export default function WinterMap() {
           );
         })}
         {ready && !riding && <button type="button" ref={catButton} className="winter__cat"
-          aria-label="Klapp katten" aria-keyshortcuts="K" onClick={pet} />}
+          aria-label="Klapp Freia" aria-keyshortcuts="K" onClick={pet} />}
       </div>
       {!ready && !failed && <p role="status">På vei til lysningen …</p>}
       {failed && <p role="alert">Kartet kunne ikke lastes. <button onClick={() => window.location.reload()}>Prøv igjen</button></p>}
@@ -243,13 +271,14 @@ export default function WinterMap() {
         <div className="winter__prompt" aria-live="polite">
           {near ? (
             <button type="button" aria-keyshortcuts="E" onClick={() => visit(near)}>{places[near].action} <kbd aria-hidden>E</kbd></button>
-          ) : hint && <span>Trykk i snøen for å gå</span>}
+          ) : hint && <span>Trykk i snøen for å gå med Freia</span>}
         </div>
-        {panel && <Visit panel={panel} running={!!trip} onSolved={decorate} close={() => setPanel(undefined)} depart={ride => {
-          elapsed.current = 0;
-          setTrip(ride ? "ride" : "alone");
-          setPanel(undefined);
-        }} />}
+        {panel && <Visit panel={panel} running={!!trip} onSolved={decorate} box={{ hasKey, unlocked, unlock }}
+          close={() => setPanel(undefined)} walkTo={walkToVisit} depart={ride => {
+            elapsed.current = 0;
+            setTrip(ride ? "ride" : "alone");
+            setPanel(undefined);
+          }} />}
       </>}
     </main>
   );
