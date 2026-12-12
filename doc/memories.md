@@ -2,8 +2,7 @@
 - Et interaktivt univers med forskjellige planeter.
 - Hun kan trykke på planetene for å reise til dem.
 - Hver planet har sitt eget tema, design og aktiviteter.
-2. Katteplaneten
-Navn ikke bestemt ennå.
+2. Minner – katteplaneten
 2.1. Verden og spillmekanikk
 - Hun styrer en katt og kan fritt utforske verden.
 - Kameravinkel og verdensdesign skal være inspirert av spillet Stray.

@@ -24,7 +24,7 @@ export function UniverseScene({
   onRequestAccessKey,
   onTravel
 }: UniverseSceneProps) {
-  usePageTitle("Tomt Univers");
+  usePageTitle("Universet");
   const parallax = useParallax();
   const music = useBackgroundMusic(universeAudioConfig);
   const [selected, setSelected] = useState<Planet | null>(null);
@@ -35,7 +35,7 @@ export function UniverseScene({
   return (
     <main className={`ticket-gate-page ${multiple ? "has-multiple-planets" : ""}`} {...parallax}>
       <StarfieldCanvas />
-      <h1 className="ticket-gate-title">The Univers</h1>
+      <h1 className="ticket-gate-title">The Universe</h1>
       <button type="button" className="ticket-gate-music-control" onClick={music.toggle}>
         {music.isPlaying ? "Pause music" : "Play music"}
       </button>
@@ -65,11 +65,10 @@ export function UniverseScene({
 
       {selected && (
         <section className="ticket-gate-console" aria-label={selected.name}>
-          <p className="ticket-gate-console__eyebrow">Port Detektert</p>
-          <h2>Planet {selected.name}</h2>
+          <p className="ticket-gate-console__eyebrow">PLANET DETECTED</p>
+          <h2>{selected.name}</h2>
           {hasAccessKey ? (
             <>
-              <p>Universnøkkelen er klar. Bruk den for å låse opp porten.</p>
               <button
                 type="button"
                 className="ticket-gate-console__ticket-toggle"

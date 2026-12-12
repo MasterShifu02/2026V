@@ -37,6 +37,7 @@ npm run dev
 | `/univers` | Spilleren velger en planet og kan starte quizen hvis universnøkkelen mangler. |
 | `/black-hole` | Spilleren løser gåtene, får universnøkkelen og kommer tilbake til universet. |
 | `/hovedside` | Inngangen til Adi Expedition 33. Her vises først Gestral og deretter kartet. |
+| `/minner` | [Minner](../src/planets/minner/index.tsx) viser ankomstscenen og bruker den samme universnøkkelen som Adi. |
 
 ### Planeter og aktiviteter
 
