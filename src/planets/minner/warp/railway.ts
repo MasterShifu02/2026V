@@ -5,7 +5,7 @@ import { drawExpress, railDistance } from "./express";
 export type Projection = (along: number, across: number, height: number) => Point;
 
 // Pinhole camera in the train's moving frame. The origin of the dolly is
-// the centre of the glass at seat A1, so the window stays put as we approach.
+// the centre of the glass at the ticketed seat, so the window stays put as we approach.
 function camera(frame: Frame, inside: boolean) {
   const { w, h, time: t } = frame;
   const enter = smooth(1.93, 3.11, t);

@@ -130,7 +130,7 @@ test("billetten kan snus, skifter med planeten og virker fra begge sider", async
   const travel = ticket.getByRole("button", { name: "Reis til planeten" });
   await expect(ticket.getByRole("heading", { name: "Minner" })).toBeVisible();
   await expect(ticket.getByText("Sete", { exact: true })).toBeVisible();
-  await expect(ticket.getByText("A1", { exact: true })).toBeVisible();
+  await expect(ticket.getByText("C1", { exact: true })).toBeVisible();
   const issuer = ticket.getByText("Granted by Guardian of the galaxy", { exact: true });
   await expect(issuer).toBeVisible();
   await expect(travel).toBeInViewport({ ratio: 1 });

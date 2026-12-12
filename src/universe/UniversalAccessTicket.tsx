@@ -1,4 +1,5 @@
 import { useId, useState } from "react";
+import { siteConfig } from "../app/siteConfig";
 import type { Planet } from "../planets/planet";
 import { TicketIssuer } from "../shared/TicketIssuer";
 import "./ticket.css";
@@ -53,7 +54,7 @@ function TicketDetails({ planet, holderName }: Pick<UniversalAccessTicketProps, 
       <h2>{planet.name}</h2>
       <dl>
         <div><dt>Passasjer</dt><dd>{holderName}</dd></div>
-        <div><dt>Sete</dt><dd>A1</dd></div>
+        <div><dt>Sete</dt><dd>{siteConfig.seatNumber}</dd></div>
       </dl>
     </div>
   );

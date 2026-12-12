@@ -17,7 +17,7 @@ export const minner: Planet = {
   path: "/minner",
   aliases: ["/katteplaneten"],
   badge: <PawPrint />,
-  hueShift: 150,
+  planetClassName: "minner-planet",
   ticketNote: "Winter Is Coming!",
   prepareJourney() {
     void loadMap().catch(() => { /* React retries the import at arrival. */ });
