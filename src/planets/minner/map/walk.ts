@@ -1,4 +1,5 @@
 import { route } from "./path";
+import { petAgain, type Petting } from "./petting";
 import { clearLine, distance, places, start, type Direction, type Place, type Point } from "./world";
 
 export const printSpacing = 23;
@@ -16,7 +17,7 @@ export class Walk {
   position = { ...start };
   facing: Direction = "south";
   moving = false;
-  lastPet = -Infinity;
+  petting?: Petting;
   steps = 0;
   keys = new Set<string>();
   prints: (Point & { time: number; angle: number })[] = [];
@@ -34,16 +35,17 @@ export class Walk {
   }
 
   pet(time: number) {
+    const previous = this.petting;
     this.stop();
     this.facing = "south";
-    this.lastPet = time;
+    this.petting = petAgain(previous, time);
   }
 
   stop() {
     this.keys.clear();
     this.path = [];
     this.moving = false;
-    this.lastPet = -Infinity;
+    this.petting = undefined;
     this.destination = undefined;
     this.onArrival = undefined;
   }
@@ -95,7 +97,7 @@ export class Walk {
     const dy = next.y - this.position.y;
     const length = Math.hypot(dx, dy);
     if (!length) return;
-    this.lastPet = -Infinity;
+    this.petting = undefined;
     this.facing = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "east" : "west") : (dy > 0 ? "south" : "north");
     this.moving = true;
     this.steps += length;

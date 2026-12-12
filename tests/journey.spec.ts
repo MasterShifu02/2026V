@@ -94,7 +94,7 @@ test("Minner bruker universnøkkelen og kan besøkes før Adi", async ({ page })
   await expect(page).toHaveTitle("Minner");
   await page.reload();
   await expect(page.getByRole("heading", { name: "Minner" })).toBeVisible();
-  await page.getByRole("img", { name: /Sibirkatten Freia/ }).evaluate((img: HTMLImageElement) => img.decode());
+  await page.getByRole("img", { name: /rød julegave med gullsløyfe/ }).evaluate((img: HTMLImageElement) => img.decode());
   await page.goto("katteplaneten");
   await expect(page).toHaveTitle("Minner");
   await page.getByRole("button", { name: "Tilbake til universet" }).click();

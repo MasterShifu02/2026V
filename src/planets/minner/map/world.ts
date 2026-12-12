@@ -5,6 +5,8 @@ export type Place = "house" | "train" | "box";
 // One world unit is one pixel in winter.webp. A character's position is between its paws.
 export const world = { width: 1402, height: 1122 };
 export const start = { x: 665, y: 994 };
+export const bed = { x: 550, y: start.y };
+export const envelope = { x: bed.x - 82, y: bed.y - 8 };
 export const track = { x: 672, y: 561, rx: 290, ry: 199 };
 export const places: Record<Place, {
   name: string;
@@ -66,6 +68,7 @@ function insideClearing({ x, y }: Point) {
 }
 
 const obstacles = [
+  { x: bed.x, y: bed.y - 14, halfWidth: 72, halfHeight: 60 },
   { x: 668, y: 796, halfWidth: 136, halfHeight: 36 }, // platform
   ...lamps.map(([x, y]) => ({ x, y: y + 36, halfWidth: 34, halfHeight: 46 }))
 ];

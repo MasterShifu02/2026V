@@ -12,8 +12,25 @@ På **Minner** styrer Ani sibirkatten **Freia** gjennom en vinterverden bygget r
 
 [Start spillet lokalt](oppsett.md#start-lokalt), reis til Minner fra universet og velg **Utforsk Minner** på ankomstsiden. Med universnøkkelen i samme nettleserfane kan du også åpne `/minner/vinterkart` direkte.
 
+### En julegave fra Adi
+
+Første gang Ani kommer til Minner, står det en [rød julegave på taket](../public/images/worlds/minner/gift-arrival.webp). På kartet venter gaven nederst på stien. Trykk **fem ganger** på den. Kameraet glir nærmere, sløyfen løsner, en liten pote vinker og to blå øyne titter frem. Så hopper Freia ut.
+
+Adi har lagt ved et brev om et rødt skjerf, en togtur langs fjordene ved Bergen og hvordan Freia havnet i esken. Trykk på brevet eller bruk **Esc** for å brette det sammen. Nå kan du styre Freia. Trykk på konvolutten ved siden av esken for å lese brevet igjen.
+
+### Når Ani kommer tilbake
+
+På senere besøk sover Freia i den åpne esken. Noen ganger synes bare ørene. **Første trykk** får henne til å gløtte med ett øye og gjespe. **Andre trykk** får henne til å strekke seg og hoppe ut. Du kan ta en pause mellom trykkene, også for å lese brevet. [Se Freia våkne og legge seg igjen](bilder/katter/freia-vakner.webp).
+
+Trykk på den tomme esken for å sende Freia tilbake til en lur. Hun går langs stien, hopper opp og snur seg et par ganger før hun sovner. Du kan avbryte gåturen ved å velge et annet mål. Når du lukker et besøk i huset, på perrongen eller ved spilledåsen, blir hun stående våken der du var.
+
+Nettleseren husker at gaven er åpnet, også etter omlasting. Vil du prøve første besøk igjen, kan du åpne spillet i et privat vindu. Du kan også fjerne bare `ani_minner_freia_gift` fra `localStorage` i nettleserens utviklerverktøy og laste siden på nytt.
+
+### Styring
+
 - Trykk i snøen, eller styr Freia med piltastene eller WASD. Et nytt mål erstatter den forrige ruten.
 - Trykk på Freia eller bruk **K** for å klappe henne. Hun snur seg mot deg, lukker øynene og får et hjerte over hodet.
+- Klapp henne **tre ganger på rad** for å se [Freia rulle over på ryggen](bilder/katter/freia-ruller.webp). Hun blir liggende så lenge du fortsetter å klappe. Når du slutter, setter hun seg opp igjen. Du kan gå videre når som helst.
 - Trykk på et sted for å gå dit. Når Freia er fremme, trykker du på stedet igjen, bruker knappen som dukker opp eller trykker **E**.
 - Velg **×** øverst til høyre eller trykk **Esc** for å lukke besøket. Katten blir stående på samme sted. Ute på kartet stopper **Esc** katten.
 - På smale skjermer følger kameraet katten. Navn med pil langs kanten er snarveier til steder utenfor bildet. **?** viser kontrollene.
@@ -28,7 +45,7 @@ Snøen faller sakte. Varmt lys fra vinduene og lyktene treffer den blå kveldssn
 
 ## Dette kan Ani prøve nå
 
-Freia sitter nederst i lysningen og ser mot Ani. Bak henne deler stien seg og går rundt hele togbanen. Ani kan besøke stedene i hvilken som helst rekkefølge.
+Når Freia er våken, kan Ani følge stien rundt hele togbanen og besøke stedene i hvilken som helst rekkefølge.
 
 | Sted | Hvor går katten? | Hva kan Ani gjøre? |
 | --- | --- | --- |
@@ -44,7 +61,7 @@ Når Freia kommer inn i huset, finner hun automatisk messingnøkkelen i Adis rø
 
 Trykk på to brikker for å bytte plass, eller dra én brikke over en annen. Riktige brikker låses og får et lite merke. **Se hele bildet** viser motivet uten å endre det du har lagt. Brikkene lagres i samme nettleserfane, også om du lukker besøket eller laster siden på nytt.
 
-Når alle brikkene er på plass, tennes en lyslenke og et hjerte over inngangen. **Legg på nytt** blander brikkene og lar lysene stå på. Motivet er [Freia på taket over kanalbyen](../public/images/worlds/minner/freia-arrival.webp), det samme bildet som møter Ani ved ankomst.
+Når alle brikkene er på plass, tennes en lyslenke og et hjerte over inngangen. **Legg på nytt** blander brikkene og lar lysene stå på. Motivet er [Freia på taket over kanalbyen](../public/images/worlds/minner/freia-arrival.webp), det samme bildet som møter Ani ved ankomst etter at gaven er åpnet.
 
 ### Adi sin spilledåse – Reasons Why I Love You
 
@@ -91,8 +108,14 @@ En idé er å la juletreet i midten vise fremdriften. For hvert riktig plassert 
 | Fil i [minner](../src/planets/minner) | Ansvar |
 | --- | --- |
 | [WinterMap.tsx](../src/planets/minner/map/WinterMap.tsx) | Kamera, styring, tegning og knapper langs kanten. Lagrer funnet nøkkel og åpent skrin i `sessionStorage` med navnene `ani_minner_music_box_key` og `ani_minner_music_box_unlocked`. |
+| [camera.ts](../src/planets/minner/map/camera.ts) | Følger Freia og toget, zoomer inn på gaven og gir plass til konvolutten på små skjermer. |
+| [giftProgress.ts](../src/planets/minner/giftProgress.ts) og [useGift.ts](../src/planets/minner/map/gift/useGift.ts) | Husker første åpning i `localStorage` og styrer når Freia sover, våkner og kan styres. |
+| [GiftLetter.tsx](../src/planets/minner/map/gift/GiftLetter.tsx) og [gift-letter.css](../src/planets/minner/map/gift/gift-letter.css) | Brevteksten, illustrasjonen av toget ved fjorden, seglet og brettingen. |
+| [GiftControls.tsx](../src/planets/minner/map/gift/GiftControls.tsx) og [useGiftSounds.ts](../src/planets/minner/map/gift/useGiftSounds.ts) | Trykkflatene for esken og brevet, beskrivelser for skjermlesere og lydeffekter som følger musikkpausen. |
+| [boxArt.ts](../src/planets/minner/map/gift/boxArt.ts), [drawGift.ts](../src/planets/minner/map/gift/drawGift.ts) og [drawNap.ts](../src/planets/minner/map/gift/drawNap.ts) | Tegner gaven, hoppene og [sovestillingene](../public/images/worlds/minner/freia-sleep.webp) på et eget lag med høy oppløsning. [Bildeinstruksjoner](bilder/katter/freia-gave.prompt.txt). |
 | [world.ts](../src/planets/minner/map/world.ts) | Startpunkt, gangareal, hindringer og de tre stedene. `hit` angir hvor Ani kan trykke og `stop` hvor kattens poter skal stå. |
 | [path.ts](../src/planets/minner/map/path.ts) og [walk.ts](../src/planets/minner/map/walk.ts) | Rutevalg, bevegelse, retning og potespor. |
+| [petting.ts](../src/planets/minner/map/petting.ts) | Teller klapp med inntil 1,2 sekunder mellom hvert og velger blant [ni positurer](../public/images/worlds/minner/freia-roll.webp). Freia setter seg opp 3,2 sekunder etter siste klapp. Med redusert bevegelse ligger hun stille på ryggen. |
 | [cat.ts](../src/planets/minner/map/cat.ts) | Tegner Freia, potesporene og hjertet. Hver rad i [gangbildet](../public/images/worlds/minner/freia-walk.webp) har fire steg. [Hvilebildet](../public/images/worlds/minner/freia-sit.webp) viser henne med åpne og lukkede øyne, fra siden og bakfra. Profilen speilvendes mot venstre. [Bildeinstruksjoner](bilder/katter/freia.prompt.txt). |
 | [train.ts](../src/planets/minner/map/train.ts) og [weather.ts](../src/planets/minner/map/weather.ts) | Toget, lysene, røyken og snøen. |
 | [miniature.ts](../src/planets/minner/map/miniature.ts) og [sprite.ts](../src/planets/minner/map/sprite.ts) | Den lille Adi på kartet og tegnefunksjonen som også brukes til hjertet over Freia. Hvert tegn i mønsteret angir en farge. |
@@ -107,4 +130,4 @@ En idé er å la juletreet i midten vise fremdriften. For hvert riktig plassert 
 
 Én enhet på kartet tilsvarer én piksel i bakgrunnen på 1402 × 1122 piksler. Hvis du endrer landskapet, sjekk plasseringene i `world.ts` og lysene i `weather.ts`. [Bildeinstruksjonene](bilder/minner-vinterkart.prompt.txt) beskriver hvordan kartskissen ble til bakgrunnene i spillet.
 
-Kjør `npm test -- tests/minner.spec.ts` for å teste rutene, tastaturet, perrongen og besøkene på mobil og datamaskin.
+Kjør `npm test -- tests/minner.spec.ts` for å teste gaveåpningen, oppvåkningen, rutene, tastaturet, perrongen og besøkene på mobil og datamaskin.

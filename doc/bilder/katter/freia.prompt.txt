@@ -31,3 +31,26 @@ Bilde 1 · arrival.webp
 Bilde 2 · dott.png
 
 Use case: precise-object-edit. Image 1 is the EDIT TARGET. Make a single localized edit to this existing widescreen 16:9 game illustration: replace only the small black-and-white cat sitting on the roof at the center bottom with our light silver Siberian cat Freia wearing her chunky RED knitted scarf. Image 2 is her character reference ONLY. Translate her pale dusty silver-grey subtly tabby-striped fluffy fur, large fluffy ruff, little ear tufts and bushy plumed banded tail, and her vivid scarlet woven SCARF with short fringed tail hanging from the side, to the natural cinematic painterly detailed 3D illustration style and lighting of IMAGE 1. The new cat is sitting on those very same shingles in exactly the same place and scale as the current cat, viewed entirely FROM THE BACK, looking straight out across the city, back of head visible, ears up. No face, no eyes, NO looking back. Tail resting on the roof to the right. Warm gold lamplight glancing off silver fur along left and cool blue rim on right. Keep center framing. The rest of the scene in Image 1 should remain absolutely unchanged: preserve the same exact composition, camera angle, crop, sky full of stars, two planets, bridge and canal, romantic illuminated architecture, roof, flowers, lantern, the three hanging photos, closed wooden music box on left with key. No other edits. No text, new objects, border, or overlay. Full bleed 16:9 landscape same original composition.
+
+freia-roll.webp · 3 × 3 ruter · 768 × 513 piksler
+
+Bilde 1 · dott.png
+Bilde 2 · freia-sit.webp
+
+Use case: identity-preserve. Asset is a professional pixel art VIDEO GAME ANIMATION sprite atlas on a genuinely transparent background. Make a brand new sequence of poses of the exact same little fluffy silver tabby Siberian kitten Freia from the provided artwork. Reference 1 shows her face and proportions, reference 2 shows her existing game sprites, particularly happy closed eyes upper right. Match these exactly: kitten chibi proportions, large round head with tufted ears, silver-grey stripes and moonlit edges, cream-white fluffy ruff and belly, pink nose, rosy blushing cheeks, red cable-knit scarf with one small gold heart pin. Exquisite crisp 16-bit pixel art, chunky dark midnight blue outline, warm highlights, cool shadows. The fur silhouette, scarf, sweet expression, little pink toe beans on white mitten paws should be very clear at small game size.
+The ONE action to animate here is a happy kitten flopping down on her side and rolling onto her back, wriggling with visible tummy and reaching paws in the air, asking for belly rubs. Camera is fixed, a little above the kitten looking slightly down, looking at her face. She is relaxed, purring, smiling with eyes blissfully closed in happy arches ^ ^ in ALL frames. Cat has one head, two ears, four paws and a single large striped plumed tail. Keep natural cat anatomy even when upside down.
+CRITICAL LAYOUT: Exactly NINE COMPLETE INDIVIDUAL sprites arranged in a precise 3 column by 3 row grid on a landscape 3:2 transparent canvas. Three equally spaced kittens in each row. Each sprite occupies its OWN identical wide rectangular cell. Cell centers at 16.7%, 50%, 83.3% of width and height. Consistent scale and head size throughout, all sprites fit entirely within their cell including ear tips and tail. Keep transparent gutter space all around every sprite, NO TOUCHING, no crop, nothing outside its cell.
+Read row by row, left to right. Each frame is a distinct consecutive drawing. In all lying poses the composition is HORIZONTAL with head to viewer's LEFT and hindquarters and tail on RIGHT, face turned toward viewer, never mirrored. Her spine rolls from shoulder to hip along its LENGTH. She stays in place, at the same ground line within each cell.
+ROW ONE, lowering into a side flop:
+1. Freia is now crouching low on her tummy facing us, lowering her head, both front paws stretched forward, fluffy tail to viewer's right.
+2. She leans LEFT and drops a shoulder, cheek beginning to touch the ground, head tilted 40 degrees to viewer's left, body on right.
+3. Fully lying on her SIDE, her left cheek on the ground, front paws curled. Face now turned sideways, ears pointing LEFT.
+ROW TWO, turning belly upward:
+4. Starting to roll from her side onto her back, head resting on left, chin turned up, paws lifting.
+5. Halfway onto her back, exposing fluffy cream tummy and lifting hind paws with pink pads.
+6. Fully ON HER BACK belly up, head upside-down on LEFT with ears down on the ground, face towards us, two front paws curled at chest and hind feet up on RIGHT. Tail gently curving to the right.
+ROW THREE, three slightly different happy belly-rub poses:
+7. Still ON HER BACK, head upside-down on LEFT, little paws stretch straight up in the air, toes splayed pink pads.
+8. Still ON HER BACK, scrunching and hugging both front paws up close into the chest. Hind paws relax and fluffy tail curls up.
+9. Still ON HER BACK wriggling in delight, one paw raised and the others curled, tail flopping back down. Upside down happy face always on left.
+No lettering, no numbers, no frame dividers, no white sticker border, no motion lines, no floating hearts, no scenery, no floor, no shadows outside the character and no props. Just the nine sprites, transparent everywhere else.

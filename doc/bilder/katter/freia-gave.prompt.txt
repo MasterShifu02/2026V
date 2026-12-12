@@ -1,0 +1,20 @@
+ImageGen · Minner
+
+freia-sleep.webp
+Referanse: public/images/worlds/minner/freia-sit.webp
+Eksport: cwebp -q 94 -m 6 -resize 768 512
+
+Make a matching transparent sprite sheet of the SAME CHARACTER in the attached reference, Freia, an adorable extremely fluffy dusty silver-gray Siberian kitten with a white muzzle, soft gray tabby markings and a chunky knitted crimson scarf with a gold heart pin. Match exact colors, dark outline, lighting, proportions, tufts and beautiful detailed pixel-art RPG rendering in reference. Create SIX distinct cozy and expressive poses, in a PERFECT grid of THREE columns and TWO rows. Landscape ratio 3:2. Invisible square cells. Each kitten centered within its cell with clear transparent padding on ALL sides. Keep each entire kitten and fluffy tail contained within its own cell! No grid lines, no text, no props, no background, no shadows. Clean alpha.
+Top left: sleeping curled into a snug horizontal ball, in side view with chin snuggled into huge tail covering her nose, eyes closed.
+Top middle: sleeping on her back belly up with cute little pink toe beans up in the air, eyes closed, head tilted upside down.
+Top right: asleep facing us, chin resting on two fluffy white paws stretching forwards draped over an invisible edge, head on paws, eyes closed, resting flat.
+Bottom left: curled up like top left but looking at us with just ONE big shiny blue eye open, the other still closed, sleepy.
+Bottom middle: sleepy sitting facing us yawning with a wide open pink mouth, eyes shut, tiny fangs.
+Bottom right: full body just woken up doing a cat stretch, paws and front legs extended toward viewer, bottom in the air with bushy tail UP, eyes closed, happy.
+ONLY six kittens in two aligned rows of three on transparent background. No borders. No overlapping.
+
+gift-arrival.webp
+Referanse: public/images/worlds/minner/freia-arrival.webp
+Eksport: cwebp -q 88 -m 6
+
+Edit the provided landscape game illustration. Preserve the exact wide 16:9 composition and all details of the starry sky, arched bridge, romantic glowing coastal city, river reflections, rooftop, lantern at left, hanging photos, flowers and the closed little antique music box bottom left. Replace ONLY the gray cat at the center on the roof, including its whole tail, with one charming mysterious closed deep cranberry-red square Christmas gift box wrapped with a shiny gold satin ribbon tied in an elegant generous gold bow with a small ivory paper gift tag on a thread. Golden snowflake filigree in the corners, a few magical warm gold four-point sparkles above it. Slightly turned so we see two sides. The gift rests in the same center spot on the blue roof tiles where the cat was, a little smaller than the cat. Match the warm rim-light at left and blue moonlight at right and the gorgeous softly painted 3d storybook style of the rest of the image. No cat, no animals, no people, no writing, no new props, no borders. Keep the background the same, no cropping.
