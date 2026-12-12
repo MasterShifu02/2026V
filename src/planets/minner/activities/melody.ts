@@ -4,6 +4,10 @@ const notes = [
   74, 81, 85, 86, 0, 90, 88, 0, 83, 85, 81, 78, 0, 76, 74
 ];
 
+const frequency = (note: number) => 440 * 2 ** ((note - 69) / 12);
+export const firstNoteHz = frequency(notes[0]);
+export const chimePartials = [[1, .085, 1.8], [2.01, .019, .7], [4.04, .006, .22]] as const;
+
 const interval = .27;
 export const phraseSeconds = 16 * interval;
 export const melodySeconds = (notes.length - 1) * interval + 1.85;
@@ -57,8 +61,8 @@ function scheduleNotes(audio: AudioContext, output: GainNode, onEnd: () => void)
   notes.forEach((note, i) => {
     if (!note) return;
     const at = start + i * interval;
-    const hz = 440 * 2 ** ((note - 69) / 12);
-    for (const [harmonic, volume, duration] of [[1, .085, 1.8], [2.01, .019, .7], [4.04, .006, .22]]) {
+    const hz = frequency(note);
+    for (const [harmonic, volume, duration] of chimePartials) {
       const tone = audio.createOscillator();
       const envelope = audio.createGain();
       tone.frequency.value = hz * harmonic;

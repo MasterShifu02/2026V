@@ -1,4 +1,5 @@
 import type { ComponentType, ReactElement } from "react";
+import type { Journey } from "../universe/travel/journey";
 
 export type Activity = {
   path: `/${string}`;
@@ -11,6 +12,7 @@ export type PlanetProps = {
   planetName: string;
   activity: Activity | null;
   navigate: (path: string) => void;
+  onLanding?: (target: HTMLElement | null) => void;
 };
 
 export type Planet = {
@@ -20,6 +22,7 @@ export type Planet = {
   aliases?: readonly `/${string}`[];
   hueShift?: number;
   ticketNote?: string;
+  prepareJourney?: () => Journey;
   activities?: readonly Activity[];
   Scene: ComponentType<PlanetProps>;
 };

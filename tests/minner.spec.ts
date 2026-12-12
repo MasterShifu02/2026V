@@ -6,14 +6,15 @@ import { onTrain, passenger, trainAngle, tripDuration } from "../src/planets/min
 
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 
-async function arrive(page: Page) {
+async function arrive(page: Page, opened = false) {
   // The full code, quiz and ticket flow is covered by journey.spec.ts.
-  await page.addInitScript(() => {
+  await page.addInitScript(hasOpened => {
     sessionStorage.setItem("ani_site_access", "granted");
     sessionStorage.setItem("ani_escape_ticket_granted", "granted");
     localStorage.setItem("ani_music_paused", "true");
-  });
-  await page.goto("minner");
+    if (hasOpened) localStorage.setItem("ani_minner_freia_gift", "opened");
+  }, opened);
+  await page.goto("minner/vinterkart");
 }
 
 async function wake(page: Page) {
@@ -24,9 +25,7 @@ async function wake(page: Page) {
 }
 
 async function enter(page: Page) {
-  await arrive(page);
-  await page.evaluate(() => localStorage.setItem("ani_minner_freia_gift", "opened"));
-  await button(page, "Utforsk Minner").click();
+  await arrive(page, true);
   await expect(page).toHaveURL(/\/minner\/vinterkart$/);
   await wake(page);
   await expect(button(page, "Slik spiller du")).toBeVisible();
@@ -154,8 +153,6 @@ test("tre klapp på rad får Freia til å rulle, mer kos forlenger rullen og bev
 
 test("gaven åpnes på fem trykk, så får Ani brevet og kan styre Freia", async ({ page }) => {
   await arrive(page);
-  await expect(page.getByRole("img", { name: /rød julegave/ })).toBeVisible();
-  await button(page, "Utforsk Minner").click();
   const gift = button(page, "Åpne gaven til Ani");
   const pet = button(page, "Klapp Freia");
   const stage = page.locator(".winter__stage");
@@ -186,8 +183,6 @@ test("gaven åpnes på fem trykk, så får Ani brevet og kan styre Freia", async
   await pet.click({ clickCount: 3 });
   await expect(pet).toHaveAttribute("data-rolling", "");
   await page.goto("minner");
-  await expect(page.getByRole("img", { name: /Sibirkatten Freia/ })).toBeVisible();
-  await button(page, "Utforsk Minner").click();
   await expect(button(page, "Vekk Freia")).toBeVisible();
   await expect(gift).toHaveCount(0);
   await expect(letter).toHaveCount(0);
@@ -544,7 +539,6 @@ test.describe("berøring", () => {
   test("gaven, brevet og oppvåkningen virker med berøring og redusert bevegelse", async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 844 });
     await arrive(page);
-    await button(page, "Utforsk Minner").tap();
     for (let i = 0; i < 5; i++) await button(page, "Åpne gaven til Ani").tap();
     const letter = button(page, "Brett sammen brevet fra Adi");
     await expect(letter).toBeVisible();

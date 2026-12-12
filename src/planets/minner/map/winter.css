@@ -25,6 +25,10 @@
   transition: opacity .5s;
 }
 
+/* The travel scene already handles the reveal. */
+.winter[data-landing] .winter__stage { transition: none; }
+.winter[data-landing] + .universe-return-button { visibility: hidden; }
+
 .winter__stage > :is(img, canvas) {
   position: absolute;
   inset: 0;
@@ -40,6 +44,8 @@
     content: "";
     position: absolute;
     inset: 0;
+    z-index: -1;
+    pointer-events: none;
     background:
       radial-gradient(ellipse at center, #08133133 35%, #07112bd6 100%),
       url("/images/worlds/minner/forest.webp") center / auto 100% repeat-x;
@@ -115,6 +121,7 @@
 .winter__edge,
 .winter__help,
 .winter__prompt > *,
+.winter > p,
 .winter + .universe-return-button {
   box-sizing: border-box;
   border: 1px solid #ffde946b;
@@ -124,6 +131,25 @@
   box-shadow: 0 3px 12px #0711354d, inset 0 0 0 2px #111732;
   white-space: nowrap;
   padding: 10px 16px;
+}
+
+.winter > p {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  max-width: calc(100% - 32px);
+  padding: 18px 24px;
+  white-space: normal;
+  text-align: center;
+}
+
+.winter > p button {
+  min-height: 44px;
+  padding: 8px 18px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--amber);
+  color: #151b38;
 }
 
 .winter__spot span {

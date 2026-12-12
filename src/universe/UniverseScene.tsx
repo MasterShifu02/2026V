@@ -1,8 +1,10 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { Planet } from "../planets/planet";
 import { StarfieldCanvas } from "../shared/starfield/StarfieldCanvas";
 import { useBackgroundMusic } from "../shared/useBackgroundMusic";
-import { useDelayedAction } from "../shared/useDelayedAction";
+import type { Departure, Journey } from "./travel/journey";
+import { portalJourney } from "./travel/portal";
+import type { Sky } from "../shared/starfield/useStarfieldAnimation";
 import { usePageTitle } from "../shared/usePageTitle";
 import { UniversalAccessTicket } from "./UniversalAccessTicket";
 import { universeAudioConfig } from "./universeAudio";
@@ -14,7 +16,7 @@ type UniverseSceneProps = {
   planets: readonly Planet[];
   hasAccessKey: boolean;
   onRequestAccessKey: () => void;
-  onTravel: (path: string) => void;
+  onTravel: (departure: Departure) => void;
 };
 
 export function UniverseScene({
@@ -28,7 +30,23 @@ export function UniverseScene({
   const parallax = useParallax();
   const music = useBackgroundMusic(universeAudioConfig);
   const [selected, setSelected] = useState<Planet | null>(null);
-  const [isUnlocking, unlock] = useDelayedAction(900);
+  const [isUnlocking, setUnlocking] = useState(false);
+  const [journey, setJourney] = useState<Journey>();
+
+  const sky = useRef<Sky | null>(null);
+
+  function select(planet: Planet) {
+    if (planet === selected) return;
+    setSelected(planet);
+    if (hasAccessKey) setJourney(planet.prepareJourney?.() ?? portalJourney(planet.path));
+  }
+
+  function depart(ticket: DOMRect) {
+    if (!selected || !journey || isUnlocking) return;
+    setUnlocking(true);
+    music.fadeOut(660);
+    onTravel({ journey, ticket, planet: selected.name, sky: sky.current });
+  }
 
   function dismissPlanet() {
     if (!isUnlocking) setSelected(null);
@@ -36,7 +54,7 @@ export function UniverseScene({
 
   return (
     <main
-      className="ticket-gate-page"
+      className="ticket-gate-page" data-departing={isUnlocking}
       {...parallax}
       onClick={({ target }) => {
         if (target instanceof Element && !target.closest("button, .universal-ticket")) {
@@ -47,7 +65,7 @@ export function UniverseScene({
         if (event.key === "Escape") dismissPlanet();
       }}
     >
-      <StarfieldCanvas />
+      <StarfieldCanvas skyRef={sky} />
       <h1 className="ticket-gate-title">The Universe</h1>
       <button type="button" className="ticket-gate-music-control" onClick={music.toggle}>
         {music.isPlaying ? "Pause music" : "Play music"}
@@ -60,7 +78,7 @@ export function UniverseScene({
             type="button"
             className={`ticket-planet ${selected === planet ? "is-discovered" : ""}`}
             style={planet.hueShift ? { filter: `hue-rotate(${planet.hueShift}deg)` } : undefined}
-            onClick={() => setSelected(planet)}
+            onClick={() => select(planet)}
             disabled={isUnlocking}
             aria-label={`Aktiver inngangen til ${planet.name}`}
             aria-pressed={selected === planet}
@@ -85,7 +103,8 @@ export function UniverseScene({
               planet={selected}
               holderName={recipientName}
               departing={isUnlocking}
-              onTravel={() => unlock(() => onTravel(selected.path))}
+              message={journey?.message}
+              onTravel={depart}
             />
           ) : (
             <>

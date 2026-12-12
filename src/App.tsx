@@ -10,11 +10,13 @@ import { useSessionFlag } from "./shared/useSessionFlag";
 import { TicketRequired } from "./universe/TicketRequired";
 import { UniverseReturnButton } from "./universe/UniverseReturnButton";
 import { UniverseScene } from "./universe/UniverseScene";
+import { useTravel } from "./universe/travel/useTravel";
 
 const { recipientName } = siteConfig;
 
 export default function App() {
   const { pathname, navigate } = useNavigation();
+  const travel = useTravel(navigate);
   const [unlocked, unlock] = useSessionFlag("ani_site_access", "granted");
   const [preludeDone, finishPrelude] = useSessionFlag("ani_prelude_completed");
   const [escapeDone, finishEscape] = useSessionFlag("ani_escape_completed");
@@ -47,13 +49,16 @@ export default function App() {
   const needsGate = destination && !destination.activity && escapeDone && !hasTicket;
   if (pathname === withBase(paths.universe) || needsGate) {
     return (
-      <UniverseScene
-        recipientName={recipientName}
-        planets={planets}
-        hasAccessKey={hasTicket}
-        onRequestAccessKey={() => navigate(paths.escape)}
-        onTravel={navigate}
-      />
+      <>
+        <UniverseScene
+          recipientName={recipientName}
+          planets={planets}
+          hasAccessKey={hasTicket}
+          onRequestAccessKey={() => navigate(paths.escape)}
+          onTravel={travel.depart}
+        />
+        {travel.overlay}
+      </>
     );
   }
 
@@ -71,8 +76,10 @@ export default function App() {
           planetName={planet.name}
           activity={activity}
           navigate={navigate}
+          onLanding={travel.onLanding}
         />
         <UniverseReturnButton onReturn={enterUniverse} />
+        {travel.overlay}
       </>
     );
   }
