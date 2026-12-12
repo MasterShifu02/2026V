@@ -1,3 +1,4 @@
+import { siteConfig } from "../../../app/siteConfig";
 import type { Pen, Point } from "../../../universe/travel/journey";
 import { dot, glow, line, mix, smooth, star, tau } from "../../../universe/travel/light";
 import type { Projection } from "./railway";
@@ -234,7 +235,7 @@ export function drawExpress(c: Pen, p: Projection, s: number, time: number, insi
       c.textAlign = "center";
       c.textBaseline = "middle";
       c.font = "bold " + r * 1.32 + "px Georgia,serif";
-      c.fillText("A1", name.x, name.y + r * 0.08);
+      c.fillText(siteConfig.seatNumber, name.x, name.y + r * 0.08);
     }
     roof(a, b);
   }

@@ -1,3 +1,4 @@
+import { siteConfig } from "../../../app/siteConfig";
 import type { Frame, Pen } from "../../../universe/travel/journey";
 import { dot, glow, line, random, smooth, star } from "../../../universe/travel/light";
 import { boxArt } from "../map/gift/boxArt";
@@ -235,7 +236,7 @@ export function windowFrame({ c, w, h, time: t }: Frame, visitor: Visitor, portr
   c.textBaseline = "middle";
   c.fillStyle = "#ffe2a1";
   c.font = "bold " + edge * 0.55 + "px Georgia, serif";
-  c.fillText("A1", 0, edge * 0.04);
+  c.fillText(siteConfig.seatNumber, 0, edge * 0.04);
   for (const side of [-1, 1]) star(c, side * edge * 0.82, 0, edge * 0.14, "#f9bf58");
   c.restore();
 }

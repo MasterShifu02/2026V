@@ -76,8 +76,8 @@ export function UniverseScene({
           <button
             key={planet.path}
             type="button"
-            className={`ticket-planet ${selected === planet ? "is-discovered" : ""}`}
-            style={planet.hueShift ? { filter: `hue-rotate(${planet.hueShift}deg)` } : undefined}
+            className={["ticket-planet", planet.planetClassName, selected === planet && "is-discovered"]
+              .filter(Boolean).join(" ")}
             onClick={() => select(planet)}
             disabled={isUnlocking}
             aria-label={`Aktiver inngangen til ${planet.name}`}

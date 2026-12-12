@@ -1,5 +1,6 @@
 export const siteConfig = {
   recipientName: "Ani",
+  seatNumber: "C1",
   accessCode: "guest",
   pageTitle: "For Ani",
   enableDevEscapeSkip: true,

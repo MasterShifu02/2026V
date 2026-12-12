@@ -20,7 +20,7 @@ export type Planet = {
   badge: string | ReactElement;
   path: `/${string}`;
   aliases?: readonly `/${string}`[];
-  hueShift?: number;
+  planetClassName?: string;
   ticketNote?: string;
   prepareJourney?: () => Journey;
   activities?: readonly Activity[];
