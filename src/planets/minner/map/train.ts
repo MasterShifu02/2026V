@@ -35,11 +35,15 @@ export function onTrain(point: Point, angle: number) {
   });
 }
 
-function drawCar(c: CanvasRenderingContext2D, car: Carriage, angle: number, time: number) {
+type Lighting = { engineOn: boolean; warmth: number };
+
+function drawCar(c: CanvasRenderingContext2D, car: Carriage, angle: number, time: number, lighting: Lighting) {
   const { index, project: p, side, front } = car;
   const engine = index === 0;
   const length = engine ? 68 : 43;
-  const red = index === 2 ? "#19705b" : "#c62e33";
+  const cold = lighting.warmth < .5;
+  const red = index === 2 ? (cold ? "#224656" : "#19705b") : (cold ? "#702e49" : "#c62e33");
+  const trim = cold ? "#827183" : gold;
   const dark = index === 2 ? "#19454a" : "#792239";
   function face(color: string, points: Point[], lineWidth = 2.5, edge = ink) {
     c.beginPath();
@@ -61,7 +65,7 @@ function drawCar(c: CanvasRenderingContext2D, car: Carriage, angle: number, time
   }
   function roof(u: number, size: number) {
     block(u, size + 4, 25, 59, 67, "#312747", ink, "#8190c8");
-    block(u, size + 2, 23, 67, 71, "#b6c3f6", "#8a9cd7", "#cedbff");
+    block(u, size + 2, 23, 67, 71, cold ? "#7786b0" : "#b6c3f6", "#8a9cd7", cold ? "#93a6d3" : "#cedbff");
     const ridge: Point[] = [];
     for (let offset = -size; offset <= size; offset += 5) {
       const v = Math.round(12 + 5 * Math.sin(offset * .23) + 3 * Math.cos(offset));
@@ -72,53 +76,54 @@ function drawCar(c: CanvasRenderingContext2D, car: Carriage, angle: number, time
         c.fillRect(drift.x, drift.y, 4, 4);
       }
     }
-    face("#fff8ed", [p(u-size,-20*side,71), ...ridge, p(u+size,-20*side,71)], 0);
+    face(cold ? "#a8bae4" : "#fff8ed", [p(u-size,-20*side,71), ...ridge, p(u+size,-20*side,71)], 0);
   }
   function cab(u: number, size: number, count: number) {
+    const lit = engine ? lighting.engineOn : !cold;
     block(u, size, 22, 15, 60, red, dark, ink);
     const pane = size * 2 / count;
     const v = side * 22;
     for (let i = 0; i < count; i++) {
       const left = u - size + i * pane + 5, right = left + pane - 9;
-      face("#ffb234", [p(left,v,31),p(right,v,31),p(right,v,53),p(left,v,53)]);
-      face("#fff0a1", [p(left+2,v,35),p(right-2,v,35),p(right-2,v,47),p(left+2,v,47)], 0);
-      face("#ae5033", [p(left,v,45),p(right,v,45),p(right,v,47),p(left,v,47)], 0);
+      face(lit ? "#ffb234" : "#111930", [p(left,v,31),p(right,v,31),p(right,v,53),p(left,v,53)]);
+      face(lit ? "#fff0a1" : "#314268", [p(left+2,v,35),p(right-2,v,35),p(right-2,v,47),p(left+2,v,47)], 0);
+      face(lit ? "#ae5033" : "#19223d", [p(left,v,45),p(right,v,45),p(right,v,47),p(left,v,47)], 0);
     }
     const end = u + size * front;
-    face(gold, [p(end,-10,30),p(end,10,30),p(end,10,51),p(end,-10,51)]);
-    face(gold, [p(u-size,v,21),p(u+size,v,21),p(u+size,v,25),p(u-size,v,25)], 0);
+    face(lit ? gold : "#222b4c", [p(end,-10,30),p(end,10,30),p(end,10,51),p(end,-10,51)]);
+    face(trim, [p(u-size,v,21),p(u+size,v,21),p(u+size,v,25),p(u-size,v,25)], 0);
     roof(u, size);
   }
   function boiler() {
     block(19, 40, 17, 19, 49, "#292540", "#151731", "#464773");
     const v = side * 17;
     face("#58547b", [p(-12,v,41),p(46,v,41),p(46,v,45),p(-12,v,45)], 0);
-    for (const offset of [-13, 46]) block(offset, 2, 18, 19, 50, gold, gold, "#ffdf8d");
-    block(7, 7, 8, 49, 59, "#e38d35", dark, gold);
+    for (const offset of [-13, 46]) block(offset, 2, 18, 19, 50, trim, trim, cold ? "#acb6d5" : "#ffdf8d");
+    block(7, 7, 8, 49, 59, trim, dark, trim);
     block(39, 8, 9, 49, 75, ink, "#3a2b44", ink);
-    block(39, 13, 12, 72, 79, "#ab3a31", dark, gold);
+    block(39, 13, 12, 72, 79, "#ab3a31", dark, trim);
     const chimney = p(39, 0, 83);
-    steam(c, chimney.x, chimney.y, time, 1);
+    if (lighting.engineOn) steam(c, chimney.x, chimney.y, time, 1);
     if (front > 0 || Math.abs(Math.sin(angle)) > .85) {
       const light = p(61, 0, 34);
-      glow(c, light.x, light.y, 44, "#ffac29");
+      if (lighting.engineOn) glow(c, light.x, light.y, 44, "#ffac29");
       c.beginPath();
       c.arc(light.x, light.y, 10, 0, tau);
-      c.fillStyle = "#fff5a0";
+      c.fillStyle = lighting.engineOn ? "#fff5a0" : "#283456";
       c.fill();
-      c.strokeStyle = "#c66a24";
+      c.strokeStyle = cold ? "#786670" : "#c66a24";
       c.lineWidth = 4;
       c.stroke();
     }
   }
 
   block(0, length + 6, 12, 1, 7, ink, ink, ink);
-  block(0, length, 24, 6, 17, dark, dark, "#ed6641");
+  block(0, length, 24, 6, 17, dark, dark, cold ? "#7e4c60" : "#ed6641");
   const wheels = engine ? [-37, 6, 41] : [-26, 26];
   const spin = (angle - parked) * track.rx / 13;
   for (const u of wheels) {
     const center = p(u, side * 24, 9);
-    for (const [radius, color] of [[15, ink], [11, engine ? "#e84028" : "#555573"], [7, ink], [4, gold]] as const) {
+    for (const [radius, color] of [[15, ink], [11, engine && !cold ? "#e84028" : "#555573"], [7, ink], [4, trim]] as const) {
       c.beginPath();
       c.ellipse(center.x, center.y, radius * Math.max(.15, Math.abs(Math.sin(angle - spacing[index] / track.rx))), radius, 0, 0, tau);
       c.fillStyle = color;
@@ -127,7 +132,7 @@ function drawCar(c: CanvasRenderingContext2D, car: Carriage, angle: number, time
   }
   if (engine) {
     const axle = (u: number, h: number) => p(u + Math.cos(spin) * 6, side * 25, h + Math.sin(spin) * 6);
-    face(gold, [axle(-37,6),axle(41,6),axle(41,10),axle(-37,10)], 1);
+    face(trim, [axle(-37,6),axle(41,6),axle(41,10),axle(-37,10)], 1);
     if (front > 0) cab(-41, 24, 2);
     boiler();
     if (front < 0) cab(-41, 24, 2);
@@ -159,7 +164,7 @@ export function passenger(elapsed: number, platform: Point, reducedMotion: boole
   return { position, facing, scale: 1 - t * .23 };
 }
 
-export function drawTrain(c: CanvasRenderingContext2D, angle: number, time: number) {
+export function drawTrain(c: CanvasRenderingContext2D, angle: number, time: number, lighting: Lighting) {
   const train = spacing.map((_, index) => carriage(angle, index));
   train.sort((a, b) => a.project().y - b.project().y);
   for (const { project } of train) {
@@ -171,5 +176,5 @@ export function drawTrain(c: CanvasRenderingContext2D, angle: number, time: numb
     c.fill();
   }
   c.lineJoin = "round";
-  for (const car of train) drawCar(c, car, angle, time);
+  for (const car of train) drawCar(c, car, angle, time, lighting);
 }

@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
-import { hasOpenedGift, rememberGift } from "../../giftProgress";
+import { giftProgress } from "../../progress";
 import type { Walk } from "../walk";
 import { start } from "../world";
-import { useGiftSounds } from "./useGiftSounds";
+import type { useMapSounds } from "../useMapSounds";
 
 const poses = ["curled", "belly", "chin", "ears"] as const;
 export type Pose = typeof poses[number];
@@ -26,10 +26,9 @@ function scene(phase: Phase, pose: Pose, taps = 0): GiftScene {
   return { phase, pose, taps, since: seconds() };
 }
 
-export function useGift(walk: Walk) {
-  const [gift, setGift] = useState(() => scene(hasOpenedGift() ? "sleeping" : "wrapped", nextPose()));
+export function useGift(walk: Walk, sound: ReturnType<typeof useMapSounds>) {
+  const [gift, setGift] = useState(() => scene(giftProgress.reached() ? "sleeping" : "wrapped", nextPose()));
   const [reading, setReading] = useState(false);
-  const sound = useGiftSounds();
 
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -56,7 +55,7 @@ export function useGift(walk: Walk) {
     if (phase === "wrapped") {
       sound(taps === 4 ? "reveal" : "paper");
       if (taps === 4) {
-        rememberGift();
+        giftProgress.save();
         setGift(scene("opening", pose));
       } else {
         setGift(scene("wrapped", pose, taps + 1));

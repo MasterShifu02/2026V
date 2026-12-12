@@ -39,7 +39,7 @@ export function trainSounds({ tone, air, hush }: Score, at: (t: number) => numbe
   tone(at(6.17), 0.46 * rate, 239, 176, 0.011, 0.16 * rate);
   tone(at(6.18), 0.54 * rate, 244, 194, 0.008, 0.17 * rate);
 
-  // The first note of Adi's music box as the window in the house lights up.
+  // The first note of Adi's music box as the first light appears.
   for (const [harmonic, gain, duration] of chimePartials) {
     const hz = firstNoteHz * harmonic;
     tone(at(6.74), duration, hz, hz, gain * 0.84, 0.008);

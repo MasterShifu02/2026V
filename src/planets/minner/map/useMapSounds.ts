@@ -1,8 +1,8 @@
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 
-type Sound = "paper" | "reveal" | "purr" | "wake";
+type Sound = "paper" | "reveal" | "purr" | "wake" | "start" | "wheel" | "steam" | number;
 
-export function useGiftSounds() {
+export function useMapSounds() {
   const context = useRef<AudioContext>();
 
   useEffect(() => () => {
@@ -10,16 +10,35 @@ export function useGiftSounds() {
     context.current = undefined;
   }, []);
 
-  return (sound: Sound) => {
+  return useCallback((sound: Sound) => {
     try {
       if (!window.AudioContext || localStorage.getItem("ani_music_paused") === "true") return;
       const audio = context.current ??= new AudioContext();
       if (audio.state === "suspended") void audio.resume().catch(() => {});
       const now = audio.currentTime;
 
-      if (sound === "paper" || sound === "purr") {
+      if (sound === "start" || sound === "wheel") {
+        const start = sound === "start";
+        for (const offset of [0, .105]) {
+          const tone = audio.createOscillator();
+          const gain = audio.createGain();
+          const at = now + offset;
+          tone.frequency.setValueAtTime(start ? 330 : 148, at);
+          tone.frequency.exponentialRampToValueAtTime(54, at + .09);
+          gain.gain.setValueAtTime(0, at);
+          gain.gain.linearRampToValueAtTime(start ? .052 : .024, at + .005);
+          gain.gain.exponentialRampToValueAtTime(.0001, at + .155);
+          tone.connect(gain).connect(audio.destination);
+          tone.start(at);
+          tone.stop(at + .16);
+        }
+        return;
+      }
+
+      if (sound === "paper" || sound === "purr" || sound === "steam") {
         const purr = sound === "purr";
-        const duration = purr ? .85 : .24;
+        const steam = sound === "steam";
+        const duration = purr ? .85 : steam ? .74 : .24;
         const noise = audio.createBuffer(1, audio.sampleRate * duration, audio.sampleRate);
         const samples = noise.getChannelData(0);
         for (let i = 0; i < samples.length; i++) {
@@ -31,15 +50,15 @@ export function useGiftSounds() {
         source.buffer = noise;
         const filter = audio.createBiquadFilter();
         filter.type = "bandpass";
-        filter.frequency.value = purr ? 115 : 3100;
+        filter.frequency.value = purr ? 115 : steam ? 1050 : 3100;
         const gain = audio.createGain();
-        gain.gain.value = purr ? .65 : .08;
+        gain.gain.value = purr ? .65 : steam ? .055 : .08;
         source.connect(filter).connect(gain).connect(audio.destination);
         source.start();
         return;
       }
 
-      const notes = sound === "reveal" ? [659, 830, 988, 1318] : [659, 988];
+      const notes = typeof sound === "number" ? [sound] : sound === "reveal" ? [659, 830, 988, 1318] : [659, 988];
       notes.forEach((frequency, i) => {
         const tone = audio.createOscillator();
         tone.frequency.value = frequency;
@@ -55,5 +74,5 @@ export function useGiftSounds() {
     } catch {
       // A locked audio context must never block the next tap.
     }
-  };
+  }, []);
 }
