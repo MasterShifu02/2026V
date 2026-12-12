@@ -1,0 +1,14 @@
+@keyframes adi-stone-warp {
+  0% {
+    transform: scale(0.55);
+    opacity: 0.2;
+  }
+  38% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(2.7);
+    opacity: 0;
+  }
+}

@@ -1,0 +1,367 @@
+.camp-mission-page {
+  min-height: 100vh;
+  padding: clamp(20px, 3vw, 36px);
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(circle at 18% 20%, rgba(56, 101, 144, 0.25), transparent 42%),
+    radial-gradient(circle at 84% 80%, rgba(198, 142, 68, 0.2), transparent 45%),
+    linear-gradient(#06080d, #101824);
+  color: #efe5ce;
+}
+
+.camp-mission-shell {
+  width: min(980px, 96vw);
+  border-radius: 16px;
+  border: 1px solid rgba(218, 188, 135, 0.4);
+  background: rgba(10, 14, 24, 0.84);
+  box-shadow: 0 22px 40px rgba(0, 0, 0, 0.45);
+  padding: clamp(16px, 2.2vw, 28px);
+  position: relative;
+  overflow: hidden;
+}
+
+.camp-mission-shell::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 10% 10%, rgba(255, 211, 133, 0.08), transparent 45%),
+    radial-gradient(circle at 90% 90%, rgba(110, 168, 255, 0.07), transparent 40%);
+}
+
+.camp-mission__eyebrow {
+  margin: 0;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #ddbd7b;
+}
+
+.camp-mission__music-row {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.camp-mission__music-button {
+  border: 1px solid rgba(231, 199, 143, 0.56);
+  border-radius: 999px;
+  background: rgba(17, 24, 37, 0.86);
+  color: #f8e7c6;
+  padding: 7px 12px;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.camp-mission__music-button:hover {
+  background: rgba(26, 37, 56, 0.92);
+}
+
+.camp-mission__music-status {
+  margin: 0;
+  font-size: 12px;
+  color: #c2d3ee;
+}
+
+.camp-mission-shell h1 {
+  margin: 8px 0 10px;
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+  color: #fff0d1;
+}
+
+.camp-mission-shell p {
+  margin: 0;
+  color: #d5e3f5;
+  max-width: 70ch;
+}
+
+.camp-mission-shell p + p {
+  margin-top: 8px;
+}
+
+.camp-mission__goal {
+  margin-top: 12px;
+  color: #f4ddab;
+  font-weight: 700;
+}
+
+.camp-mission__statusbar {
+  margin-top: 10px;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.camp-chip {
+  border: 1px solid rgba(211, 178, 119, 0.5);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 12px;
+  color: #e7d7b8;
+  background: rgba(17, 22, 34, 0.72);
+}
+
+.camp-chip.is-success {
+  border-color: rgba(130, 224, 175, 0.75);
+  color: #b6f0ce;
+  background: rgba(14, 36, 28, 0.82);
+}
+
+.camp-mission__hint {
+  margin-top: 8px;
+  color: #b9cae6;
+}
+
+.camp-mission__hint.is-success {
+  color: #9ce7bf;
+}
+
+.camp-mission-figure {
+  position: relative;
+  margin: 16px 0 0;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(226, 193, 138, 0.5);
+  background: rgba(6, 9, 15, 0.7);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 216, 157, 0.12),
+    0 18px 28px rgba(0, 0, 0, 0.4);
+}
+
+.camp-mission-figure__hud {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  top: 10px;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #f0d8a4;
+  padding: 6px 9px;
+  border-radius: 7px;
+  border: 1px solid rgba(233, 202, 146, 0.42);
+  background: rgba(10, 14, 22, 0.78);
+  backdrop-filter: blur(2px);
+}
+
+.camp-mission-figure img {
+  display: block;
+  width: 100%;
+  max-height: 62vh;
+  object-fit: contain;
+  cursor: crosshair;
+}
+
+.camp-mission-figure__scanline {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.02) 0,
+    rgba(255, 255, 255, 0.02) 2px,
+    rgba(0, 0, 0, 0) 3px,
+    rgba(0, 0, 0, 0) 6px
+  );
+}
+
+.camp-click-marker {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  margin-left: -8px;
+  margin-top: -8px;
+  border-radius: 50%;
+  z-index: 3;
+  pointer-events: none;
+  animation: marker-pop 0.45s ease-out;
+}
+
+.camp-click-marker::after {
+  content: "";
+  position: absolute;
+  inset: -10px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  opacity: 0.9;
+  animation: marker-ring 0.7s ease-out forwards;
+}
+
+.camp-click-marker.is-hit {
+  color: #8af0bd;
+  background: rgba(138, 240, 189, 0.85);
+  box-shadow: 0 0 18px rgba(138, 240, 189, 0.85);
+}
+
+.camp-click-marker.is-miss {
+  color: #ffc3be;
+  background: rgba(255, 146, 136, 0.85);
+  box-shadow: 0 0 16px rgba(255, 146, 136, 0.65);
+}
+
+.camp-mission__back {
+  margin-top: 14px;
+  border: 0;
+  border-radius: 10px;
+  background: #ac7c3e;
+  color: #fff8ea;
+  padding: 10px 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.camp-mission__back:hover {
+  background: #c58d45;
+}
+
+.camp-mission__back:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+.camp-reward-backdrop {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.56);
+  z-index: 11;
+}
+
+.camp-reward-popup {
+  width: min(460px, 90vw);
+  border: 1px solid rgba(246, 216, 164, 0.82);
+  border-radius: 14px;
+  background: rgba(9, 13, 22, 0.95);
+  box-shadow: 0 24px 44px rgba(0, 0, 0, 0.55);
+  padding: 18px;
+  animation: popup-rise 0.2s ease-out;
+}
+
+.camp-reward-popup__eyebrow {
+  margin: 0;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #eccb8a;
+}
+
+.camp-reward-popup h2 {
+  margin: 6px 0 8px;
+  color: #fff2d2;
+}
+
+.camp-reward-popup p {
+  margin: 0;
+  color: #d5e3f5;
+}
+
+.camp-reward-popup__stone {
+  margin-top: 10px !important;
+  color: #f4ddab !important;
+  font-weight: 700;
+}
+
+.camp-reward-popup button {
+  margin-top: 12px;
+  border: 0;
+  border-radius: 10px;
+  background: #ac7c3e;
+  color: #fff8ea;
+  padding: 10px 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.camp-reward-popup button:hover {
+  background: #c58d45;
+}
+
+.camp-return-sequence {
+  position: fixed;
+  inset: 0;
+  z-index: 13;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(circle at center, rgba(35, 57, 108, 0.38), rgba(0, 0, 0, 0.9) 64%);
+}
+
+.camp-return-sequence__stone {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 32% 28%, #fff2c5 0 14%, #f0c977 38%, #8b5f2b 100%);
+  box-shadow:
+    0 0 18px rgba(242, 206, 135, 0.9),
+    0 0 56px rgba(139, 95, 43, 0.55);
+  animation: adi-stone-warp 1.3s ease-in forwards;
+}
+
+.camp-return-sequence__text {
+  position: fixed;
+  bottom: 14%;
+  margin: 0;
+  color: #f3dfb6;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 12px;
+  text-shadow: 0 0 12px rgba(240, 201, 119, 0.4);
+}
+
+@media (max-width: 900px) {
+  .camp-mission-figure img {
+    max-height: 48vh;
+  }
+
+  .camp-mission-figure__hud {
+    font-size: 10px;
+    padding: 5px 7px;
+  }
+}
+
+@keyframes marker-pop {
+  from {
+    transform: scale(0.55);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes marker-ring {
+  from {
+    transform: scale(0.5);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.2);
+    opacity: 0;
+  }
+}
+
+@keyframes popup-rise {
+  from {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
