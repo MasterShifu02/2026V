@@ -1,24 +1,22 @@
-/* Anchor the soles (y=188) on the brass turntable at y=500 in the 1024px artwork. */
+/* Keep the base on the turntable and leave room under the arch for the bow. */
 .clockmaker {
   position: absolute;
-  width: 28%;
-  left: 36%;
-  top: 9.35%;
+  width: 23.75%;
+  left: 38.125%;
+  bottom: 50%;
   overflow: visible;
   pointer-events: none;
   filter: drop-shadow(0 1px 1px #090114) drop-shadow(0 0 5px #ffb35a69);
 }
-.clockmaker__bow { transform-origin: 100px 138px; }
-.clockmaker__head { transform-origin: 100px 80px; transform: rotate(5deg); }
-.clockmaker__eyes { transform-origin: 104px 58px; }
-.clockmaker__expression { transform: translate(1.5px, 1.5px); }
-.clockmaker__petals path { opacity: 0; }
-.clockmaker__sleeve { transform-origin: 72px 94px; transform: rotate(-10deg); }
-.clockmaker__forearm { transform-origin: 57px 121px; transform: rotate(-3deg); }
-.clockmaker__offer { transform-origin: 125px 95px; }
-.clockmaker__wrist { transform-origin: 141px 123px; }
+.clockmaker__bow { transform-origin: 100px 146px; }
+.clockmaker__head { transform-origin: 100px 92px; }
+.clockmaker__petals g { opacity: 0; }
+.clockmaker__sleeve { transform-origin: 68px 104px; }
+.clockmaker__forearm { transform-origin: 56px 128px; }
+.clockmaker__offer { transform-origin: 128px 104px; }
+.clockmaker__wrist { transform-origin: 140px 132px; }
 .clockmaker__heart {
-  transform-origin: 173px 40px;
+  transform-origin: 173px 48px;
   opacity: 0;
   filter: drop-shadow(0 0 5px #fc552d);
 }
@@ -27,14 +25,14 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .clockmaker { animation: adi-arrive .65s ease-out; }
-  .clockmaker__eyes { animation: adi-blink var(--phrase) infinite; }
-  [data-playing="true"] .clockmaker__eyes { animation: adi-bow-blink var(--phrase) 2; }
-  [data-playing="true"] .clockmaker__petals path {
+  .clockmaker .clockmaker__eyes { animation: adi-blink var(--phrase) step-end infinite; }
+  [data-playing="true"] .clockmaker__eyes { animation: adi-bow-blink var(--phrase) step-end 2; }
+  [data-playing="true"] .clockmaker__petals g {
     animation: adi-drift 2.95s ease-in-out 3;
   }
-  .clockmaker__petals path:nth-child(1) { --x: 32px; }
-  [data-playing="true"] .clockmaker__petals path:nth-child(2) { --x: 207px; animation-delay: .65s; }
-  [data-playing="true"] .clockmaker__petals path:nth-child(3) { --x: -12px; animation-delay: 1.34s; }
+  .clockmaker__petals g:nth-child(1) { --x: 32px; }
+  [data-playing="true"] .clockmaker__petals g:nth-child(2) { --x: 207px; animation-delay: .65s; }
+  [data-playing="true"] .clockmaker__petals g:nth-child(3) { --x: -12px; animation-delay: 1.34s; }
 
   /* Each pass covers sixteen notes, followed by a short rest on the final chime. */
   [data-playing="true"] .clockmaker :is(
@@ -43,7 +41,7 @@
   ) {
     animation-duration: var(--phrase);
     animation-iteration-count: 2;
-    animation-timing-function: ease-in-out;
+    animation-timing-function: steps(6, end);
   }
   [data-playing="true"] .clockmaker__bow { animation-name: adi-waltz; }
   [data-playing="true"] .clockmaker__head { animation-name: adi-nod; }
@@ -56,12 +54,12 @@
 
   @keyframes adi-arrive { from { opacity: 0; transform: translateY(5%); } }
   @keyframes adi-blink {
-    0%, 30%, 34%, 100% { transform: scaleY(1); }
-    32% { transform: scaleY(.08); }
+    0%, 34%, 100% { opacity: 1; }
+    31% { opacity: 0; }
   }
   @keyframes adi-bow-blink {
-    0%, 10%, 15%, 65%, 77%, 100% { transform: scaleY(1); }
-    12.5%, 69%, 73% { transform: scaleY(.11); }
+    0%, 15%, 77%, 100% { opacity: 1; }
+    11%, 67% { opacity: 0; }
   }
   @keyframes adi-drift {
     0% { opacity: 0; transform: translate(var(--x), 26px) rotate(26deg) scale(.5); }
@@ -76,27 +74,27 @@
     82% { transform: rotate(-3deg); }
   }
   @keyframes adi-nod {
-    12.5% { transform: translateY(3px) rotate(8deg); }
-    37.5%, 50% { transform: translateY(-2px) rotate(-2deg); }
-    72% { transform: translateY(4px) rotate(8deg); }
+    12.5% { transform: translateY(3px) rotate(4deg); }
+    37.5%, 50% { transform: translateY(2px) rotate(-2deg); }
+    72% { transform: translateY(4px) rotate(5deg); }
   }
   @keyframes adi-glance {
-    12.5%, 72% { transform: translate(2px, 3px); }
-    40%, 53% { transform: translate(-3px, -1px); }
+    12.5%, 72% { transform: translate(2px, 1px); }
+    40%, 53% { transform: translate(-2px, -1px); }
   }
-  @keyframes adi-shoulder { 30%, 72% { transform: rotate(-21deg); } }
-  @keyframes adi-salute { 28%, 73% { transform: rotate(-61deg); } }
+  @keyframes adi-shoulder { 30%, 72% { transform: rotate(-11deg); } }
+  @keyframes adi-salute { 28%, 73% { transform: rotate(-64deg); } }
   @keyframes adi-offer {
     12.5% { transform: rotate(4deg); }
     36%, 51% { transform: rotate(-41deg); }
     70% { transform: rotate(-13deg); }
   }
-  @keyframes adi-lift { 37%, 52% { transform: rotate(18deg); } }
+  @keyframes adi-lift { 37%, 52% { transform: rotate(29deg); } }
   @keyframes adi-heart {
-    0%, 30% { opacity: 0; transform: translate(8px, 10px) scale(.25); }
-    38% { opacity: 1; transform: translate(23px, -8px) scale(1.06); }
-    43% { transform: translate(25px, -11px) scale(.88); }
-    50% { opacity: 1; transform: translate(28px, -13px) scale(1.04); }
-    66%, 100% { opacity: 0; transform: translate(38px, -24px) scale(.6); }
+    0%, 30% { opacity: 0; transform: translate(-2px, 5px) scale(.25); }
+    38% { opacity: 1; transform: translate(-1px, -12px) scale(1.06); }
+    43% { transform: translate(0, -15px) scale(.88); }
+    50% { opacity: 1; transform: translate(2px, -18px) scale(1.04); }
+    66%, 100% { opacity: 0; transform: translate(8px, -32px) scale(.6); }
   }
 }

@@ -10,7 +10,7 @@ function smooth(value: number) {
   return p * p * (3 - 2 * p);
 }
 
-// Keep the bow, fur and handwriting sharp in close-ups without tripling the
+// Keep the bow, fur and tag sharp in close-ups without tripling the
 // resolution of the entire map. The snow and tracks stay on the layer above.
 export const giftLayer = { x: envelope.x - 60, y: start.y - 250, width: 400, height: 350, scale: 3 };
 const lidHeight = [0, 0, 18, 33, 54, 54];
@@ -99,7 +99,7 @@ export function giftPainter(c: CanvasRenderingContext2D, sprites: CatSprites) {
       const r = move ? Math.max(0, Math.sin(t * 2.8 + i * 1.66)) : i % 3 === 0 ? 0.9 : 0;
       if (r > 0.05) {
         glow(c, x, y, 15 * r, "#ffce69");
-        star(x, y, 8 * r, "#ffefb1");
+        star(x, y, 8 * r);
       }
     }
     c.restore();
@@ -121,8 +121,7 @@ export function giftPainter(c: CanvasRenderingContext2D, sprites: CatSprites) {
         star(
           Math.sin(a) * jump * 92,
           -87 + Math.cos(a) * jump * 65 + 24 * jump,
-          5 * Math.sin(jump * Math.PI),
-          "#fff6bb"
+          5 * Math.sin(jump * Math.PI)
         );
       }
     } else {
@@ -169,7 +168,7 @@ export function giftPainter(c: CanvasRenderingContext2D, sprites: CatSprites) {
       c.scale(1.18, 1.18);
       glow(c, 0, -10, 44, "#ffcf65");
       mail();
-      star(13, -39, 4 + 2 * Math.cos(animation * 2), "#fff8cb");
+      star(13, -39, 4 + 2 * Math.cos(animation * 2));
     }
     c.restore();
   };

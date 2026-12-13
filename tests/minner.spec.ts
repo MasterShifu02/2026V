@@ -257,6 +257,22 @@ test("Freia kan få snø på hodet ved steinene og gå videre med en gang", asyn
   await page.keyboard.up("ArrowDown");
 });
 
+test("Freia kan klappes og styres mens hun leker med snøfnugget", async ({ page }) => {
+  test.setTimeout(45000);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await enter(page);
+  const cat = button(page, "Klapp Freia");
+  await expect(cat).toHaveAttribute("data-idle", "flake", { timeout: 36000 });
+  await cat.click();
+  await expect(cat).not.toHaveAttribute("data-idle", "flake", { timeout: 1000 });
+  await page.keyboard.press("k");
+  await page.keyboard.press("k");
+  await expect(cat).toHaveAttribute("data-rolling", "");
+  await page.keyboard.down("ArrowUp");
+  await expect(cat).not.toHaveAttribute("data-rolling", "");
+  await page.keyboard.up("ArrowUp");
+});
+
 test("klikk og K kan kombineres for å klappe Freia", async ({ page }) => {
   await enter(page);
   const pet = button(page, "Klapp Freia");
@@ -637,6 +653,8 @@ test("favorittsokken gir nøkkelen, og først når Ani setter den inn åpnes skr
   await expect(dialog).not.toContainText(/1896|Tilbake til kartet|Vis konvolutten|Les historien/);
   await expect(dialog.getByAltText("Lukket spilledåse")).toBeVisible();
   await expect(page.locator(".winter__stump")).toHaveCount(1);
+  const miniature = page.locator(".winter__miniature");
+  await expect(miniature).toHaveCount(0);
   await expect(wind).toHaveCount(0);
   await expect(insert).toHaveCount(0);
   await expect(letter).toContainText("det siste gjenlevende mennesket på Minner");
@@ -662,11 +680,14 @@ test("favorittsokken gir nøkkelen, og først når Ani setter den inn åpnes skr
   await dialog.locator(".closed-box__socket").click();
   await expect(dialog.getByAltText("Åpen spilledåse")).toBeVisible();
   await expect(page.locator(".winter__stump")).toHaveCount(0);
+  await expect(miniature).toBeVisible();
+  await expect(miniature).toHaveCSS("pointer-events", "none");
   await expect(wind).toBeVisible();
   await expect(button(page, "Stopp melodien")).toHaveCount(0);
   await expect(letter.locator(".letter__reason")).toHaveCount(0);
   await page.reload();
   await wake(page);
+  await expect(miniature).toBeVisible();
   await button(page, "Spilledåsen").click();
   await button(page, "Åpne spilledåsen").click();
   await expect(insert).toHaveCount(0);

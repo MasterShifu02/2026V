@@ -44,7 +44,7 @@ export function onTrain(point: Point, angle: number) {
 
 type Lighting = { engineOn: boolean; warmth: number; platform?: boolean };
 
-function drawCar(c: CanvasRenderingContext2D, car: Carriage, angle: number, time: number, lighting: Lighting) {
+function drawCar(c: CanvasRenderingContext2D, car: Carriage, angle: number, time: number, lighting: Lighting, wind: number) {
   const { index, project: p, side, front } = car;
   const engine = index === 0;
   const length = engine ? 68 : 43;
@@ -127,7 +127,7 @@ function drawCar(c: CanvasRenderingContext2D, car: Carriage, angle: number, time
       block(31, 3, 9, 78, 82, "#8799c3", "#667399", "#b8cff0");
     }
     const chimney = p(39, 0, 83);
-    if (lighting.engineOn) steam(c, chimney.x, chimney.y, time, 1);
+    if (lighting.engineOn) steam(c, chimney.x, chimney.y, time, 1, wind);
     if (front > 0 || Math.abs(Math.sin(angle)) > .85) {
       const light = p(61, 0, 34);
       if (lighting.engineOn) glow(c, light.x, light.y, 44, "#ffac29");
@@ -198,7 +198,7 @@ export function passenger(elapsed: number, platform: Point, reducedMotion: boole
   return { position, facing, scale: 1 - t * .23 };
 }
 
-export function drawTrain(c: CanvasRenderingContext2D, angle: number, time: number, lighting: Lighting) {
+export function drawTrain(c: CanvasRenderingContext2D, angle: number, time: number, lighting: Lighting, wind = 0) {
   const train = spacing.map((_, index) => carriage(angle, index, lighting.platform));
   train.sort((a, b) => a.project().y - b.project().y);
   for (const { project } of train) {
@@ -210,5 +210,5 @@ export function drawTrain(c: CanvasRenderingContext2D, angle: number, time: numb
     c.fill();
   }
   c.lineJoin = "round";
-  for (const car of train) drawCar(c, car, angle, time, lighting);
+  for (const car of train) drawCar(c, car, angle, time, lighting, wind);
 }
