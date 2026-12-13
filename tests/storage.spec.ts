@@ -18,6 +18,8 @@ function completed() {
   save.universe = { prelude: true, ticket: true, entered: true };
   save.expedition = { gestral: true, camp: true, vault: true, finale: true };
   save.minner = {
+    stations: ["demo-fjord"],
+    engraving: "Bergen",
     gift: true,
     power: true,
     key: true,
@@ -44,6 +46,24 @@ async function seed(page: Page, save: GameSave) {
     { key: storageKey, data: save }
   );
 }
+
+test("en lagring fra før postkortene beholder strømmen og kan prøve tidslinjen", async ({ page }) => {
+  const previous = completed();
+  Reflect.deleteProperty(previous.minner, "stations");
+  Reflect.deleteProperty(previous.minner, "engraving");
+  await seed(page, previous);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await unlock(page, "minner/vinterkart");
+  const button = (name: string) => page.getByRole("button", { name, exact: true });
+  await button("Vekk Freia").click();
+  await button("Vekk Freia").click();
+  await button("Toget").click();
+  await button("Besøk perrongen").click();
+  await expect(button("Ta med Freia")).toBeVisible();
+  await button("Åpne reiseminnene").click();
+  await expect(button("Stopp 1")).toBeVisible();
+  expect((await readSave(page)).minner).toMatchObject({ stations: [], engraving: "", power: true, key: true });
+});
 
 test("gammel lagring overlever lukket fane og ny kodeordskontroll", async ({ page, context }) => {
   await page.goto("./");

@@ -13,6 +13,8 @@ export function newSave() {
       decorated: false,
       story: false,
       warp: "",
+      stations: [] as string[],
+      engraving: "",
       puzzle: null as number[] | null,
       reasons: [] as string[]
     },
@@ -48,6 +50,11 @@ export function decode(raw: string | null): GameSave | null {
   }
   // An older tab must never replace a future version with its own backup.
   if (data?.version > 1) throw new Error("Nyere lagringsformat");
+  // Some v1 saves predate the travel postcards or the star.
+  if (data?.version === 1 && data.minner && typeof data.minner === "object") {
+    if (!("stations" in data.minner)) data.minner.stations = [];
+    if (!("engraving" in data.minner)) data.minner.engraving = "";
+  }
   const shape = newSave();
   if (
     data?.version !== shape.version ||
@@ -59,6 +66,8 @@ export function decode(raw: string | null): GameSave | null {
     !matches(data.expedition, shape.expedition) ||
     !matches(data.settings, shape.settings) ||
     !matches(data.minner, shape.minner) ||
+    !Array.isArray(data.minner.stations) ||
+    !data.minner.stations.every((id: unknown) => typeof id === "string") ||
     !(data.minner.puzzle === null || validPuzzle(data.minner.puzzle)) ||
     !Array.isArray(data.minner.reasons) ||
     !data.minner.reasons.every((s: unknown) => typeof s === "string")

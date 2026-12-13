@@ -70,7 +70,14 @@ function merge(previous: GameSave, patch: Patch): GameSave {
     lastVisit: Math.max(previous.lastVisit, patch.lastVisit ?? 0),
     universe: { ...previous.universe, ...patch.universe },
     expedition: { ...previous.expedition, ...patch.expedition },
-    minner: { ...previous.minner, ...patch.minner },
+    minner: {
+      ...previous.minner,
+      ...patch.minner,
+      // Two tabs can stamp different postcards before seeing each other's update.
+      stations: patch.minner?.stations
+        ? [...new Set([...previous.minner.stations, ...patch.minner.stations])]
+        : previous.minner.stations
+    },
     settings: { ...previous.settings, ...patch.settings }
   };
 }
