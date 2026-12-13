@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#168eb8"/><stop offset=".72" stop-color="#ffbf74"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h300v300H0z"/>
+  <circle cx="172" cy="105" r="45" fill="#ffe8a0"/>
+  <path fill="#945f78" d="m0 130 45-29 44 27 51-10 35 23 48-16 77 15v83H0z"/>
+  <path fill="#e8a662" d="m0 185 93-36h29v-12h22v13h54v-34h20v38l82 22v46H0z"/>
+  <path fill="#fff6d9" d="M0 169h92v14h12v-26h29v20h20v-13h15v-28h17v36h20v-9h38v-18h57v82H0z"/>
+  <path fill="#b4492f" d="m99 158 18-17 21 17zm60-21 17-20 16 20zm34 27 35-24 24 24zM0 192h300v10H0z"/>
+  <path fill="#235a79" d="M111 165h10v11h-10zm61-20h9v14h-9zm40 28h8v13h-8z"/>
+  <path fill="#138fa2" d="M0 203h300v97H0z"/>
+  <path fill="#ffda83" d="M0 208h214l-101 6zm145 13 100-3-56 8z"/>
+  <path fill="#ae4833" fill-rule="evenodd" d="M0 0h300v300H0zm55 267h190v-98q0-84-95-129-95 45-95 129z"/>
+  <path fill="#58263b" fill-rule="evenodd" d="M0 0h300v300H0zm36 257h228v-92q0-96-114-145Q36 69 36 165z"/>
+  <path fill="#fbab57" d="M0 184h68v11H0zm234 0h66v11h-66zM0 252h300v9H0z"/>
+  <path fill="#1b4342" d="M68 253q32-82 13-149l11-1q30 66 2 150z"/>
+  <path fill="#124345" d="M88 113Q21 131 0 180q-5-86 67-88Q25 60 8 62q38-41 80 23 43-50 81-7-44 2-68 19 57-6 59 41-46-29-59-24 44 26 28 66-14-45-41-67z"/>
+  <g fill="#f6655f"><circle cx="236" cy="212" r="21"/><circle cx="208" cy="235" r="19"/><circle cx="271" cy="225" r="22"/></g>
+  <path fill="#f3a74d" d="M182 236h100l-15 47h-69z"/>
+</svg>

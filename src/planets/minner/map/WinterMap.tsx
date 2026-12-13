@@ -1,5 +1,7 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import { withBase } from "../../../shared/basePath";
+import { drawOrnaments, ornamentsFor } from "../memories/ornaments";
+import { TreeSpot } from "../memories/MemoryTree";
 import { useGameSave, updateSave } from "../../../shared/storage/gameSave";
 import { landscapeUrl, loadNight, stumpUrl, type Night } from "./night";
 import { ignition, Railway } from "./railway";
@@ -13,6 +15,8 @@ import { GiftLetter } from "./gift/GiftLetter";
 import { useGift } from "./gift/useGift";
 import { drawMiniature } from "./miniature";
 import { isRolling } from "./petting";
+import { SnowRabbit } from "./rabbit/rabbit";
+import { drawGreeting, drawRabbit } from "./rabbit/drawRabbit";
 import { drawTrain, onTrain, passenger } from "./train";
 import { Visit, type Panel } from "./Visit";
 import { directions, Walk } from "./walk";
@@ -41,6 +45,9 @@ export default function WinterMap({ onLanding }: { onLanding?: (target: HTMLElem
   const canvas = useRef<HTMLCanvasElement>(null);
   const detail = useRef<HTMLCanvasElement>(null);
   const catButton = useRef<HTMLButtonElement>(null);
+  const [rabbit] = useState(() => new SnowRabbit());
+  const rabbitPaused = useRef(false);
+  const rabbitVoice = useRef<HTMLSpanElement>(null);
   const [walk] = useState(() => new Walk());
   const sound = useMapSounds();
   const { gift, tap, reading, read, close, finishZoom } = useGift(walk, sound);
@@ -53,12 +60,21 @@ export default function WinterMap({ onLanding }: { onLanding?: (target: HTMLElem
   const [near, setNear] = useState<Place>();
   const [panel, setPanel] = useState<Panel>();
   const [hidden, setHidden] = useState<Place[]>([]);
-  const { decorated, key: hasKey, unlocked, power } = useGameSave().minner;
+  const { decorated, key: hasKey, unlocked, power, stations } = useGameSave().minner;
+  const ornaments = useMemo(() => ornamentsFor(stations), [stations]);
   const [railway] = useState(() => new Railway(power));
   const [phase, setPhase] = useState(railway.phase);
   const { powered, riding } = railway;
   const awake = ready && gift.phase === "awake";
   const blocked = useRef<Point & { until: number }>();
+
+  useLayoutEffect(() => {
+    if (!awake || riding) rabbit.hide();
+  }, [awake, riding, rabbit]);
+
+  useLayoutEffect(() => {
+    rabbitPaused.current = reading || !!panel;
+  }, [panel, reading]);
 
   useEffect(() => {
     if (!onLanding) return;
@@ -258,6 +274,16 @@ export default function WinterMap({ onLanding }: { onLanding?: (target: HTMLElem
         setNear(close);
       }
       const rider = railway.riding && railway.phase !== "awakening" ? passenger(railway.elapsed, walk.position, motion.matches) : undefined;
+      const bunny = free && !railway.riding ? rabbit : undefined;
+      if (bunny && !rabbitPaused.current) {
+        const moving = walk.moving || isRolling(walk.petting, time) || time - (walk.petting?.last ?? -Infinity) < 1.8;
+        bunny.advance(dt, walk.position, moving, railway.powered, camera.x, halfWidth);
+        if (bunny.greeting) walk.facing = bunny.left ? "east" : "west";
+        if (rabbitVoice.current) {
+          const message = bunny.phase === "friends" ? "Freia og snøkaninen snuser på hverandre. To hjerter dukker opp." : "";
+          if (rabbitVoice.current.textContent !== message) rabbitVoice.current.textContent = message;
+        }
+      }
       updateCamera(dt, rider?.position.x ?? walk.position.x, time);
       if (catButton.current) {
         catButton.current.toggleAttribute("data-rolling", isRolling(walk.petting, time));
@@ -275,6 +301,7 @@ export default function WinterMap({ onLanding }: { onLanding?: (target: HTMLElem
         night.current?.lights(c, animation, railway.dawn, scene.current.phase === "opening" || scene.current.phase === "waking");
         if (railway.running) railLight(c, railway.angle, animation, railway.dawn);
       }
+      drawOrnaments(c, ornaments, railway.powered, railway.dawn, animation);
       c.save();
       if (!motion.matches) c.translate(railway.startOffset(), 0);
       drawTrain(c, railway.angle, animation, railway);
@@ -283,7 +310,9 @@ export default function WinterMap({ onLanding }: { onLanding?: (target: HTMLElem
       if (goal) drawTarget(c, goal, animation);
       if (blocked.current && blocked.current.until > now) drawTarget(c, blocked.current, animation, true);
       paintGift(scene.current, time, animation);
+      if (bunny) drawRabbit(c, bunny, animation);
       if (free) drawCat(c, sprites, walk, time, animation, rider);
+      if (bunny) drawGreeting(c, bunny, walk.position, animation);
       drawSnow(c, animation, margin);
       if (!free && camera.zoom === 1) finishZoom(scene.current, time);
     };
@@ -292,7 +321,7 @@ export default function WinterMap({ onLanding }: { onLanding?: (target: HTMLElem
       cancelAnimationFrame(frameId);
       resize.disconnect();
     };
-  }, [sprites, walk, railway, sound, finishZoom, decorated, unlocked]);
+  }, [sprites, walk, rabbit, railway, sound, finishZoom, decorated, unlocked, ornaments]);
 
   return (
     <main className="minner winter" aria-label="Vinterkartet på Minner" lang="nb" data-phase={phase} data-landing={onLanding ? "" : undefined}>
@@ -313,6 +342,17 @@ export default function WinterMap({ onLanding }: { onLanding?: (target: HTMLElem
             event.currentTarget.style.cursor = onTrain(location(event), railway.angle) ? "pointer" : "";
           }} />
         {ready && !riding && <GiftControls gift={gift} tap={tap} read={read} offscreen={awake && bedHidden} />}
+        {awake && !riding && powered && <>
+          <button type="button" className="winter__spot winter__star" aria-label="Stjernen på juletreet" aria-haspopup="dialog"
+            tabIndex={hidden.includes("train") ? -1 : 0} aria-hidden={hidden.includes("train")}
+            style={{ left: xPercent(675), top: yPercent(458) }} onClick={() => visit("star")}>
+            <span>Vårt neste eventyr</span>
+          </button>
+          {ornaments.length > 0 && (
+            <TreeSpot ornaments={ornaments} offscreen={hidden.includes("train")}
+              open={initial => visit({ ornaments, initial })} />
+          )}
+        </>}
         {awake && !riding && placeIds.map(id => {
           const { name, hit } = places[id];
           return (
@@ -344,6 +384,7 @@ export default function WinterMap({ onLanding }: { onLanding?: (target: HTMLElem
           </div>
       )}
       {awake && !riding && <>
+        <span ref={rabbitVoice} className="winter__voice" role="status" />
         {bedHidden && <button type="button" className="winter__edge" aria-label="Gå tilbake til esken"
           style={{ top: "80%", [walk.position.x > bed.x ? "left" : "right"]: 8 }}
           onClick={() => { setHint(false); walk.go(start); }}>{walk.position.x > bed.x ? "‹ Esken" : "Esken ›"}</button>}

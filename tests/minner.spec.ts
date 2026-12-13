@@ -5,6 +5,8 @@ import { rollFrame } from "../src/planets/minner/map/petting";
 import { Walk } from "../src/planets/minner/map/walk";
 import { bed, canWalk, clearLine, places, start, track, world } from "../src/planets/minner/map/world";
 import { onTrain, passenger, trainAngle, tripDuration } from "../src/planets/minner/map/train";
+import { postmark, timeline } from "../src/planets/minner/memories/trips";
+import { ornamentsFor } from "../src/planets/minner/memories/ornaments";
 
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 
@@ -44,6 +46,15 @@ async function takeHouseKey(page: Page) {
   await button(page, "Gå inn i huset").click();
   await expect(page.getByRole("dialog")).toContainText("Freia fant nøkkelen i Adis favorittsokk");
   await button(page, "Lukk").click();
+}
+
+async function solveTimeline(page: Page) {
+  await expect(button(page, "Ta med Freia")).toHaveCount(0);
+  for (const [i, trip] of timeline.entries()) {
+    await button(page, trip.country).click();
+    await button(page, "Stopp " + (i + 1)).click();
+  }
+  await expect(button(page, "Ta med Freia")).toBeVisible();
 }
 
 test("alle stopp kan nås fra hverandre uten å krysse spor, lykter eller skog", () => {
@@ -270,14 +281,81 @@ test("bare en hel første runde kan tenne lysene", () => {
   expect(train.powered).toBe(true);
 });
 
+test("julekulene beholder plass, farge og tone når nye minner kommer til", () => {
+  const all = ornamentsFor(timeline.map(trip => trip.id));
+  expect(new Set(all.map(item => item.note)).size).toBe(timeline.length);
+  for (const item of all) {
+    expect(ornamentsFor([item.trip.id])).toEqual([item]);
+  }
+});
+
+test("postkort kan plasseres med dra og slipp, inspiseres og fortsettes etter omlasting", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await enter(page);
+  await button(page, "Toget").click();
+  await button(page, "Besøk perrongen").click();
+  const first = button(page, timeline[0].country);
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toHaveAttribute("lang", "nb");
+  const names = await dialog.locator(".express-card").allTextContents();
+  expect(names.sort()).toEqual(["Danmark", "Norge", "Polen", "Spania", "Sverige", "Tsjekkia", "Østerrike"]);
+  await dialog.locator(".express-card img").evaluateAll(images =>
+    Promise.all(images.map(image => (image as HTMLImageElement).decode()))
+  );
+  await button(page, "Brev fra Adi på perrongen").click();
+  await expect(page.getByRole("dialog", { name: "Minneekspressen" })).toBeVisible();
+  const letter = dialog.locator(".express-letter blockquote");
+  await expect(letter.locator(".express-ink")).toContainText("Jeg mistenker katten.");
+  await button(page, "Oversett brevet til engelsk").click();
+  await expect(letter).toHaveAttribute("lang", "en");
+  await expect(letter.locator(".express-ink")).toContainText("I suspect the cat.");
+  await expect(button(page, "Tilbake til tidslinjen")).toBeVisible();
+  await button(page, "Vis brevet på norsk").press("Enter");
+  await expect(letter).toHaveAttribute("lang", "nb");
+  await expect(letter.locator(".express-ink")).toContainText("Din Adi");
+  await button(page, "Oversett brevet til engelsk").click();
+  await button(page, "Tilbake til tidslinjen").click();
+  await button(page, "Brev fra Adi på perrongen").click();
+  await expect(letter).toHaveAttribute("lang", "nb");
+  await expect(page.locator(".express-letter")).not.toContainText("P.S.");
+  await button(page, "Tilbake til tidslinjen").click();
+  await first.dragTo(button(page, "Stopp 2"));
+  const message = page.getByRole("dialog").getByRole("status");
+  await expect(message).toHaveText("Kortet passer ikke her.");
+  expect((await readSave(page)).minner.stations).toEqual([]);
+  await first.dragTo(button(page, "Stopp 1"));
+  await expect(button(page, "Stopp 1 · " + timeline[0].country)).toBeVisible();
+  await expect(page.getByRole("meter")).toHaveAttribute("aria-valuenow", "1");
+  await button(page, timeline[1].country).click();
+  await expect(message).not.toContainText(postmark(timeline[1]));
+  await button(page, "Stopp 2").click();
+  await page.reload();
+  await wake(page);
+  await button(page, "Toget").click();
+  await button(page, "Besøk perrongen").click();
+  await expect(button(page, "Ta med Freia")).toHaveCount(0);
+  await button(page, "Stopp 1 · " + timeline[0].country).click();
+  await expect(page.locator(".express-photo img")).toBeVisible();
+  await expect(page.locator(".express-photo time")).toHaveText(postmark(timeline[0]));
+  await page.keyboard.press("Escape");
+  await expect(button(page, "Stopp 2 · " + timeline[1].country)).toBeVisible();
+  expect((await readSave(page)).minner.power).toBe(false);
+});
+
 test("låst hus gir ingen nøkkel, heller ikke etter en avbrutt tur", async ({ page }) => {
   await enter(page);
   await button(page, "Toget").click();
   await button(page, "Besøk perrongen").click();
   await expect(button(page, "Kjør en runde")).toHaveCount(0);
-  await button(page, "Ta med Freia").click();
+  await solveTimeline(page);
+  await button(page, "Ta med Freia").press("Enter");
   await expect(button(page, "Avslutt turen")).toBeVisible();
   await page.keyboard.press("Escape");
+  await button(page, "Besøk perrongen").click();
+  await expect(button(page, "Ta med Freia")).toBeVisible();
+  await button(page, "Lukk").click();
+  await expect(button(page, "Reiseminner i juletreet")).toHaveCount(0);
+  await expect(button(page, "Stjernen på juletreet")).toHaveCount(0);
   await button(page, "Huset").click();
   await expect(button(page, "Prøv døra")).toBeVisible({ timeout: 9000 });
   await page.keyboard.press("e");
@@ -294,18 +372,66 @@ test("Freias første runde åpner huset og strømmen forblir på når hun våkne
   await expect(map).toHaveAttribute("data-phase", "dormant");
   await button(page, "Toget").click();
   await button(page, "Besøk perrongen").click();
-  await button(page, "Ta med Freia").click();
+  await solveTimeline(page);
+  const lever = button(page, "Ta med Freia");
+  const rect = (await lever.boundingBox())!;
+  await page.mouse.move(rect.x + 26, rect.y + 26);
+  await page.mouse.down();
+  await page.mouse.move(rect.x + rect.width - 26, rect.y + 26, { steps: 8 });
+  await page.mouse.up();
   await expect(map).toHaveAttribute("data-phase", "restoring");
   await expect(button(page, "Klapp Freia")).toHaveCount(0);
   await expect(map).toHaveAttribute("data-phase", "awakening", { timeout: 31000 });
   expect((await readSave(page)).minner.power).toBe(true);
   await expect(map).toHaveAttribute("data-phase", "powered", { timeout: 11000 });
+  await expect(button(page, "Stjernen på juletreet")).toBeVisible();
   await button(page, "Besøk perrongen").click();
   await expect(button(page, "Kjør en runde")).toBeVisible();
   await page.reload();
   await wake(page);
   await expect(map).toHaveAttribute("data-phase", "powered");
+  const tree = button(page, "Reiseminner i juletreet");
+  await tree.press("Enter");
+  await expect(page.getByRole("heading")).toHaveText(timeline[0].country);
+  await page.keyboard.press("ArrowLeft");
+  await expect(page.getByRole("heading")).toHaveText(timeline[timeline.length - 1].country);
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByRole("heading")).toHaveText(timeline[0].country);
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
   await takeHouseKey(page);
+});
+
+test("stjernen beholder graveringen ved omlasting og forkaster uferdige endringer", async ({ page }) => {
+  await enterPowered(page);
+  const star = button(page, "Stjernen på juletreet");
+  const field = page.getByRole("textbox", { name: "Hvor går vårt neste eventyr?" });
+  const inscription = page.locator(".gold-star__area");
+  await star.press("Enter");
+  await field.fill("   ");
+  await expect(button(page, "Graver")).toBeDisabled();
+  await field.fill("  Tromsø  med  tog  ");
+  await expect(inscription).toHaveText("Tromsø med tog");
+  expect((await readSave(page)).minner.engraving).toBe("");
+  await field.press("Enter");
+  await expect(button(page, "Endre gravering")).toBeVisible();
+  await expect.poll(async () => (await readSave(page)).minner.engraving).toBe("Tromsø med tog");
+  await page.reload();
+  await wake(page);
+  await star.click();
+  await expect(inscription).toHaveText("Tromsø med tog");
+  await button(page, "Endre gravering").click();
+  await expect(field).toHaveValue("Tromsø med tog");
+  await field.fill("Paris");
+  await page.keyboard.press("Escape");
+  await star.click();
+  await expect(inscription).toHaveText("Tromsø med tog");
+  await button(page, "Endre gravering").click();
+  await field.fill("Ålesund");
+  await button(page, "Graver").click();
+  await button(page, "Lukk").click();
+  await expect.poll(async () => (await readSave(page)).minner.engraving).toBe("Ålesund");
+  await expect(button(page, "Klapp Freia")).toBeVisible();
 });
 
 test("Freia kan få kos og bli med toget, og kontrollene virker igjen etter turen", async ({ page }) => {
@@ -537,6 +663,93 @@ test("favorittsokken gir nøkkelen, og først når Ani setter den inn åpnes skr
 
 test.describe("berøring", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, reducedMotion: "reduce" });
+
+  test("Freia kan møte snøkaninen på mobil og gå videre uten å endre lagringen", async ({ page }) => {
+    test.setTimeout(65000);
+    // Choose the earliest possible first visit without changing the game's clock.
+    await page.addInitScript(() => { Math.random = () => 0; });
+    await enterPowered(page);
+    const before = await readSave(page);
+    const stage = (await page.locator(".winter__stage").boundingBox())!;
+    await page.touchscreen.tap(stage.x + 792 * stage.width / world.width, stage.y + 298 * stage.height / world.height);
+    const hearts = page.getByText("Freia og snøkaninen snuser på hverandre.", { exact: false });
+    await expect(hearts).toHaveCount(1, { timeout: 48000 });
+    await button(page, "Toget").tap();
+    await expect(hearts).toHaveCount(0);
+    await expect(button(page, "Besøk perrongen")).toBeVisible({ timeout: 8000 });
+    expect((await readSave(page)).minner).toEqual(before.minner);
+  });
+
+  test("julekulene viser bare plasserte postkort, også med en eldre lagring", async ({ page }) => {
+    await enterPowered(page);
+    const tree = button(page, "Reiseminner i juletreet");
+    await expect(tree).toHaveCount(0);
+    await button(page, "Toget").tap();
+    await button(page, "Besøk perrongen").tap();
+    await button(page, "Åpne reiseminnene").tap();
+    for (const i of [4, 0]) {
+      await button(page, timeline[i].country).tap();
+      await button(page, "Stopp " + (i + 1)).tap();
+    }
+    await button(page, "Lukk").tap();
+    const before = await readSave(page);
+    const stage = (await page.locator(".winter__stage").boundingBox())!;
+    await page.touchscreen.tap(stage.x + 675 * stage.width / world.width, stage.y + 433 * stage.height / world.height);
+    await page.getByRole("textbox").fill("W".repeat(28));
+    await page.setViewportSize({ width: 660, height: 320 });
+    await expect(button(page, "Graver")).toBeInViewport();
+    await expect.poll(() => page.locator(".gold-star__area").evaluate(area =>
+      area.scrollWidth <= area.clientWidth && area.scrollHeight <= area.clientHeight
+    )).toBe(true);
+    await button(page, "Lukk").tap();
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(tree).toBeInViewport();
+    const items = ornamentsFor(before.minner.stations);
+    expect(items).toHaveLength(2);
+    for (const { x, y, trip } of items) {
+      await page.touchscreen.tap(stage.x + x * stage.width / world.width, stage.y + y * stage.height / world.height);
+      await expect(page.getByRole("heading")).toHaveText(trip.country);
+      await expect(page.locator("dialog time")).toHaveText(postmark(trip));
+      await button(page, "Se hele bildet").tap();
+      await expect(button(page, "Vis julekulen")).toBeInViewport();
+      await button(page, "Neste minne").tap();
+      await expect(page.getByRole("heading")).toHaveText(items.find(o => o.trip !== trip)!.trip.country);
+      await button(page, "Forrige minne").tap();
+      await expect(page.getByRole("heading")).toHaveText(trip.country);
+      await button(page, "Lukk").tap();
+    }
+    expect((await readSave(page)).minner).toEqual(before.minner);
+    await expect(button(page, "Besøk perrongen")).toBeVisible();
+  });
+
+  test("postkort på mobil kan forstørres og plasseres uten å dra", async ({ page }) => {
+    await enter(page);
+    await button(page, "Toget").tap();
+    await button(page, "Besøk perrongen").tap();
+    const first = button(page, timeline[0].country);
+    await expect(page.locator(".express-stops time")).toHaveText(timeline.map(trip =>
+      new Date(trip.date).toLocaleDateString("nb-NO", { month: "short", year: "numeric", timeZone: "UTC" })
+    ));
+    await expect(page.locator(".express-card")).toHaveCount(7);
+    await expect(page.locator(".express-card").last()).toBeInViewport();
+    await first.tap();
+    await expect(page.locator(".express-message")).not.toContainText(postmark(timeline[0]));
+    await first.tap();
+    await expect(page.locator(".express-photo img")).toBeVisible();
+    await expect(page.locator(".express-photo time")).toHaveCount(0);
+    await button(page, "Tilbake til tidslinjen").tap();
+    await button(page, "Stopp 1").tap();
+    await page.setViewportSize({width: 844, height: 390});
+    for (const [i, trip] of timeline.entries()) {
+      if (i === 0) continue;
+      await button(page, trip.country).tap();
+      await button(page, "Stopp " + (i + 1)).tap();
+    }
+    await expect(button(page, "Ta med Freia")).toBeInViewport();
+    await button(page, "Ta med Freia").tap();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await expect.poll(async () => (await readSave(page)).minner.stations).toHaveLength(timeline.length);
+  });
 
   test("Freia legger seg på ryggen etter tre trykk og reiser seg selv", async ({ page }) => {
     await enter(page);

@@ -4,6 +4,7 @@ import { mix, smooth } from "../../../universe/travel/light";
 import { nightSky } from "../../../universe/travel/nightSky";
 import { getSave, updateSave } from "../../../shared/storage/gameSave";
 import { globe, type GlobeView } from "./globe";
+import { ornamentsFor } from "../memories/ornaments";
 import { landscapeUrl, loadNight } from "../map/night";
 import { landing } from "./landing";
 import { mysteryFor, mysteryInSky, starlight, type Mystery } from "./mysteries";
@@ -66,9 +67,9 @@ function space(
 }
 
 export function winterJourney(path: string): Journey {
-  const { gift: opened, power, warp } = getSave().minner;
+  const { gift: opened, power, warp, stations } = getSave().minner;
   const { message, visitor, mystery } = surprise(opened);
-  const landscape: GlobeView = { powered: power, day: new Image() };
+  const landscape: GlobeView = { powered: power, day: new Image(), ornaments: ornamentsFor(stations) };
   if (landscape.powered) landscape.day.src = landscapeUrl;
   else void loadNight().then(night => { landscape.night = night; }).catch(() => {
     // WinterMap owns the retry controls if a map asset failed to load.

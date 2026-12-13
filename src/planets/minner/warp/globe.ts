@@ -4,13 +4,14 @@ import { drawTrain, trainAngle } from "../map/train";
 import { lastLamp, type Night } from "../map/night";
 import { drawLights } from "../map/weather";
 import { track, world } from "../map/world";
+import { drawOrnaments, ornamentsFor } from "../memories/ornaments";
 
 const rng = random(867);
 const snow = Array.from({ length: 120 }, () => ({ x: rng() * 2 - 1, y: rng(), r: rng() }));
 
-export type GlobeView = { powered: boolean; day: HTMLImageElement; night?: Night };
+export type GlobeView = { powered: boolean; day: HTMLImageElement; night?: Night; ornaments: ReturnType<typeof ornamentsFor> };
 
-export function globe({ c, w, h, time: t }: Frame, { powered, day, night }: GlobeView) {
+export function globe({ c, w, h, time: t }: Frame, { powered, day, night, ornaments }: GlobeView) {
   if (t < 6.46) return;
   const size = Math.min(w, h);
   const house = smooth(6.78, 7.38, t);
@@ -38,6 +39,7 @@ export function globe({ c, w, h, time: t }: Frame, { powered, day, night }: Glob
     c.drawImage(landscape, 0, 0);
     if (powered) drawLights(c, t);
     else night?.lights(c, t, 0);
+    drawOrnaments(c, ornaments, powered, 0, t);
     drawTrain(c, trainAngle(powered ? 10.27 + (t - 6.74) * 1.83 : 0), t, {
       engineOn: powered,
       warmth: powered ? 1 : 0

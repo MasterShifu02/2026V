@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#289fc4"/><stop offset=".72" stop-color="#fef5c4"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h300v300H0z"/>
+  <circle cx="220" cy="77" r="45" fill="#fff3b9"/>
+  <path fill="#fff9e6" d="M0 51h83l-22-7H0zm102 35h70l-24-5h-22z"/>
+  <path fill="#26384d" d="M0 100 30 63l33 35 28-51 35 56 27-33 32 42 29-28 33 39 33-27 20 16v93H0"/>
+  <path fill="#dd4d37" d="m0 110 30-36 30 36v89H0z"/>
+  <path fill="#f7b435" d="m60 110 31-49 31 49v89H60z"/>
+  <path fill="#448893" d="m122 115 31-35 30 35v84h-61z"/>
+  <path fill="#e86b48" d="m183 123 31-28 30 28v76h-61z"/>
+  <path fill="#f3d89e" d="m244 128 36-21 20 16v76h-56z"/>
+  <g id="windows" stroke="#fff2d0" stroke-width="3" fill="#20374d">
+    <path d="M24 99h12v15H24zM10 126h12v16H10zm26 0h12v16H36zM10 154h12v16H10zm26 0h12v16H36zM23 178h14v22H23z"/>
+  </g>
+  <use href="#windows" x="61" y="-7"/><use href="#windows" x="123" y="4"/><use href="#windows" x="183" y="13"/><use href="#windows" x="244" y="24"/>
+  <path fill="#183849" d="M0 192h300v108H0z"/>
+  <path fill="#2690a1" d="M0 205h300v95H0z"/>
+  <path fill="#ffcb65" d="M19 210h97l-15 6-86-3zm59 12h58l-77 7zm95 52 119-5-33 9-117 7zm-89 11h43l-17 6z"/>
+  <path fill="#fff8db" d="m128 225 66-99v99zm78-74 41 74h-41zM98 233h168l-11 9H109z"/>
+  <path fill="#172b41" d="M196 112h6v121h-6zm-96 129h158l-27 18H118zM0 245l112 55H0z"/>
+  <path fill="#d33732" d="M198 91h52v33h-52z"/>
+  <path fill="none" stroke="#fff" stroke-width="5" d="M215 91v33m-17-16h52"/>
+</svg>

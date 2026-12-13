@@ -10,7 +10,14 @@ const squash = track.ry / track.rx;
 
 // Project the sides and roofs separately. The wheels follow the track while the
 // chimney remains upright, even at the ends of the oval.
-function carriage(angle: number, index: number) {
+function carriage(angle: number, index: number, platform = false) {
+  // The close-up looks across a straight platform, without the curve of the oval.
+  if (platform) return {
+    index, side: 1, front: -1,
+    project(forward = 0, across = 0, height = 0) {
+      return { x: 570 + spacing[index] - forward, y: 760 + across * .4 - height };
+    }
+  };
   const a = angle - spacing[index] / track.rx;
   const x = Math.cos(a), y = Math.sin(a);
   const depth = .87 + .13 * y;
@@ -35,7 +42,7 @@ export function onTrain(point: Point, angle: number) {
   });
 }
 
-type Lighting = { engineOn: boolean; warmth: number };
+type Lighting = { engineOn: boolean; warmth: number; platform?: boolean };
 
 function drawCar(c: CanvasRenderingContext2D, car: Carriage, angle: number, time: number, lighting: Lighting) {
   const { index, project: p, side, front } = car;
@@ -92,6 +99,13 @@ function drawCar(c: CanvasRenderingContext2D, car: Carriage, angle: number, time
     const end = u + size * front;
     face(lit ? gold : "#222b4c", [p(end,-10,30),p(end,10,30),p(end,10,51),p(end,-10,51)]);
     face(trim, [p(u-size,v,21),p(u+size,v,21),p(u+size,v,25),p(u-size,v,25)], 0);
+    // Painted coach panels with brass corners, visible even in the moonlight.
+    for (let i = 0; i < count; i++) {
+      const a = u - size + i * pane + 5, b = a + pane - 10;
+      face(dark, [p(a,v,18),p(b,v,18),p(b,v,28),p(a,v,28)], 1.4, trim);
+      const badge = (a + b) / 2;
+      face(trim, [p(badge-4,v,23),p(badge,v,26),p(badge+4,v,23),p(badge,v,20)], 0);
+    }
     roof(u, size);
   }
   function boiler() {
@@ -100,8 +114,18 @@ function drawCar(c: CanvasRenderingContext2D, car: Carriage, angle: number, time
     face("#58547b", [p(-12,v,41),p(46,v,41),p(46,v,45),p(-12,v,45)], 0);
     for (const offset of [-13, 46]) block(offset, 2, 18, 19, 50, trim, trim, cold ? "#acb6d5" : "#ffdf8d");
     block(7, 7, 8, 49, 59, trim, dark, trim);
+    // Pressure dome, boiler bands and the small bell behind the chimney.
+    block(7, 5, 6, 59, 62, trim, dark, cold ? "#a29bb6" : "#fff2a4");
+    block(22, 2, 18, 19, 50, trim, trim, cold ? "#acb6d5" : "#ffdf8d");
+    block(23, 6, 6, 51, 55, trim, dark, trim);
+    block(23, 4, 4, 55, 61, trim, dark, trim);
     block(39, 8, 9, 49, 75, ink, "#3a2b44", ink);
     block(39, 13, 12, 72, 79, "#ab3a31", dark, trim);
+    block(39, 10, 9, 79, 80, trim, dark, ink);
+    if (!lighting.engineOn) {
+      block(39, 11, 10, 80, 84, "#7687b4", "#586994", "#bacbea");
+      block(31, 3, 9, 78, 82, "#8799c3", "#667399", "#b8cff0");
+    }
     const chimney = p(39, 0, 83);
     if (lighting.engineOn) steam(c, chimney.x, chimney.y, time, 1);
     if (front > 0 || Math.abs(Math.sin(angle)) > .85) {
@@ -123,12 +147,22 @@ function drawCar(c: CanvasRenderingContext2D, car: Carriage, angle: number, time
   const spin = (angle - parked) * track.rx / 13;
   for (const u of wheels) {
     const center = p(u, side * 24, 9);
+    const foreshortening = lighting.platform ? 1 : Math.max(.15, Math.abs(Math.sin(angle - spacing[index] / track.rx)));
     for (const [radius, color] of [[15, ink], [11, engine && !cold ? "#e84028" : "#555573"], [7, ink], [4, trim]] as const) {
       c.beginPath();
-      c.ellipse(center.x, center.y, radius * Math.max(.15, Math.abs(Math.sin(angle - spacing[index] / track.rx))), radius, 0, 0, tau);
+      c.ellipse(center.x, center.y, radius * foreshortening, radius, 0, 0, tau);
       c.fillStyle = color;
       c.fill();
     }
+    c.beginPath();
+    for (let i = 0; i < 8; i++) {
+      const a = spin + i * tau / 8;
+      c.moveTo(center.x, center.y);
+      c.lineTo(center.x + 10 * Math.cos(a) * foreshortening, center.y + 10 * Math.sin(a));
+    }
+    c.strokeStyle = trim;
+    c.lineWidth = 1.5;
+    c.stroke();
   }
   if (engine) {
     const axle = (u: number, h: number) => p(u + Math.cos(spin) * 6, side * 25, h + Math.sin(spin) * 6);
@@ -165,7 +199,7 @@ export function passenger(elapsed: number, platform: Point, reducedMotion: boole
 }
 
 export function drawTrain(c: CanvasRenderingContext2D, angle: number, time: number, lighting: Lighting) {
-  const train = spacing.map((_, index) => carriage(angle, index));
+  const train = spacing.map((_, index) => carriage(angle, index, lighting.platform));
   train.sort((a, b) => a.project().y - b.project().y);
   for (const { project } of train) {
     const position = project();
