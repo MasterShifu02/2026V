@@ -1,18 +1,9 @@
 import type { CatSprites } from "../cat";
+import { sleepFrames as frames } from "../rest";
 import { bed, start } from "../world";
 import type { GiftScene, Pose } from "./useGift";
 
 type Pen = CanvasRenderingContext2D;
-
-// Bounds in freia-sleep.webp and the amount of fur hanging over the rim.
-const frames = {
-  curled:  [16, 31, 233, 195, 84, 12],
-  belly:   [270, 6, 220, 234, 74, 17],
-  chin:    [513, 57, 250, 154, 94, 10],
-  peek:    [17, 285, 233, 199, 84, 12],
-  yawn:    [262, 260, 213, 235, 73, 9],
-  stretch: [512, 250, 247, 244, 86, 18]
-};
 
 function rest(c: Pen, sprites: CatSprites, pose: Pose | keyof typeof frames, t: number) {
   const breath = t ? Math.sin(t * 2.7) : 0;

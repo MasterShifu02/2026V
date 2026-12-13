@@ -11,11 +11,12 @@ import { Camera } from "./camera";
 import { BranchSnow } from "./branchSnow";
 import { drawBranchSnow } from "./drawBranchSnow";
 import { drawCat, type CatSprites } from "./cat";
+import { FreiaIdle } from "./freiaIdle";
 import { giftLayer, giftPainter } from "./gift/drawGift";
 import { GiftControls } from "./gift/GiftControls";
 import { GiftLetter } from "./gift/GiftLetter";
 import { useGift } from "./gift/useGift";
-import { drawMiniature } from "./miniature";
+import { Clockmaker } from "../activities/Clockmaker";
 import { isRolling } from "./petting";
 import { SnowRabbit } from "./rabbit/rabbit";
 import { drawGreeting, drawRabbit } from "./rabbit/drawRabbit";
@@ -23,6 +24,7 @@ import { drawTrain, onTrain, passenger } from "./train";
 import { Visit, type Panel } from "./Visit";
 import { directions, Walk } from "./walk";
 import { drawGarland, drawLights, drawSnow, drawTarget } from "./weather";
+import { WinterWind } from "./wind";
 import { bed, nearby, placeIds, places, start, world, type Place, type Point } from "./world";
 import "./winter.css";
 
@@ -225,6 +227,8 @@ export default function WinterMap({ onLanding }: { onLanding?: (target: HTMLElem
     resize.observe(board.parentElement!);
     const camera = new Camera();
     const snow = new BranchSnow();
+    const wind = new WinterWind();
+    const freia = new FreiaIdle();
     let lastBedHidden: boolean | undefined;
     let previous = performance.now();
     let frameId: number;
@@ -261,6 +265,8 @@ export default function WinterMap({ onLanding }: { onLanding?: (target: HTMLElem
       previous = now;
       const time = now / 1000;
       const animation = motion.matches ? 0 : time;
+      if (!motion.matches && (free || wind.strength)) wind.advance(dt);
+      const breeze = motion.matches ? 0 : wind.strength;
       if (free) walk.advance(dt, time);
       const before = railway.phase;
       railway.advance(dt, sound);
@@ -278,6 +284,7 @@ export default function WinterMap({ onLanding }: { onLanding?: (target: HTMLElem
       }
       const rider = railway.riding && railway.phase !== "awakening" ? passenger(railway.elapsed, walk.position, motion.matches) : undefined;
       const bunny = free && !railway.riding ? rabbit : undefined;
+      let canRest = false;
       if (!bunny || motion.matches) snow.drop = undefined;
       if (bunny && !mapPaused.current) {
         const moving = walk.moving || isRolling(walk.petting, time) || time - (walk.petting?.last ?? -Infinity) < 1.8;
@@ -287,6 +294,7 @@ export default function WinterMap({ onLanding }: { onLanding?: (target: HTMLElem
           const idle = !moving && !bunny.greeting && bunny.phase !== "approach" && bunny.phase !== "listen";
           snow.advance(dt, walk.position, idle, camera.x, halfWidth);
           if (snow.drop?.hit) walk.facing = "south";
+          canRest = idle && !snow.drop?.hit && !walk.keys.size && !walk.path.length;
         }
         if (mapVoice.current) {
           const message = bunny.phase === "friends" ? "Freia og snøkaninen snuser på hverandre. To hjerter dukker opp."
@@ -294,37 +302,42 @@ export default function WinterMap({ onLanding }: { onLanding?: (target: HTMLElem
           if (mapVoice.current.textContent !== message) mapVoice.current.textContent = message;
         }
       }
+      freia.advance(dt, canRest);
       updateCamera(dt, rider?.position.x ?? walk.position.x, time);
       if (catButton.current) {
         catButton.current.toggleAttribute("data-rolling", isRolling(walk.petting, time));
+        const activity = freia.action?.kind;
+        if (activity !== catButton.current.dataset.idle) {
+          if (activity) catButton.current.dataset.idle = activity;
+          else delete catButton.current.dataset.idle;
+        }
         catButton.current.style.left = xPercent(walk.position.x);
         catButton.current.style.top = yPercent(walk.position.y - 42);
       }
       c.clearRect(-margin, 0, surface.width, world.height);
       if (railway.powered || railway.warmth === 1) {
         if (moonlight.current) moonlight.current.style.opacity = "0";
-        if (unlocked) drawMiniature(c);
-        drawLights(c, animation);
+        drawLights(c, animation, breeze);
         if (decorated) drawGarland(c, animation);
       } else {
         if (railway.warmth > 0 && moonlight.current) moonlight.current.style.opacity = String(1 - railway.warmth);
-        night.current?.lights(c, animation, railway.dawn, scene.current.phase === "opening" || scene.current.phase === "waking");
+        night.current?.lights(c, animation, railway.dawn, scene.current.phase === "opening" || scene.current.phase === "waking", breeze);
         if (railway.running) railLight(c, railway.angle, animation, railway.dawn);
       }
       drawOrnaments(c, ornaments, railway.powered, railway.dawn, animation);
       c.save();
       if (!motion.matches) c.translate(railway.startOffset(), 0);
-      drawTrain(c, railway.angle, animation, railway);
+      drawTrain(c, railway.angle, animation, railway, breeze);
       c.restore();
       const goal = walk.path[walk.path.length - 1];
       if (goal) drawTarget(c, goal, animation);
       if (blocked.current && blocked.current.until > now) drawTarget(c, blocked.current, animation, true);
       paintGift(scene.current, time, animation);
       if (bunny) drawRabbit(c, bunny, animation);
-      if (free) drawCat(c, sprites, walk, time, animation, rider, snow.drop?.reaction);
+      if (free) drawCat(c, sprites, walk, time, animation, { rider, snowAge: snow.drop?.reaction, idle: freia.action, wind: breeze });
       if (snow.drop) drawBranchSnow(c, snow.drop);
       if (bunny) drawGreeting(c, bunny, walk.position, animation);
-      drawSnow(c, animation, margin);
+      drawSnow(c, animation, margin, wind);
       if (!free && camera.zoom === 1) finishZoom(scene.current, time);
     };
     frameId = requestAnimationFrame(frame);
@@ -332,14 +345,16 @@ export default function WinterMap({ onLanding }: { onLanding?: (target: HTMLElem
       cancelAnimationFrame(frameId);
       resize.disconnect();
     };
-  }, [sprites, walk, rabbit, railway, sound, finishZoom, decorated, unlocked, ornaments]);
+  }, [sprites, walk, rabbit, railway, sound, finishZoom, decorated, ornaments]);
 
   return (
     <main className="minner winter" aria-label="Vinterkartet på Minner" lang="nb" data-phase={phase} data-landing={onLanding ? "" : undefined}>
       <div className="winter__stage" ref={stage} style={{ opacity: ready ? 1 : 0, pointerEvents: ready ? "auto" : "none" }}>
         <img ref={landscape} className="winter__landscape" src={landscapeUrl} alt="" draggable={false} />
-        {(!powered || !unlocked) && <img className="winter__stump" src={stumpUrl} alt="" draggable={false}
-          style={{ left: xPercent(1088), top: yPercent(368), width: xPercent(264), height: yPercent(304) }} />}
+        {powered && unlocked ? <Clockmaker miniature /> : (
+          <img className="winter__stump" src={stumpUrl} alt="" draggable={false}
+            style={{ left: xPercent(1088), top: yPercent(368), width: xPercent(264), height: yPercent(304) }} />
+        )}
         {!powered && <canvas ref={moonlight} className="winter__landscape" width={world.width} height={world.height} aria-hidden />}
         <canvas ref={detail} aria-hidden width={giftLayer.width * giftLayer.scale} height={giftLayer.height * giftLayer.scale}
           style={{ left: xPercent(giftLayer.x), top: yPercent(giftLayer.y), pointerEvents: "none",

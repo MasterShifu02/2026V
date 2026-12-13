@@ -1,4 +1,5 @@
 import { lamps, world, type Point } from "./world";
+import type { WinterWind } from "./wind";
 
 type Pen = CanvasRenderingContext2D;
 const tau = 2 * Math.PI;
@@ -11,12 +12,13 @@ export function glow(c: Pen, x: number, y: number, radius: number, color: string
   c.fillRect(x - radius, y - radius, radius * 2, radius * 2);
 }
 
-export function steam(c: Pen, x: number, y: number, time: number, speed: number) {
+export function steam(c: Pen, x: number, y: number, time: number, speed: number, wind = 0) {
   c.save();
+  const breeze = 42 * (1 - Math.abs(wind)) + 112 * wind;
   for (let i = 0; i < 11; i++) {
     const t = (time * speed * .48 + i / 11) % 1;
     const size = 6 + Math.round(t * 10);
-    const drift = t * (42 + 12 * Math.sin(i * 1.6 + time));
+    const drift = t * (breeze + 12 * Math.sin(i * 1.6 + time));
     c.globalAlpha = (1 - t) * .72;
     c.fillStyle = i % 2 ? "#fde9db" : "#f5f2ff";
     c.beginPath();
@@ -63,8 +65,8 @@ export function drawGarland(c: Pen, time: number) {
   c.restore();
 }
 
-export function drawLights(c: Pen, t: number) {
-  steam(c, 667, 40, t, .5);
+export function drawLights(c: Pen, t: number, wind = 0) {
+  steam(c, 667, 40, t, .5, wind);
   c.save();
   c.globalCompositeOperation = "screen";
   c.globalAlpha = .21 + .07 * Math.sin(t * 2.4);
@@ -90,15 +92,20 @@ const flakes = Array.from({ length: 570 }, () => ({
   size: 1 + Math.random() * 4, phase: Math.random() * tau
 }));
 
-export function drawSnow(c: Pen, time: number, margin: number) {
+export function drawSnow(c: Pen, time: number, margin: number, wind: WinterWind) {
   c.save();
   c.fillStyle = "#fffaff";
+  const span = world.width * 2;
+  const edge = world.width / 2;
   for (const flake of flakes) {
     const { x, y, phase, size } = flake;
-    if (x < -margin - 28 || x > world.width + margin + 28) continue;
+    // Wrap outside the clearing. Nearer flakes cross the screen faster.
+    const moved = x + wind.travel * (.6 + .12 * size);
+    const left = moved - span * Math.floor((moved + edge) / span);
+    if (left < -margin - 28 || left > world.width + margin + 28) continue;
     const drift = Math.cos(time * .73 + phase) * 12 + Math.sin(phase + time * .29) * 15;
-    const u = Math.round(x + drift), v = Math.round((y + time * (7 + size * 4)) % world.height);
-    const intensity = Math.max(.2, 1 - Math.max(-x, x - world.width, 0) / 850);
+    const u = Math.round(left + drift), v = Math.round((y + time * (7 + size * 4)) % world.height);
+    const intensity = Math.max(.2, 1 - Math.max(-left, left - world.width, 0) / 850);
     c.globalAlpha = (.65 + .28 * Math.sin(phase + time)) * intensity;
     c.fillRect(u, v, size, size);
     if (size > 4.5) {

@@ -148,7 +148,7 @@ function nightScene(day: HTMLImageElement, stump: HTMLImageElement) {
   ].map(([x, y]) => lightPool(day, x, y, 37, 32));
   const star = lightPool(day, 675, 433, 54, 49);
 
-  function lights(pen: Pen, time: number, dawn: number, waking = false) {
+  function lights(pen: Pen, time: number, dawn: number, waking = false, wind = 0) {
     const t = time % 7.9;
     const dip = (at: number, width: number) => smooth(at, at + 0.12, t) * smooth(at + width, at + width - 0.12, t);
     const flicker =
@@ -166,7 +166,7 @@ function nightScene(day: HTMLImageElement, stump: HTMLImageElement) {
       }
       street.forEach((draw, i) => draw(pen, smooth(2.53, 2.81, dawn - i * 0.22)));
       windows.forEach((draw, i) => draw(pen, smooth(3.64, 3.9, dawn - i * 0.19)));
-      if (dawn > 4.9) steam(pen, 667, 40, time, 0.5);
+      if (dawn > 4.9) steam(pen, 667, 40, time, 0.5, wind);
     }
     pen.restore();
   }

@@ -38,6 +38,15 @@
 
 .winter__stump { mask-image: radial-gradient(ellipse closest-side, #000 82%, transparent); }
 
+/* Centre Adi on the turntable at (1217, 536) in winter.webp, behind the snow. */
+.winter__miniature {
+  position: absolute;
+  width: calc(76 / 1402 * 100%);
+  left: calc(1179 / 1402 * 100%);
+  top: calc(452.4 / 1122 * 100%);
+  pointer-events: none;
+}
+
 /* Continue the forest out to either side on a wide screen. */
 @media (min-aspect-ratio: 5/4) {
   .winter::before {
@@ -112,7 +121,8 @@
   overflow: hidden;
 }
 
-.winter__cat[data-rolling] {
+.winter__cat[data-rolling],
+.winter__cat[data-idle="nap"] {
   width: max(58px, 8.2%);
   border-radius: 32%;
 }

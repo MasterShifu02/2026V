@@ -1,5 +1,9 @@
+import { scarfFrame } from "./scarf";
 import { rollFrame } from "./petting";
 import { drawSnowCap, snowPose } from "./drawBranchSnow";
+import { drawIdle } from "./drawIdle";
+import type { IdleAction } from "./freiaIdle";
+import { sit } from "./rest";
 import { spritePainter } from "./sprite";
 import { printSpacing, type Walk } from "./walk";
 import type { Direction, Point } from "./world";
@@ -58,12 +62,6 @@ const walkingViews = {
   side:  { row: 1, size: 99, x: 51, y: 84 },
   north: { row: 2, size: 92, x: 46, y: 86 }
 };
-const sittingViews = {
-  south: { row: 0, col: 0, size: 95, x: 48, y: 87 },
-  happy: { row: 0, col: 1, size: 95, x: 48, y: 87 },
-  side:  { row: 1, col: 0, size: 91, x: 45, y: 87 },
-  north: { row: 1, col: 1, size: 91, x: 48, y: 87 }
-};
 
 // Cut between the tufts of fur, not straight through the middle kitten's ear.
 // The snow line in each row is measured from the top of the 171 px cell.
@@ -92,7 +90,10 @@ export function drawHeart(c: Pen, t: number, rolling = false) {
   c.restore();
 }
 
-export function drawCat(c: Pen, sprites: CatSprites, cat: Walk, time: number, animation: number, rider?: Rider, snowAge?: number) {
+type CatPose = { rider?: Rider; snowAge?: number; idle?: IdleAction; wind?: number };
+
+export function drawCat(c: Pen, sprites: CatSprites, cat: Walk, time: number, animation: number, pose: CatPose = {}) {
+  const { rider, snowAge, idle, wind } = pose;
   footprints(c, cat, time, animation > 0);
   const { facing, position } = rider ?? cat;
   const affection = time - (cat.petting?.last ?? -Infinity);
@@ -106,10 +107,11 @@ export function drawCat(c: Pen, sprites: CatSprites, cat: Walk, time: number, an
   if (happy) drawHeart(c, animation ? affection : .55, roll !== undefined);
   c.fillStyle = "#1b226157";
   c.beginPath();
-  const shadow = roll !== undefined ? 47 : view === "side" ? 35 : 30;
+  const shadow = roll !== undefined ? 47 : idle?.kind === "nap" ? 40 : view === "side" ? 35 : 30;
   c.ellipse(0, 0, shadow, 8, 0, 0, Math.PI * 2);
   c.fill();
 
+  const breeze = wind && animation ? { strength: facing === "west" ? -wind : wind, time: animation, fur: sprites.sit } : undefined;
   if (facing === "west") c.scale(-1, 1);
   if (roll !== undefined) {
     drawRoll(c, sprites.roll, roll);
@@ -119,14 +121,14 @@ export function drawCat(c: Pen, sprites: CatSprites, cat: Walk, time: number, an
     const { row, size, x, y } = walkingViews[view];
     const cell = sprites.walk.naturalWidth / 4;
     const lift = animation && step % 2 === 0 ? 2 : 0;
-    c.drawImage(sprites.walk, step * cell, row * cell, cell, cell, -x, -y - lift, size, size);
+    scarfFrame(c, sprites.walk, step, row, cell, size, -x, -y - lift, breeze);
+  } else if (idle) {
+    drawIdle(c, sprites, idle, breeze);
   } else {
     const blink = snowAge === undefined ? animation % 4.8 > 4.65 : snowPose(c, snowAge);
     const pose = view === "south" && (happy || blink) ? "happy" : view;
-    const { row, col, size, x, y } = sittingViews[pose];
-    const cell = sprites.sit.naturalWidth / 2;
     const hop = happy && animation ? Math.round(Math.abs(Math.sin(affection * 6)) * 4) : 0;
-    c.drawImage(sprites.sit, col * cell, row * cell, cell, cell, -x, -y - hop, size, size);
+    sit(c, sprites.sit, pose, hop, breeze);
     if (snowAge !== undefined) drawSnowCap(c, snowAge);
   }
   c.restore();
