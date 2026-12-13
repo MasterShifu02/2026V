@@ -1,4 +1,5 @@
 import { rollFrame } from "./petting";
+import { drawSnowCap, snowPose } from "./drawBranchSnow";
 import { spritePainter } from "./sprite";
 import { printSpacing, type Walk } from "./walk";
 import type { Direction, Point } from "./world";
@@ -91,7 +92,7 @@ export function drawHeart(c: Pen, t: number, rolling = false) {
   c.restore();
 }
 
-export function drawCat(c: Pen, sprites: CatSprites, cat: Walk, time: number, animation: number, rider?: Rider) {
+export function drawCat(c: Pen, sprites: CatSprites, cat: Walk, time: number, animation: number, rider?: Rider, snowAge?: number) {
   footprints(c, cat, time, animation > 0);
   const { facing, position } = rider ?? cat;
   const affection = time - (cat.petting?.last ?? -Infinity);
@@ -120,12 +121,13 @@ export function drawCat(c: Pen, sprites: CatSprites, cat: Walk, time: number, an
     const lift = animation && step % 2 === 0 ? 2 : 0;
     c.drawImage(sprites.walk, step * cell, row * cell, cell, cell, -x, -y - lift, size, size);
   } else {
-    const blink = animation % 4.8 > 4.65;
+    const blink = snowAge === undefined ? animation % 4.8 > 4.65 : snowPose(c, snowAge);
     const pose = view === "south" && (happy || blink) ? "happy" : view;
     const { row, col, size, x, y } = sittingViews[pose];
     const cell = sprites.sit.naturalWidth / 2;
     const hop = happy && animation ? Math.round(Math.abs(Math.sin(affection * 6)) * 4) : 0;
     c.drawImage(sprites.sit, col * cell, row * cell, cell, cell, -x, -y - hop, size, size);
+    if (snowAge !== undefined) drawSnowCap(c, snowAge);
   }
   c.restore();
 }
