@@ -245,6 +245,18 @@ test("Freia kan legge seg igjen, og brevet forstyrrer verken søvn eller oppvåk
   expect((await readSave(page)).settings.paused).toBe(true);
 });
 
+test("Freia kan få snø på hodet ved steinene og gå videre med en gang", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await enter(page);
+  const stage = (await page.locator(".winter__stage").boundingBox())!;
+  await page.mouse.click(stage.x + 806 * stage.width / world.width, stage.y + 269 * stage.height / world.height);
+  const snow = page.getByText("Snø fra en gran", { exact: false });
+  await expect(snow).toHaveCount(1, { timeout: 12000 });
+  await page.keyboard.down("ArrowDown");
+  await expect(snow).toHaveCount(0, { timeout: 1000 });
+  await page.keyboard.up("ArrowDown");
+});
+
 test("klikk og K kan kombineres for å klappe Freia", async ({ page }) => {
   await enter(page);
   const pet = button(page, "Klapp Freia");

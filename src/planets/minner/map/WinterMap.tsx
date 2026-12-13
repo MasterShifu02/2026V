@@ -8,6 +8,8 @@ import { ignition, Railway } from "./railway";
 import { railLight } from "./railLight";
 import { useMapSounds } from "./useMapSounds";
 import { Camera } from "./camera";
+import { BranchSnow } from "./branchSnow";
+import { drawBranchSnow } from "./drawBranchSnow";
 import { drawCat, type CatSprites } from "./cat";
 import { giftLayer, giftPainter } from "./gift/drawGift";
 import { GiftControls } from "./gift/GiftControls";
@@ -46,8 +48,8 @@ export default function WinterMap({ onLanding }: { onLanding?: (target: HTMLElem
   const detail = useRef<HTMLCanvasElement>(null);
   const catButton = useRef<HTMLButtonElement>(null);
   const [rabbit] = useState(() => new SnowRabbit());
-  const rabbitPaused = useRef(false);
-  const rabbitVoice = useRef<HTMLSpanElement>(null);
+  const mapPaused = useRef(false);
+  const mapVoice = useRef<HTMLSpanElement>(null);
   const [walk] = useState(() => new Walk());
   const sound = useMapSounds();
   const { gift, tap, reading, read, close, finishZoom } = useGift(walk, sound);
@@ -73,7 +75,7 @@ export default function WinterMap({ onLanding }: { onLanding?: (target: HTMLElem
   }, [awake, riding, rabbit]);
 
   useLayoutEffect(() => {
-    rabbitPaused.current = reading || !!panel;
+    mapPaused.current = reading || !!panel;
   }, [panel, reading]);
 
   useEffect(() => {
@@ -222,6 +224,7 @@ export default function WinterMap({ onLanding }: { onLanding?: (target: HTMLElem
     });
     resize.observe(board.parentElement!);
     const camera = new Camera();
+    const snow = new BranchSnow();
     let lastBedHidden: boolean | undefined;
     let previous = performance.now();
     let frameId: number;
@@ -275,13 +278,20 @@ export default function WinterMap({ onLanding }: { onLanding?: (target: HTMLElem
       }
       const rider = railway.riding && railway.phase !== "awakening" ? passenger(railway.elapsed, walk.position, motion.matches) : undefined;
       const bunny = free && !railway.riding ? rabbit : undefined;
-      if (bunny && !rabbitPaused.current) {
+      if (!bunny || motion.matches) snow.drop = undefined;
+      if (bunny && !mapPaused.current) {
         const moving = walk.moving || isRolling(walk.petting, time) || time - (walk.petting?.last ?? -Infinity) < 1.8;
         bunny.advance(dt, walk.position, moving, railway.powered, camera.x, halfWidth);
         if (bunny.greeting) walk.facing = bunny.left ? "east" : "west";
-        if (rabbitVoice.current) {
-          const message = bunny.phase === "friends" ? "Freia og snøkaninen snuser på hverandre. To hjerter dukker opp." : "";
-          if (rabbitVoice.current.textContent !== message) rabbitVoice.current.textContent = message;
+        if (!motion.matches) {
+          const idle = !moving && !bunny.greeting && bunny.phase !== "approach" && bunny.phase !== "listen";
+          snow.advance(dt, walk.position, idle, camera.x, halfWidth);
+          if (snow.drop?.hit) walk.facing = "south";
+        }
+        if (mapVoice.current) {
+          const message = bunny.phase === "friends" ? "Freia og snøkaninen snuser på hverandre. To hjerter dukker opp."
+            : snow.drop?.hit ? "Snø fra en gran lander på hodet til Freia. Hun rister den av seg." : "";
+          if (mapVoice.current.textContent !== message) mapVoice.current.textContent = message;
         }
       }
       updateCamera(dt, rider?.position.x ?? walk.position.x, time);
@@ -311,7 +321,8 @@ export default function WinterMap({ onLanding }: { onLanding?: (target: HTMLElem
       if (blocked.current && blocked.current.until > now) drawTarget(c, blocked.current, animation, true);
       paintGift(scene.current, time, animation);
       if (bunny) drawRabbit(c, bunny, animation);
-      if (free) drawCat(c, sprites, walk, time, animation, rider);
+      if (free) drawCat(c, sprites, walk, time, animation, rider, snow.drop?.reaction);
+      if (snow.drop) drawBranchSnow(c, snow.drop);
       if (bunny) drawGreeting(c, bunny, walk.position, animation);
       drawSnow(c, animation, margin);
       if (!free && camera.zoom === 1) finishZoom(scene.current, time);
@@ -384,7 +395,7 @@ export default function WinterMap({ onLanding }: { onLanding?: (target: HTMLElem
           </div>
       )}
       {awake && !riding && <>
-        <span ref={rabbitVoice} className="winter__voice" role="status" />
+        <span ref={mapVoice} className="winter__voice" role="status" />
         {bedHidden && <button type="button" className="winter__edge" aria-label="Gå tilbake til esken"
           style={{ top: "80%", [walk.position.x > bed.x ? "left" : "right"]: 8 }}
           onClick={() => { setHint(false); walk.go(start); }}>{walk.position.x > bed.x ? "‹ Esken" : "Esken ›"}</button>}
