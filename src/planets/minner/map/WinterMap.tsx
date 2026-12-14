@@ -11,7 +11,7 @@ import { clearingTarget, inForest } from "./forest/trail";
 import { Camera } from "./camera";
 import { BranchSnow } from "./branchSnow";
 import { drawBranchSnow } from "./drawBranchSnow";
-import { drawCat, type CatSprites } from "./cat";
+import { drawCat, drawFootprints, type CatSprites } from "./cat";
 import { FreiaIdle } from "./freiaIdle";
 import { giftLayer, giftPainter } from "./gift/drawGift";
 import { GiftControls } from "./gift/GiftControls";
@@ -370,7 +370,10 @@ export default function WinterMap({ onLanding }: { onLanding?: (target: HTMLElem
       if (blocked.current && blocked.current.until > now) drawTarget(c, blocked.current, animation, true);
       paintGift(scene.current, time, animation);
       if (bunny) drawRabbit(c, bunny, animation);
-      if (free) drawCat(c, sprites, walk, time, animation, { rider, snowAge: snow.drop?.reaction, idle: freia.action, wind: breeze });
+      if (free) {
+        drawFootprints(c, walk, time, animation > 0);
+        drawCat(c, sprites, walk, time, animation, { rider, snowAge: snow.drop?.reaction, idle: freia.action, wind: breeze });
+      }
       if (snow.drop) drawBranchSnow(c, snow.drop);
       if (bunny) drawGreeting(c, bunny, walk.position, animation);
       drawSnow(c, animation, margin, wind);

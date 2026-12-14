@@ -12,7 +12,9 @@ export class WinterWind {
     this.age = -(8 + random() * 4);
   }
 
-  advance(dt: number) {
+  advance(dt: number, gust = 0) {
+    // The lake gust can carry flakes even between ambient wind cycles.
+    this.travel += 72 * gust * dt;
     this.age += dt;
     if (this.age < 0) return;
     if (!this.duration) {
@@ -30,6 +32,6 @@ export class WinterWind {
     const envelope = smooth(0, .29, t) * smooth(1, .62, t);
     const lull = smooth(.33, .5, t) * smooth(.7, .5, t);
     this.strength = this.peak * envelope * (1 - .28 * lull);
-    this.travel += 49 * this.strength * dt;
+    this.travel += 49 * this.strength * (1 - gust) * dt;
   }
 }

@@ -6,7 +6,7 @@ const duration = 3.4;
 
 // Several shallow ribbons shear past one another as the powder lifts.
 // Keep each wisp and grain stable between frames and during a pause.
-function spindrift(seed: number) {
+export function spindrift(seed: number) {
   const next = random(seed);
   const c = sheet(156, 40);
   c.fillStyle = "#bee2fc";

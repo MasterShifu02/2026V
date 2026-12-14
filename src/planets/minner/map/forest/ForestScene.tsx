@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState, type MouseEvent, type RefObject } from "react";
-import { drawCat, type CatSprites } from "../cat";
+import { getSave, updateSave } from "../../../../shared/storage/gameSave";
+import { drawCat, drawFootprints, type CatSprites } from "../cat";
 import { isRolling } from "../petting";
 import type { useMapSounds } from "../useMapSounds";
 import type { Walk } from "../walk";
 import { drawSnow, drawTarget } from "../weather";
 import { WinterWind } from "../wind";
+import { mix } from "../../../../universe/travel/light";
+import { lakeGust } from "./iceStory";
 import { world } from "../world";
 import { forestPainter, ForestJourney } from "./journey";
 import { drawBenchCat } from "./benchCat";
@@ -23,7 +26,7 @@ type Props = {
 
 export default function ForestScene({ walk, paused, sprites, cat, pet, sound, returnHome }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const [view] = useState(() => new ForestJourney());
+  const [view] = useState(() => new ForestJourney(getSave().minner.shadowSeen));
   const [phase, setPhase] = useState(view.phase);
   const seated = phase === "seated";
   const transitioning = phase === "arriving" || phase === "leaving";
@@ -49,7 +52,7 @@ export default function ForestScene({ walk, paused, sprites, cat, pet, sound, re
     const button = cat.current!;
     const c = surface.getContext("2d", { alpha: false })!;
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const paint = forestPainter(sprites.winter);
+    const { paint, paintShadow } = forestPainter(sprites.winter);
     const wind = new WinterWind();
     let still = false;
     const resize = new ResizeObserver(([entry]) => {
@@ -90,7 +93,9 @@ export default function ForestScene({ walk, paused, sprites, cat, pet, sound, re
       }
       if (still && resting) return;
       still = resting;
-      if (!motion.matches) wind.advance(dt);
+      const visitor = animation && view.phase === "seated" ? view.ice.visitor : undefined;
+      const gust = visitor !== undefined && !view.ice.reading ? lakeGust(visitor) : 0;
+      if (!motion.matches) wind.advance(dt, gust);
       const { scroll } = view;
       const { width } = surface;
       // Keep the path centred on narrow screens, and let it wind freely on desktop.
@@ -107,10 +112,24 @@ export default function ForestScene({ walk, paused, sprites, cat, pet, sound, re
       c.save();
       c.translate(-left, -scroll);
       const shot = paint(c, view, x, width, animation);
+      // Save only once the fawn has reached the middle of the ice.
+      if (visitor !== undefined && visitor >= 3.5 && visitor < 4 && !getSave().minner.fawnSeen) {
+        updateSave({ minner: { fawnSeen: true } });
+      }
+      if (!shot.lakeside) {
+        drawFootprints(c, walk, time, animation > 0);
+        if (animation) paintShadow(c, view.pass);
+      }
+      // Only count a visible pass through the open snow, never a turn
+      // before the bend or a walk with the animation disabled.
+      if (animation && !shot.lakeside && view.pass.inOpenSnow && !getSave().minner.shadowSeen) {
+        updateSave({ minner: { shadowSeen: true } });
+      }
       const { lakeside, veil, benchY, zoom, snow } = shot;
       const target = walk.path[walk.path.length - 1];
       if (target && target.y > gate.y && target.y < lake && !lakeside) drawTarget(c, target, animation);
-      const windAtBench = Math.max(-1, wind.strength - .36 - .1 * Math.sin(animation * 1.7));
+      const ambient = Math.max(-1, wind.strength - .36 - .1 * Math.sin(animation * 1.7));
+      const windAtBench = mix(ambient, .93, gust);
       if (lakeside && view.transitioning) {
         c.translate(x, scroll + benchY);
         c.scale(zoom, zoom);
@@ -123,6 +142,8 @@ export default function ForestScene({ walk, paused, sprites, cat, pet, sound, re
         button.style.top = (py - scroll - 42) / world.height * 100 + "%";
         c.translate(px - walk.position.x, py - walk.position.y);
         drawCat(c, sprites, walk, time, animation, {
+          watching: walk.facing === "north" && sinceClose >= 1.55 ? visitor : undefined,
+          listen: !motion.matches && view.phase === "trail" ? view.pass.listen : undefined,
           wind: lakeside ? windAtBench : wind.strength,
           shore: lakeside ? 1 : 0, standing: view.transitioning,
           blink: !motion.matches && sinceClose < 1.55 ? sinceClose > .55 && sinceClose < .83 : undefined
@@ -160,11 +181,13 @@ export default function ForestScene({ walk, paused, sprites, cat, pet, sound, re
         {phase !== "trail" && <LakeMoment seated={seated} paused={paused}
           open={() => {
             walk.stop();
+            if (view.ice.visitor !== undefined) sound("stopWind");
             view.ice.reading = true;
             sound("paper");
           }}
           close={() => {
-            view.ice.reading = false;
+            const surface = canvas.current!;
+            view.ice.closeReceipt(getSave().minner.fawnSeen, surface.width / surface.height);
             glance.current = performance.now() / 1000;
           }} />}
       </div>
