@@ -1,5 +1,5 @@
 import { snowDepth } from "./forest/trail";
-import { scarfFrame } from "./scarf";
+import { scarfFrame, type Breeze } from "./scarf";
 import { rollFrame } from "./petting";
 import { drawSnowCap, snowPose } from "./drawBranchSnow";
 import { drawIdle } from "./drawIdle";
@@ -30,7 +30,7 @@ const heart = [
 
 type Pen = CanvasRenderingContext2D;
 
-function footprints(c: Pen, cat: Walk, time: number, animate: boolean) {
+export function drawFootprints(c: Pen, cat: Walk, time: number, animate: boolean) {
   for (const print of cat.prints) {
     c.save();
     c.translate(print.x, print.y);
@@ -91,11 +91,46 @@ export function drawHeart(c: Pen, t: number, rolling = false) {
   c.restore();
 }
 
-type CatPose = { rider?: Rider; snowAge?: number; idle?: IdleAction; wind?: number; standing?: boolean; shore?: number; blink?: boolean };
+// The paws, tail and scarf keep their walking cadence while Freia
+// listens. Turn just the head, pivoting at the knot of the scarf.
+function listenLeft(c: Pen, walk: HTMLImageElement, step: number, cell: number, lift: number, north: boolean,
+  breeze: Breeze | undefined, age: number) {
+  c.save();
+  c.translate(0, -lift);
+  if (north) {
+    c.clip(new Path2D("M-60 -35L0 -38L60 -35V10H-60Z"));
+    scarfFrame(c, walk, step, 2, cell, 92, -46, -86, breeze);
+  } else {
+    // The cheek normally covers half of the tail. Use the full tuft
+    // from the profile frame behind the turned head instead.
+    c.save();
+    c.translate(37, -91);
+    c.scale(-.44, .55);
+    c.clip(new Path2D("M0 11H75L82 35L72 78L60 99L32 114L0 85Z"));
+    c.drawImage(walk, 0, cell, cell, cell, 0, 0, 180, 180);
+    c.restore();
+    c.clip(new Path2D("M-60 -38L0 -34L23 -44L32 -36L60 -36V10H-60Z"));
+    scarfFrame(c, walk, step, 0, cell, 97, -51, -91, breeze);
+  }
+  c.restore();
+
+  // Profile in the first side-facing frame. The ear tips lift briefly
+  // before the head settles toward the source of the sound.
+  c.save();
+  c.translate(-5, -35 - lift);
+  c.scale(-.62, .62);
+  c.rotate(-.09 + .13 * Math.sin(age * 4));
+  c.translate(-122, -102);
+  const twitch = Math.max(0, 1 - Math.abs(age - .37) / .17);
+  c.clip(new Path2D("M83 85L92 74L84 67L97 54L108 23L119 17H148L178 66L176 97L150 106L117 98L102 94Z"));
+  c.drawImage(walk, 0, cell, cell, cell, 0, -5 * twitch, cell, 180 + 9 * twitch);
+  c.restore();
+}
+
+type CatPose = { watching?: number; listen?: number; rider?: Rider; snowAge?: number; idle?: IdleAction; wind?: number; standing?: boolean; shore?: number; blink?: boolean };
 
 export function drawCat(c: Pen, sprites: CatSprites, cat: Walk, time: number, animation: number, pose: CatPose = {}) {
   const { rider, snowAge, idle, wind, standing, shore = 0 } = pose;
-  if (!shore) footprints(c, cat, time, animation > 0);
   const { facing, position } = rider ?? cat;
   const affection = time - (cat.petting?.last ?? -Infinity);
   const roll = rollFrame(cat.petting, time, animation > 0);
@@ -130,15 +165,47 @@ export function drawCat(c: Pen, sprites: CatSprites, cat: Walk, time: number, an
       c.translate(0, Math.round(9 * depth));
     }
     const lift = animation && step % 2 === 0 ? 2 + Math.round(4 * depth) : 0;
-    scarfFrame(c, sprites.walk, step, row, cell, size, -x, -y - lift, breeze);
+    if (view !== "side" && pose.listen !== undefined && pose.listen > .18 && pose.listen < 1.1) {
+      listenLeft(c, sprites.walk, step, cell, lift, view === "north", breeze, pose.listen);
+    } else {
+      scarfFrame(c, sprites.walk, step, row, cell, size, -x, -y - lift, breeze);
+    }
   } else if (idle) {
     drawIdle(c, sprites, idle, breeze);
   } else {
     const blink = pose.blink ?? (snowAge === undefined ? animation % 4.8 > 4.65 : snowPose(c, snowAge));
     const sitting = view === "south" && (happy || blink) ? "happy" : view;
     const hop = happy && animation ? Math.round(Math.abs(Math.sin(affection * 6)) * 4) : 0;
-    sit(c, sprites.sit, sitting, hop, breeze);
+    if (pose.watching !== undefined && !happy) watchLake(c, sprites.sit, pose.watching, breeze);
+    else sit(c, sprites.sit, sitting, hop, breeze);
     if (snowAge !== undefined) drawSnowCap(c, snowAge);
+  }
+  c.restore();
+}
+
+// Hold the scarf, paws and tail still on the bench. Only the head
+// above the collar follows the visitor, then turns to blink at Ani.
+function watchLake(c: Pen, sheet: HTMLImageElement, t: number, breeze?: Breeze) {
+  const left = t > .65 && t < 1.95;
+  const right = t > 4.62 && t < 6.22;
+  const blink = (t > 6.47 && t < 6.62) || (t > 6.88 && t < 7.03);
+  if (!left && !right && (t < 6.22 || t > 7.5)) {
+    sit(c, sheet, "north", 0, breeze);
+    return;
+  }
+  c.save();
+  c.beginPath();
+  c.rect(-65, -41, 130, 55);
+  c.clip();
+  sit(c, sheet, "north", 0, breeze);
+  c.restore();
+  c.save();
+  if (left) c.scale(-1, 1);
+  if (left || right) {
+    // Exclude the tip of the upright tail from the profile cell.
+    c.drawImage(sheet, 78, 256, 148, 132, -25, -88, 53, 48);
+  } else {
+    c.drawImage(sheet, blink ? 256 : 0, 0, 256, 126, -48, -87, 95, 47);
   }
   c.restore();
 }

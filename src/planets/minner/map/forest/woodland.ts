@@ -1,5 +1,7 @@
 import { random, smooth } from "../../../../universe/travel/light";
 import { world } from "../world";
+import type { ForestPass } from "./forestPass";
+import { drawShadow } from "./shadow";
 import { gate, lake, trailX } from "./trail";
 
 type Pen = CanvasRenderingContext2D;
@@ -91,6 +93,26 @@ function drifts() {
   return c.canvas;
 }
 
+// Cache a small cutout of the near branches at the bend. The shade can
+// pass behind them without rebuilding or redrawing the forest each frame.
+const gap = { left: 350, top: 1600, width: 350, height: 216 };
+
+function groundMist() {
+  const c = sheet(320, 76);
+  const next = random(872);
+  c.fillStyle = "#819bd6";
+  for (let x = 0; x < 320; x++) {
+    const ridge = 36 + 8 * Math.sin(x * .05) + 4 * Math.sin(x * .12);
+    const thickness = 15 + 7 * Math.sin(x * .084);
+    for (let y = 0; y < 76; y++) {
+      c.globalAlpha = .13 * smooth(0, 62, x) * smooth(320, 260, x)
+        * smooth(thickness, 0, Math.abs(y - ridge)) * (.72 + next() * .28);
+      c.fillRect(x, y, 1, 1);
+    }
+  }
+  return c.canvas;
+}
+
 export function woodland(art: Scenery) {
   const next = random(376);
   const c = sheet(world.width, depth / 2);
@@ -131,6 +153,25 @@ export function woodland(art: Scenery) {
     }
   }
 
+  // A break in the canopy lights the snow between the two firs on every visit.
+  const moonY = gap.top + 210;
+  const moon = c.createRadialGradient(524, moonY, 15, 524, moonY, 190);
+  moon.addColorStop(0, "#87a8ec85");
+  moon.addColorStop(1, "#557bcc00");
+  c.fillStyle = moon;
+  c.fillRect(330, moonY - 200, 390, 400);
+
+  const branches = sheet(gap.width, gap.height);
+  branches.imageSmoothingEnabled = false;
+  branches.scale(.5, .5);
+  branches.translate(-gap.left, -gap.top);
+  function fir(tree: HTMLCanvasElement, x: number, base: number, size: number, flip: boolean) {
+    plant(c, tree, x, base, size, flip);
+    if (base > gap.top && base - tree.height * size < gap.top + 2 * gap.height) {
+      plant(branches, tree, x, base, size, flip);
+    }
+  }
+
   for (let y = top + 90; y < lake; y += 80 + next() * 55) {
     for (const side of [-1, 1]) {
       const base = y + 60 * next();
@@ -141,10 +182,12 @@ export function woodland(art: Scenery) {
         const size = .66 + next() * (row ? .83 : 1.12);
         const distance = 105 + 92 * size + row * 140 + next() * 92 + 260 * open;
         const x = trailX(base - 124) + side * distance;
-        plant(c, next() < .49 ? art.pine : art.fir, x, base, size, side < 0);
+        fir(next() < .49 ? art.pine : art.fir, x, base, size, side < 0);
       }
     }
   }
+
+  fir(art.fir, 451, 2165, .84, true);
 
   // The edge of the path catches more moonlight than the forest interior.
   const shade = c.createLinearGradient(0, 0, world.width, 0);
@@ -157,17 +200,39 @@ export function woodland(art: Scenery) {
   const dusk = c.createLinearGradient(0, world.height, 0, lake + 200);
   dusk.addColorStop(0, "#06133117");
   dusk.addColorStop(.19, "#09154050");
+  dusk.addColorStop(.42, "#01061c91");
   dusk.addColorStop(.61, "#040c2766");
   dusk.addColorStop(1, "#07173775");
   c.fillStyle = dusk;
   c.fillRect(-701, top, 2804, depth);
-  return c.canvas;
+  const shadeLayer = sheet(gap.width, gap.height);
+  return { ground: c.canvas, shadeLayer, branches: branches.canvas, mist: groundMist() };
 }
 
-export function drawWoodland(c: Pen, ground: HTMLCanvasElement, scroll: number, time: number) {
+type Woods = ReturnType<typeof woodland>;
+
+export function drawGlimpse(c: Pen, woods: Woods, { kind, progress }: NonNullable<ForestPass["shadow"]>, returning: boolean) {
+  const { shadeLayer: layer, branches } = woods;
+  layer.clearRect(0, 0, gap.width, gap.height);
+  layer.save();
+  layer.globalAlpha = smooth(0, .14, progress) * smooth(1, .84, progress);
+  drawShadow(layer, kind, progress, returning);
+  layer.globalCompositeOperation = "destination-out";
+  layer.globalAlpha = 1;
+  layer.drawImage(branches, 0, 0);
+  layer.restore();
   c.save();
   c.imageSmoothingEnabled = false;
-  c.drawImage(ground, -701, top, 2804, depth);
+  c.drawImage(layer.canvas, gap.left, gap.top, gap.width * 2, gap.height * 2);
+  c.restore();
+}
+
+export function drawWoodland(c: Pen, woods: Woods, scroll: number, time: number) {
+  c.save();
+  c.imageSmoothingEnabled = false;
+  c.drawImage(woods.ground, -701, top, 2804, depth);
+  c.drawImage(woods.mist, 178 + 82 * Math.sin(time * .16), 1580, 1260, 202);
+  c.drawImage(woods.mist, 78 - 119 * Math.sin(time * .12), 1898, 1110, 174);
   const fog = c.createLinearGradient(0, scroll, 0, scroll + world.height);
   const ripple = Math.sin(time * .27) * .09;
   fog.addColorStop(0, "#6786de00");

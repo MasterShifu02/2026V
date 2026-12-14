@@ -1,6 +1,7 @@
 import { random } from "../../../../universe/travel/light";
 import { world } from "../world";
 import { iceCarving } from "./iceCarving";
+import { lakeVisitor } from "./lakeVisitor";
 import type { IceStory } from "./iceStory";
 import { drawBench } from "./bench";
 import { northernLights } from "../aurora";
@@ -141,6 +142,7 @@ export function lakeView(width: number, art: Scenery) {
   const sky = sheet(w, water);
   const aurora = northernLights(w);
   const engrave = iceCarving(w);
+  const visit = lakeVisitor();
   const peaks = valley(w), bank = shoreline(w, art);
   const ice = c.createLinearGradient(0, water, 0, 321);
   ice.addColorStop(0, "#7798c155");
@@ -149,8 +151,8 @@ export function lakeView(width: number, art: Scenery) {
   let previous = -Infinity;
   let previousLight = -1;
   let previousMessage = "";
-  return (time: number, intensity: number, story: IceStory) => {
-    if (Math.abs(time - previous) < .045 && previousLight === intensity && previousMessage === story.message) {
+  return (time: number, intensity: number, story: IceStory, visitor?: number) => {
+    if (visitor === undefined && Math.abs(time - previous) < .045 && previousLight === intensity && previousMessage === story.message) {
       return c.canvas;
     }
     previousMessage = story.message;
@@ -169,6 +171,7 @@ export function lakeView(width: number, art: Scenery) {
     c.fillRect(0, water, w, 105);
     // Snow, fractures and the shoreline pass over the cuts in the ice.
     engrave(c, story, time === 0);
+    if (visitor !== undefined) visit(c, visitor);
     c.drawImage(bank, 0, 0);
     return c.canvas;
   };

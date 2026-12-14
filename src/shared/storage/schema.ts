@@ -7,6 +7,8 @@ export function newSave() {
     expedition: { gestral: false, camp: false, vault: false, finale: false },
     minner: {
       gift: false,
+      shadowSeen: false,
+      fawnSeen: false,
       power: false,
       key: false,
       unlocked: false,
@@ -50,8 +52,10 @@ export function decode(raw: string | null): GameSave | null {
   }
   // An older tab must never replace a future version with its own backup.
   if (data?.version > 1) throw new Error("Nyere lagringsformat");
-  // Some v1 saves predate the travel postcards or the star.
+  // Older v1 saves may predate individual Minner activities.
   if (data?.version === 1 && data.minner && typeof data.minner === "object") {
+    if (!("shadowSeen" in data.minner)) data.minner.shadowSeen = false;
+    if (!("fawnSeen" in data.minner)) data.minner.fawnSeen = false;
     if (!("stations" in data.minner)) data.minner.stations = [];
     if (!("engraving" in data.minner)) data.minner.engraving = "";
   }

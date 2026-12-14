@@ -1,10 +1,11 @@
 import { printSpacing, type Walk } from "../walk";
 import { world } from "../world";
 import { arrivalDuration, benchScene, departureDuration, touchdown, type Phase } from "./benchScene";
-import { IceStory } from "./iceStory";
+import { ForestPass, type ForestSound } from "./forestPass";
+import { gustStart, IceStory } from "./iceStory";
 import { lakeHeight, lakeView, seatY } from "./lake";
 import { gate, lake } from "./trail";
-import { drawWoodland, scenery, woodland } from "./woodland";
+import { drawGlimpse, drawWoodland, scenery, woodland } from "./woodland";
 
 export class ForestJourney {
   scroll = 0;
@@ -12,8 +13,13 @@ export class ForestJourney {
   elapsed = 0;
   turned = false;
   ice = new IceStory();
+  readonly pass: ForestPass;
   private lastStep = 0;
   private nextWind = 0;
+
+  constructor(shadowSeen = false) {
+    this.pass = new ForestPass(shadowSeen);
+  }
 
   get transitioning() {
     return this.phase === "arriving" || this.phase === "leaving";
@@ -25,11 +31,18 @@ export class ForestJourney {
     this.elapsed = 0;
   }
 
-  advance(walk: Walk, dt: number, time: number, reduced: boolean, sound: (effect: "wind" | "snow") => void) {
+  advance(walk: Walk, dt: number, time: number, reduced: boolean, sound: (effect: "wind" | "gust" | "snow" | ForestSound) => void) {
     // Keep the route back to the gift queued during the jump down.
     if (this.phase === "seated") {
       this.turned = walk.facing === "south";
-      this.ice.advance(dt);
+      const before = this.ice.visitor ?? -1;
+      this.ice.advance(dt, reduced);
+      const now = this.ice.visitor ?? -1;
+      if (before < gustStart && now >= gustStart) {
+        sound("gust");
+        this.nextWind = time + 6;
+      }
+      if ((before < .4 && now >= .4) || (before < 4 && now >= 4)) sound("skid");
     }
     if (!this.transitioning) walk.advance(dt, time);
     if (this.phase === "leaving" && !reduced && this.elapsed < touchdown && this.elapsed + dt >= touchdown) {
@@ -48,6 +61,7 @@ export class ForestJourney {
       this.change("seated");
       walk.prints = [];
     } else if (this.phase === "leaving" && (reduced || this.elapsed >= departureDuration)) {
+      this.pass.beginReturn();
       this.change("trail");
     }
     if (this.phase === "seated" && !walk.moving && time - (walk.petting?.last ?? -Infinity) > 1.8) {
@@ -57,7 +71,11 @@ export class ForestJourney {
     const step = Math.floor(walk.steps / printSpacing);
     if (this.phase === "trail" && walk.moving && step !== this.lastStep && step % 2 === 0) sound("snow");
     this.lastStep = step;
-    if (time > this.nextWind) {
+    const y = walk.position.y;
+    if (this.phase === "trail") this.pass.advance(y, dt, sound);
+    // Leave a stretch of quiet between the last sound and the open snow.
+    const visiting = this.phase === "seated" && this.ice.visitor !== undefined;
+    if (!visiting && time > this.nextWind && (y < gate.y + 350 || y > lake - 180)) {
       sound("wind");
       this.nextWind = time + 6 + Math.random() * 4;
     }
@@ -70,7 +88,7 @@ export function forestPainter(winter: HTMLImageElement) {
   let sky: ReturnType<typeof lakeView> | undefined;
   let width = 0;
 
-  return (c: CanvasRenderingContext2D, view: ForestJourney, x: number, visible: number, time: number) => {
+  const paint = (c: CanvasRenderingContext2D, view: ForestJourney, x: number, visible: number, time: number) => {
     const shot = benchScene(view.phase, view.elapsed);
     if (!shot.lakeside) {
       drawWoodland(c, ground, view.scroll, time);
@@ -81,7 +99,7 @@ export function forestPainter(winter: HTMLImageElement) {
       sky = lakeView(width, art);
     }
     const w = width * shot.zoom + 4;
-    const frame = sky(time, shot.light, view.ice);
+    const frame = sky(time, shot.light, view.ice, time && view.phase === "seated" ? view.ice.visitor : undefined);
     const scale = world.height * shot.zoom / lakeHeight;
     c.save();
     c.imageSmoothingEnabled = false;
@@ -89,4 +107,9 @@ export function forestPainter(winter: HTMLImageElement) {
     c.restore();
     return shot;
   };
+
+  return { paint, paintShadow: (c: CanvasRenderingContext2D, pass: ForestPass) => {
+    const shadow = pass.shadow;
+    if (shadow) drawGlimpse(c, ground, shadow, pass.returning);
+  } };
 }

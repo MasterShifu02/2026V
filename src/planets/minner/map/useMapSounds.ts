@@ -1,15 +1,21 @@
 import { getSave, useGameSave } from "../../../shared/storage/gameSave";
 import { useCallback, useEffect, useRef } from "react";
+import { playForestSound } from "./forest/sounds";
+import type { ForestSound } from "./forest/forestPass";
 
-type Sound = "stopWind" | "snow" | "wind" | "paper" | "reveal" | "purr" | "wake" | "start" | "wheel" | "steam" | number;
+type Sound = ForestSound | "stopWind" | "snow" | "wind" | "gust" | "paper" | "reveal" | "purr" | "wake" | "start" | "wheel" | "steam" | number;
 
 export function useMapSounds() {
   const context = useRef<AudioContext>();
 
   const { paused } = useGameSave().settings;
   const breeze = useRef<AudioBufferSourceNode>();
+  const forest = useRef<AudioBufferSourceNode>();
   useEffect(() => {
-    if (paused) breeze.current?.stop();
+    if (paused) {
+      breeze.current?.stop();
+      forest.current?.stop();
+    }
   }, [paused]);
 
   useEffect(() => () => {
@@ -22,12 +28,19 @@ export function useMapSounds() {
       if (sound === "stopWind") {
         breeze.current?.stop();
         breeze.current = undefined;
+        forest.current?.stop();
+        forest.current = undefined;
         return;
       }
       if (!window.AudioContext || getSave().settings.paused) return;
       const audio = context.current ??= new AudioContext();
       if (audio.state === "suspended") void audio.resume().catch(() => {});
       const now = audio.currentTime;
+
+      if (sound === "snap" || sound === "creak" || sound === "hollow" || sound === "skid") {
+        forest.current = playForestSound(audio, sound);
+        return;
+      }
 
       if (sound === "start" || sound === "wheel") {
         const start = sound === "start";
@@ -47,9 +60,10 @@ export function useMapSounds() {
         return;
       }
 
-      if (sound === "snow" || sound === "wind") {
-        const wind = sound === "wind";
-        const duration = wind ? 5.5 : .13;
+      if (sound === "snow" || sound === "wind" || sound === "gust") {
+        const gust = sound === "gust";
+        const wind = sound !== "snow";
+        const duration = gust ? 2.8 : wind ? 5.5 : .13;
         const noise = audio.createBuffer(1, audio.sampleRate * duration, audio.sampleRate);
         const samples = noise.getChannelData(0);
         for (let i = 0; i < samples.length; i++) {
@@ -62,10 +76,18 @@ export function useMapSounds() {
         const filter = audio.createBiquadFilter();
         filter.type = wind ? "lowpass" : "bandpass";
         filter.frequency.value = wind ? 320 : 980 + Math.random() * 320;
+        if (gust) filter.frequency.linearRampToValueAtTime(920, now + 1.1);
         filter.frequency.linearRampToValueAtTime(wind ? 560 : 410, now + duration);
         const gain = audio.createGain();
         gain.gain.value = wind ? .09 : .13;
-        source.connect(filter).connect(gain).connect(audio.destination);
+        source.connect(filter).connect(gain);
+        if (gust) {
+          breeze.current?.stop();
+          const pan = audio.createStereoPanner();
+          pan.pan.setValueAtTime(-.55, now);
+          pan.pan.linearRampToValueAtTime(.55, now + duration);
+          gain.connect(pan).connect(audio.destination);
+        } else gain.connect(audio.destination);
         source.start();
         if (wind) breeze.current = source;
         return;

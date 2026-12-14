@@ -21,6 +21,8 @@ function completed() {
     stations: ["demo-fjord"],
     engraving: "Bergen",
     gift: true,
+    shadowSeen: true,
+    fawnSeen: true,
     power: true,
     key: true,
     unlocked: true,
@@ -51,6 +53,8 @@ test("en lagring fra før postkortene beholder strømmen og kan prøve tidslinje
   const previous = completed();
   Reflect.deleteProperty(previous.minner, "stations");
   Reflect.deleteProperty(previous.minner, "engraving");
+  Reflect.deleteProperty(previous.minner, "shadowSeen");
+  Reflect.deleteProperty(previous.minner, "fawnSeen");
   await seed(page, previous);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await unlock(page, "minner/vinterkart");
@@ -62,7 +66,9 @@ test("en lagring fra før postkortene beholder strømmen og kan prøve tidslinje
   await expect(button("Ta med Freia")).toBeVisible();
   await button("Åpne reiseminnene").click();
   await expect(button("Stopp 1")).toBeVisible();
-  expect((await readSave(page)).minner).toMatchObject({ stations: [], engraving: "", power: true, key: true });
+  expect((await readSave(page)).minner).toMatchObject({
+    stations: [], engraving: "", shadowSeen: false, fawnSeen: false, power: true, key: true
+  });
 });
 
 test("gammel lagring overlever lukket fane og ny kodeordskontroll", async ({ page, context }) => {

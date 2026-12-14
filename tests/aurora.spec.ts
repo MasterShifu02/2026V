@@ -189,7 +189,31 @@ test("lysningen avlastes mens toget går alene, og Freia kan snu på stien", asy
   await page.keyboard.up("ArrowUp");
   await expect(forest).toHaveCount(0);
   await expect(page.locator(".winter")).toHaveAttribute("data-phase", "alone");
+  expect((await readSave(page)).minner.shadowSeen).toBe(false);
   await expect(page.getByRole("button", { name: "Klapp Freia" })).toBeVisible();
+});
+
+test("første besøk på isen lagres først etter at kvitteringen er lukket og kalven har kommet frem", async ({ page }) => {
+  test.setTimeout(60000);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.clock.install({ time: new Date("2026-12-14T00:00:00Z") });
+  await wake(page);
+  await page.keyboard.down("ArrowDown");
+  const forest = page.locator(".winter__forest");
+  await expect(forest).toBeVisible();
+  await page.clock.pauseAt(new Date("2026-12-14T00:01:00Z"));
+  await page.clock.runFor(22000);
+  await page.keyboard.up("ArrowDown");
+  await expect(forest).toHaveAttribute("data-view", "lake");
+  await page.getByRole("button", { name: "Åpne lappen på benken" }).click();
+  await page.clock.runFor(25000);
+  const before = (await readSave(page)).minner;
+  expect(before.fawnSeen).toBe(false);
+  await page.keyboard.press("Escape");
+  await page.clock.runFor(13000);
+  expect((await readSave(page)).minner.fawnSeen).toBe(false);
+  await page.clock.runFor(6000);
+  expect((await readSave(page)).minner).toEqual({ ...before, fawnSeen: true });
 });
 
 test("med redusert bevegelse endres selve isen bare ved ny tekst", async ({ page }) => {
@@ -203,6 +227,7 @@ test("med redusert bevegelse endres selve isen bare ved ny tekst", async ({ page
   await page.clock.runFor(16500);
   await page.keyboard.up("ArrowDown");
   await expect(forest).toHaveAttribute("data-view", "lake");
+  expect((await readSave(page)).minner.shadowSeen).toBe(false);
   const pixels = () => forest.locator("canvas").evaluate((canvas: HTMLCanvasElement) => {
     const patch = document.createElement("canvas");
     patch.width = 460;
@@ -228,7 +253,7 @@ test("med redusert bevegelse endres selve isen bare ved ny tekst", async ({ page
 
 test.describe("på mobil", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
-  test("nordlys uten strøm, kos ved vannet og retur uten å endre lagringen", async ({ page }) => {
+  test("første skogstur lagrer bare skyggen og beholder fremdriften ved retur", async ({ page }) => {
     test.setTimeout(95000);
     await wake(page);
     const before = await readSave(page);
@@ -276,6 +301,6 @@ test.describe("på mobil", () => {
     await expect(cat).toBeVisible();
     await expect(forest).toHaveCount(0);
     await expect(page.locator(".winter")).toHaveAttribute("data-phase", "dormant");
-    expect((await readSave(page)).minner).toEqual(before.minner);
+    expect((await readSave(page)).minner).toEqual({ ...before.minner, shadowSeen: true });
   });
 });
