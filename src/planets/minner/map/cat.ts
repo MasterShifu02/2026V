@@ -91,10 +91,10 @@ export function drawHeart(c: Pen, t: number, rolling = false) {
   c.restore();
 }
 
-type CatPose = { rider?: Rider; snowAge?: number; idle?: IdleAction; wind?: number; lift?: number; shore?: number; blink?: boolean };
+type CatPose = { rider?: Rider; snowAge?: number; idle?: IdleAction; wind?: number; standing?: boolean; shore?: number; blink?: boolean };
 
 export function drawCat(c: Pen, sprites: CatSprites, cat: Walk, time: number, animation: number, pose: CatPose = {}) {
-  const { rider, snowAge, idle, wind, lift = 0, shore = 0 } = pose;
+  const { rider, snowAge, idle, wind, standing, shore = 0 } = pose;
   if (!shore) footprints(c, cat, time, animation > 0);
   const { facing, position } = rider ?? cat;
   const affection = time - (cat.petting?.last ?? -Infinity);
@@ -103,7 +103,7 @@ export function drawCat(c: Pen, sprites: CatSprites, cat: Walk, time: number, an
   const view = facing === "east" || facing === "west" ? "side" : facing;
 
   c.save();
-  c.translate(Math.round(position.x), Math.round(position.y + lift));
+  c.translate(Math.round(position.x), Math.round(position.y));
   if (shore) c.scale(1 - .14 * shore, 1 - .14 * shore);
   if (rider) c.scale(rider.scale, rider.scale);
   if (happy) drawHeart(c, animation ? affection : .55, roll !== undefined);
@@ -117,9 +117,9 @@ export function drawCat(c: Pen, sprites: CatSprites, cat: Walk, time: number, an
   if (facing === "west") c.scale(-1, 1);
   if (roll !== undefined) {
     drawRoll(c, sprites.roll, roll);
-  } else if (cat.moving && !rider) {
+  } else if ((standing || cat.moving) && !rider) {
     // Four steps per cycle. Advance with the paw prints, even when the frame rate drops.
-    const step = Math.floor(cat.steps / printSpacing) % 4;
+    const step = standing ? 1 : Math.floor(cat.steps / printSpacing) % 4;
     const { row, size, x, y } = walkingViews[view];
     const cell = sprites.walk.naturalWidth / 4;
     const depth = snowDepth(position) * (1 - shore);

@@ -1,3 +1,6 @@
+.winter__bench { opacity: 0; }
+.hike-slip:disabled { pointer-events: none; }
+
 .hike-moment {
   position: absolute;
   inset: 0;
@@ -75,7 +78,7 @@
 
 .hike-slip svg {
   width: max(17px, 4.3dvh);
-  transform: rotate(-12deg);
+  transform: rotate(-12deg) scale(var(--bench-zoom));
   filter: drop-shadow(1px 2px 1px #170e245c);
 }
 

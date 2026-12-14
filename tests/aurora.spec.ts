@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { seatY } from "../src/planets/minner/map/forest/lake";
+import { benchScene, jumpPose } from "../src/planets/minner/map/forest/benchScene";
 import { ForestJourney } from "../src/planets/minner/map/forest/journey";
 import { clearingTarget, gate, lake, trailX, trailTarget, snowDepth } from "../src/planets/minner/map/forest/trail";
 import { Walk } from "../src/planets/minner/map/walk";
@@ -47,13 +48,68 @@ test("ved redusert bevegelse ser Freia mot et stille nordlys uten zoom", () => {
   const walk = new Walk();
   walk.position = { x: gate.x, y: lake };
   view.advance(walk, .016, 1, true, () => {});
-  expect(view.amount).toBe(1);
-  expect(walk.position.y - view.scroll + view.lift).toBeCloseTo(seatY);
+  expect(view.phase).toBe("seated");
+  expect(benchScene(view.phase, view.elapsed).benchY).toBeCloseTo(seatY);
   expect(walk.facing).toBe("north");
   walk.keys.add("ArrowUp");
-  walk.advance(.016, 2);
   view.advance(walk, .016, 2, true, () => {});
-  expect(view.amount).toBe(0);
+  expect(view.phase).toBe("trail");
+});
+
+test("kamerabytte skjer i mørket, og potene lander før nordlyset våkner", () => {
+  for (const phase of ["arriving", "leaving"] as const) {
+    let previous = benchScene(phase, 0);
+    let cuts = 0;
+    for (let i = 1; i <= 120; i++) {
+      const shot = benchScene(phase, i / 20);
+      if (shot.lakeside !== previous.lakeside) {
+        cuts++;
+        expect(shot.veil).toBeGreaterThan(.99);
+        expect(previous.veil).toBeGreaterThan(.99);
+      }
+      previous = shot;
+    }
+    expect(cuts).toBe(1);
+  }
+  expect(jumpPose(.35, false).feet).toBeLessThan(0);
+  expect(jumpPose(.5, false).feet).toBe(0);
+  expect(jumpPose(.44, true).feet).toBe(118);
+  expect(benchScene("arriving", 3.6).light).toBeLessThan(.15);
+  expect(benchScene("arriving", 5.9).light).toBe(1);
+});
+
+test("Freia fullfører begge hoppene og følger deretter ruten hjem", () => {
+  const view = new ForestJourney();
+  const walk = new Walk();
+  walk.position = { x: gate.x, y: lake };
+  let time = 0, steps = 0;
+  function advance(frames: number) {
+    for (let i = 0; i < frames; i++) {
+      time += .04;
+      view.advance(walk, .04, time, false, effect => { if (effect === "snow") steps++; });
+    }
+  }
+  advance(1);
+  walk.keys.add("ArrowUp");
+  advance(80);
+  expect(view.phase).toBe("arriving");
+  expect(walk.position.y).toBe(lake);
+  walk.keys.clear();
+  advance(70);
+  expect(view.phase).toBe("seated");
+  walk.pet(time);
+  walk.go(start);
+  advance(1);
+  expect(view.turned).toBeTruthy();
+  const firstStep = walk.position;
+  advance(55);
+  expect(view.phase).toBe("leaving");
+  expect(walk.position).toEqual(firstStep);
+  expect(steps).toBe(1);
+  advance(15);
+  expect(view.phase).toBe("trail");
+  expect(walk.position.y).toBeLessThan(firstStep.y);
+  expect(walk.path[walk.path.length - 1]).toEqual(start);
 });
 
 async function wake(page: Page, power = false) {
@@ -99,7 +155,12 @@ test.describe("på mobil", () => {
     const before = await readSave(page);
     const forest = page.locator(".winter__forest");
     await page.touchscreen.tap(242, 823);
-    await expect(forest).toHaveAttribute("data-view", "lake", { timeout: 36000 });
+    await expect(forest).toHaveAttribute("data-view", "arriving", { timeout: 30000 });
+    await expect(forest.locator(".winter__cat")).toBeDisabled();
+    await expect(forest.locator(".hike-slip")).toBeDisabled();
+    await expect(forest.locator(".hike-ice")).toHaveCount(0);
+    await page.touchscreen.tap(192, 350);
+    await expect(forest).toHaveAttribute("data-view", "lake", { timeout: 11000 });
     await expect(page.locator(".winter__stage")).toHaveCount(0);
     const cat = page.getByRole("button", { name: "Klapp Freia" });
     await expect.poll(async () => (await cat.boundingBox())!.y, { timeout: 7000 }).toBeGreaterThan(600);
@@ -135,6 +196,8 @@ test.describe("på mobil", () => {
     await receipt.getByRole("button", { name: "Lukk kvitteringen" }).tap();
     await expect(question).toHaveCount(0);
     await page.touchscreen.tap(192, 350);
+    await expect(forest).toHaveAttribute("data-view", "leaving");
+    await page.keyboard.press("k");
     await expect(forest).toHaveAttribute("data-view", "trail");
     await expect(page.locator(".winter__stage")).toBeVisible({ timeout: 36000 });
     await expect(cat).toBeVisible();

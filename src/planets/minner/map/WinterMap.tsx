@@ -204,7 +204,7 @@ export default function WinterMap({ onLanding }: { onLanding?: (target: HTMLElem
         event.preventDefault();
         setHint(false);
         walk.keys.add(event.code);
-      } else if (event.code === "KeyK" && !event.repeat) {
+      } else if (event.code === "KeyK" && !event.repeat && !catButton.current?.disabled) {
         pet();
       } else if (event.code === "KeyE" && !event.repeat) {
         const id = nearby(walk.position);
@@ -386,7 +386,8 @@ export default function WinterMap({ onLanding }: { onLanding?: (target: HTMLElem
   return (
     <main className="minner winter" aria-label="Vinterkartet på Minner" lang="nb" data-phase={phase} data-area={away ? "forest" : "clearing"} data-landing={onLanding ? "" : undefined}>
       {away && sprites && Forest && (
-        <Forest walk={walk} paused={!!panel} sprites={sprites} sound={sound} pet={pet} returnHome={returnHome} />
+        <Forest walk={walk} paused={!!panel} sprites={sprites} sound={sound}
+          cat={catButton} pet={pet} returnHome={returnHome} />
       )}
       {!away && <div className={Forest ? "winter__stage winter__returning" : "winter__stage"} ref={stage} style={{ opacity: ready ? 1 : 0, pointerEvents: ready ? "auto" : "none" }}>
         <img className="winter__landscape" src={landscapeUrl} alt="" draggable={false} />

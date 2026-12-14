@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Handwriting } from "./Handwriting";
-import { lakeHeight, seatY } from "./lake";
-import { world } from "../world";
+import { lakeHeight } from "./lake";
 import "./lakeMoment.css";
 
 const snacks: [string, number][] = [
@@ -56,8 +55,8 @@ function Receipt({ close }: { close: () => void }) {
 
 // This component lives for one visit to the bench. Opening the receipt
 // pauses the light on the ice without restarting the question on close.
-export function LakeMoment({ paused, open, close }: {
-  paused: boolean; open: () => void; close: () => void;
+export function LakeMoment({ seated, paused, open, close }: {
+  seated: boolean; paused: boolean; open: () => void; close: () => void;
 }) {
   const [reading, setReading] = useState(false);
   const [hidden, setHidden] = useState(document.hidden);
@@ -71,16 +70,16 @@ export function LakeMoment({ paused, open, close }: {
   return (
     <>
       <div className="hike-moment" data-paused={paused || reading || hidden || undefined}>
-        <div className="hike-ice" onAnimationStart={event => {
+        {seated && <div className="hike-ice" onAnimationStart={event => {
           if (event.target === event.currentTarget) setLit(true);
         }} onAnimationEnd={event => {
           if (event.target === event.currentTarget) setLit(false);
         }}>
           <Handwriting text={question} engraved />
-        </div>
-        <span className="winter__voice" role="status" lang="en">{lit && question}</span>
+        </div>}
+        <span className="winter__voice" role="status" lang="en">{seated && lit && question}</span>
         <button type="button" className="hike-slip" aria-label="Åpne lappen på benken" aria-haspopup="dialog"
-          style={{ top: seatY / world.height * 100 + "%", left: "calc(50% + " + (32 / lakeHeight * 100) + "dvh)" }}
+          disabled={!seated} style={{ top: "var(--bench-y)", left: `calc(50% + ${32 / lakeHeight * 100}dvh * var(--bench-zoom))` }}
           onClick={() => { open(); setReading(true); }}>
           <svg viewBox="0 0 22 16" aria-hidden>
             <path fill="#231936" d="M0 3H21V16H0Z"/>

@@ -141,10 +141,12 @@ export function lakeView(width: number, art: Scenery) {
   ice.addColorStop(.35, "#14264766");
   ice.addColorStop(1, "#162c59ba");
   let previous = -Infinity;
-  return (time: number) => {
-    if (Math.abs(time - previous) < .045) return c.canvas;
+  let previousLight = -1;
+  return (time: number, intensity: number) => {
+    if (Math.abs(time - previous) < .045 && previousLight === intensity) return c.canvas;
     previous = time;
-    sky.drawImage(aurora(time), 0, 0, w, water);
+    previousLight = intensity;
+    sky.drawImage(aurora(time, intensity), 0, 0, w, water);
     sky.drawImage(peaks, 0, 0);
     c.drawImage(sky.canvas, 0, 0);
     // Reflect the live sky and the mountains together, broken into ice floes.
