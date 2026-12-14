@@ -7,6 +7,7 @@ import { landscapeUrl, loadNight, stumpUrl, type Night } from "./night";
 import { ignition, Railway } from "./railway";
 import { railLight } from "./railLight";
 import { useMapSounds } from "./useMapSounds";
+import { clearingTarget, inForest } from "./forest/trail";
 import { Camera } from "./camera";
 import { BranchSnow } from "./branchSnow";
 import { drawBranchSnow } from "./drawBranchSnow";
@@ -43,7 +44,6 @@ function location(event: MouseEvent<HTMLCanvasElement>): Point {
 
 export default function WinterMap({ onLanding }: { onLanding?: (target: HTMLElement | null) => void }) {
   const stage = useRef<HTMLDivElement>(null);
-  const landscape = useRef<HTMLImageElement>(null);
   const moonlight = useRef<HTMLCanvasElement>(null);
   const night = useRef<Night>();
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -53,13 +53,17 @@ export default function WinterMap({ onLanding }: { onLanding?: (target: HTMLElem
   const mapPaused = useRef(false);
   const mapVoice = useRef<HTMLSpanElement>(null);
   const [walk] = useState(() => new Walk());
+  const [away, setAway] = useState(false);
+  const [Forest, setForest] = useState<typeof import("./forest/ForestScene").default>();
+  const departed = useRef(0);
   const sound = useMapSounds();
   const { gift, tap, reading, read, close, finishZoom } = useGift(walk, sound);
   const scene = useRef(gift);
   const [bedHidden, setBedHidden] = useState(false);
-  const [sprites, setSprites] = useState<CatSprites>();
+  const [sprites, setSprites] = useState<CatSprites & { winter: HTMLImageElement }>();
   const ready = !!sprites;
   const [failed, setFailed] = useState(false);
+  const [forestError, setForestError] = useState(false);
   const [hint, setHint] = useState(true);
   const [near, setNear] = useState<Place>();
   const [panel, setPanel] = useState<Panel>();
@@ -69,12 +73,36 @@ export default function WinterMap({ onLanding }: { onLanding?: (target: HTMLElem
   const [railway] = useState(() => new Railway(power));
   const [phase, setPhase] = useState(railway.phase);
   const { powered, riding } = railway;
+  const returnHome = useCallback(() => {
+    sound("stopWind");
+    if (railway.phase === "alone") {
+      railway.advance((performance.now() - departed.current) / 1000, sound);
+      setPhase(railway.phase);
+    }
+    setAway(false);
+  }, [railway, sound]);
   const awake = ready && gift.phase === "awake";
   const blocked = useRef<Point & { until: number }>();
 
   useLayoutEffect(() => {
-    if (!awake || riding) rabbit.hide();
-  }, [awake, riding, rabbit]);
+    if (!awake || riding || away) rabbit.hide();
+  }, [awake, riding, rabbit, away]);
+
+  // The two scenes share Freia and the controls, never the render loops.
+  useEffect(() => {
+    if (!away || Forest) return;
+    let active = true;
+    import("./forest/ForestScene").then(module => {
+      if (active) setForest(() => module.default);
+    }).catch(() => {
+      if (!active) return;
+      walk.stop();
+      walk.position = { ...start };
+      setAway(false);
+      setForestError(true);
+    });
+    return () => { active = false; };
+  }, [away, Forest, walk]);
 
   useLayoutEffect(() => {
     mapPaused.current = reading || !!panel;
@@ -96,18 +124,16 @@ export default function WinterMap({ onLanding }: { onLanding?: (target: HTMLElem
 
   useEffect(() => {
     let active = true;
-    const freia = { sit: new Image(), walk: new Image(), roll: new Image(), sleep: new Image() };
+    const freia = { winter: new Image(), sit: new Image(), walk: new Image(), roll: new Image(), sleep: new Image() };
+    freia.winter.src = landscapeUrl;
     freia.sit.src = withBase("/images/worlds/minner/freia-sit.webp");
     freia.walk.src = withBase("/images/worlds/minner/freia-walk.webp");
     freia.roll.src = withBase("/images/worlds/minner/freia-roll.webp");
     freia.sleep.src = withBase("/images/worlds/minner/freia-sleep.webp");
-    const images = [landscape.current!, ...Object.values(freia)].map(image => image.decode());
+    const images = Object.values(freia).map(image => image.decode());
     Promise.all([railway.powered ? undefined : loadNight(), ...images]).then(([dark]) => {
       if (!active) return;
-      if (dark) {
-        night.current = dark;
-        moonlight.current!.getContext("2d")!.drawImage(dark.background, 0, 0);
-      }
+      if (dark) night.current = dark;
       setSprites(freia);
     }).catch(() => { if (active) setFailed(true); });
     return () => { active = false; };
@@ -156,7 +182,7 @@ export default function WinterMap({ onLanding }: { onLanding?: (target: HTMLElem
 
   function clickMap(event: MouseEvent<HTMLCanvasElement>) {
     if (!awake || riding || reading) return;
-    const point = location(event);
+    const point = clearingTarget(location(event));
     if (onTrain(point, railway.angle)) return select("train");
     if (walk.go(point)) {
       setHint(false);
@@ -199,7 +225,10 @@ export default function WinterMap({ onLanding }: { onLanding?: (target: HTMLElem
   }, [awake, panel, reading, visit, walk, riding, finishTrip, pet]);
 
   useEffect(() => {
-    if (!sprites) return;
+    if (!sprites || away) return;
+    if (night.current && moonlight.current) {
+      moonlight.current.getContext("2d")!.drawImage(night.current.background, 0, 0);
+    }
     const board = stage.current!;
     const surface = canvas.current!;
     const c = surface.getContext("2d");
@@ -241,10 +270,10 @@ export default function WinterMap({ onLanding }: { onLanding?: (target: HTMLElem
       resized = false;
       board.style.transformOrigin = xPercent(camera.x) + " 100%";
       board.style.transform = "translateX(" + xPercent(-camera.x) + ") scale(" + camera.zoom + ")";
-      const away = Math.abs(camera.x - bed.x) > halfWidth - 35;
-      if (away !== lastBedHidden) {
-        lastBedHidden = away;
-        setBedHidden(away);
+      const offscreenBed = Math.abs(camera.x - bed.x) > halfWidth - 35;
+      if (offscreenBed !== lastBedHidden) {
+        lastBedHidden = offscreenBed;
+        setBedHidden(offscreenBed);
       }
       const offscreen = placeIds.filter(id => {
         const { hit } = places[id];
@@ -268,6 +297,13 @@ export default function WinterMap({ onLanding }: { onLanding?: (target: HTMLElem
       if (!motion.matches && (free || wind.strength)) wind.advance(dt);
       const breeze = motion.matches ? 0 : wind.strength;
       if (free) walk.advance(dt, time);
+      if (free && inForest(walk.position)) {
+        cancelAnimationFrame(frameId);
+        departed.current = now;
+        setForestError(false);
+        setAway(true);
+        return;
+      }
       const before = railway.phase;
       railway.advance(dt, sound);
       if (before !== railway.phase) {
@@ -345,12 +381,15 @@ export default function WinterMap({ onLanding }: { onLanding?: (target: HTMLElem
       cancelAnimationFrame(frameId);
       resize.disconnect();
     };
-  }, [sprites, walk, rabbit, railway, sound, finishZoom, decorated, ornaments]);
+  }, [sprites, walk, rabbit, railway, sound, finishZoom, decorated, ornaments, away]);
 
   return (
-    <main className="minner winter" aria-label="Vinterkartet på Minner" lang="nb" data-phase={phase} data-landing={onLanding ? "" : undefined}>
-      <div className="winter__stage" ref={stage} style={{ opacity: ready ? 1 : 0, pointerEvents: ready ? "auto" : "none" }}>
-        <img ref={landscape} className="winter__landscape" src={landscapeUrl} alt="" draggable={false} />
+    <main className="minner winter" aria-label="Vinterkartet på Minner" lang="nb" data-phase={phase} data-area={away ? "forest" : "clearing"} data-landing={onLanding ? "" : undefined}>
+      {away && sprites && Forest && (
+        <Forest walk={walk} paused={!!panel} sprites={sprites} sound={sound} pet={pet} returnHome={returnHome} />
+      )}
+      {!away && <div className={Forest ? "winter__stage winter__returning" : "winter__stage"} ref={stage} style={{ opacity: ready ? 1 : 0, pointerEvents: ready ? "auto" : "none" }}>
+        <img className="winter__landscape" src={landscapeUrl} alt="" draggable={false} />
         {powered && unlocked ? <Clockmaker miniature /> : (
           <img className="winter__stump" src={stumpUrl} alt="" draggable={false}
             style={{ left: xPercent(1088), top: yPercent(368), width: xPercent(264), height: yPercent(304) }} />
@@ -393,8 +432,9 @@ export default function WinterMap({ onLanding }: { onLanding?: (target: HTMLElem
         {awake && !riding && <button type="button" ref={catButton} className="winter__cat"
           style={{ left: xPercent(walk.position.x), top: yPercent(walk.position.y - 42) }}
           aria-label="Klapp Freia" aria-keyshortcuts="K" onClick={pet} />}
-      </div>
+      </div>}
       {!ready && !failed && <p role="status">På vei til lysningen …</p>}
+      {forestError && <p role="alert">Skogsstien kunne ikke lastes. <button onClick={() => setForestError(false)}>Lukk</button></p>}
       {failed && <p role="alert">Kartet kunne ikke lastes. <button onClick={() => window.location.reload()}>Prøv igjen</button></p>}
       {reading && <GiftLetter close={close} />}
       {ready && !onLanding && !reading && (gift.phase === "wrapped" || gift.phase === "sleeping") && (
@@ -410,11 +450,11 @@ export default function WinterMap({ onLanding }: { onLanding?: (target: HTMLElem
           </div>
       )}
       {awake && !riding && <>
-        <span ref={mapVoice} className="winter__voice" role="status" />
-        {bedHidden && <button type="button" className="winter__edge" aria-label="Gå tilbake til esken"
+        {!away && <span ref={mapVoice} className="winter__voice" role="status" />}
+        {!away && bedHidden && <button type="button" className="winter__edge" aria-label="Gå tilbake til esken"
           style={{ top: "80%", [walk.position.x > bed.x ? "left" : "right"]: 8 }}
           onClick={() => { setHint(false); walk.go(start); }}>{walk.position.x > bed.x ? "‹ Esken" : "Esken ›"}</button>}
-        {hidden.map(id => {
+        {!away && hidden.map(id => {
           const { hit, name } = places[id];
           const left = hit.x + hit.width / 2 < walk.position.x;
           return (

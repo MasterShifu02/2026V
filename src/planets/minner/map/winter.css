@@ -49,7 +49,7 @@
 
 /* Continue the forest out to either side on a wide screen. */
 @media (min-aspect-ratio: 5/4) {
-  .winter::before {
+  .winter[data-area="clearing"]::before {
     content: "";
     position: absolute;
     inset: 0;
@@ -266,5 +266,35 @@
   .winter__stage, .winter__prompt > *, .winter__spot span {
     animation: none;
     transition: none;
+  }
+}
+
+.winter__forest {
+  position: absolute;
+  inset: 0;
+}
+
+.winter__forest .winter__cat {
+  width: max(44px, 7dvh);
+}
+
+.winter__forest .winter__cat[data-rolling] {
+  width: max(58px, 10dvh);
+}
+
+.winter__forest canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .winter__forest, .winter__stage.winter__returning {
+    animation: winter-scene .65s ease-out both;
+  }
+  @keyframes winter-scene {
+    from { opacity: 0; }
+    to { opacity: 1; }
   }
 }

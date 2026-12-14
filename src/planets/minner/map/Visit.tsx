@@ -26,6 +26,7 @@ function Help({ powered }: { powered: boolean }) {
       <div className="visit__freia" role="img" aria-label="Freia, en støvgrå sibirkatt med blå øyne og rødt skjerf" />
       <h2 id="visit-title">På tur med Freia</h2>
       <p>Trykk i snøen eller styr Freia med piltastene eller WASD. Hun finner veien rundt skinnene når du trykker på et sted.</p>
+      <p>Følg stien ned forbi gaven. Det går tyngre i dyp snø. Trykk nederst på stien for å gå helt til vannet, og på utsikten for å gå hjem.</p>
       <p>Velg huset, toget eller spilledåsen. Når Freia er fremme, trykker du igjen eller bruker <kbd>E</kbd>.</p>
       <p>Klapp Freia ved å trykke på henne eller på <kbd>K</kbd>. Prøv tre klapp på rad!</p>
       <p>Trykk på den røde esken for å legge Freia, og to ganger for å vekke henne. Konvolutten ved siden av er brevet fra Adi.</p>
