@@ -1,4 +1,4 @@
-import { route } from "./path";
+import { snowDepth, trailStep, walkingRoute } from "./forest/trail";
 import { petAgain, type Petting } from "./petting";
 import { clearLine, distance, places, start, type Direction, type Place, type Point } from "./world";
 
@@ -28,7 +28,7 @@ export class Walk {
 
   go(point: Point, destination?: Place, onArrival?: () => void) {
     this.keys.clear();
-    this.path = route(this.position, point);
+    this.path = walkingRoute(this.position, point);
     this.destination = destination;
     this.onArrival = onArrival;
     return this.path.length > 0;
@@ -53,7 +53,7 @@ export class Walk {
   advance(dt: number, time: number) {
     while (this.prints.length && this.prints[0].time < time - 6) this.prints.shift();
     this.moving = false;
-    const stride = 248 * dt;
+    const stride = (248 - 158 * snowDepth(this.position)) * dt;
     if (this.keys.size) {
       this.path = [];
       this.destination = undefined;
@@ -64,6 +64,11 @@ export class Walk {
         dy += directions[key].y;
       }
       const scale = stride / (Math.hypot(dx, dy) || 1);
+      const nextStep = trailStep(this.position, dx * scale, dy * scale);
+      if (nextStep) {
+        this.move(nextStep, time);
+        return;
+      }
       const { x, y } = this.position;
       const next = { x: x + dx * scale, y: y + dy * scale };
       // Slide along an obstacle instead of getting stuck on a diagonal step.
@@ -100,7 +105,7 @@ export class Walk {
     this.petting = undefined;
     this.facing = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "east" : "west") : (dy > 0 ? "south" : "north");
     this.moving = true;
-    this.steps += length;
+    this.steps += length * (1 + .25 * snowDepth(next));
     if (this.steps >= this.lastPrint + printSpacing) {
       this.lastPrint += printSpacing;
       const side = (this.lastPrint / printSpacing) % 2 ? 8 : -8;

@@ -1,0 +1,201 @@
+.hike-moment {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.winter .hike-moment[data-paused] * {
+  animation-play-state: paused;
+}
+
+/* The writing stays fixed between the far shore (52%) and the bank (70%).
+   A broad, soft band of reflected light passes over the whole inscription. */
+.hike-ice {
+  position: absolute;
+  width: min(55vw, max(190px, 45.6dvh));
+  left: 50%;
+  top: 62.5%;
+  transform: translate(-50%, -50%) rotate(-1.5deg) scaleY(.89);
+  color: #c6ebf7;
+  mask-image: linear-gradient(105deg, #0002 18%, #000 36%, #000 64%, #0002 82%);
+  mask-size: 500% 100%;
+  animation: ice-light 12s 8s linear both;
+}
+
+.hike-ice::before {
+  content: "";
+  position: absolute;
+  inset: -18% -28%;
+  background: radial-gradient(ellipse, #71ddcd38, #a1bff51a 42%, transparent 71%);
+  transform: skewX(-20deg);
+  mix-blend-mode: screen;
+}
+
+.hike-ice .hike-script {
+  filter: drop-shadow(0 -1px .3px #061738) drop-shadow(0 .6px .3px #92cfd8a6);
+  mask-image: repeating-linear-gradient(0deg, #000 0 3px, #000b 4px, #000 5px 8px);
+}
+
+@keyframes ice-light {
+  0% { mask-position: 100% 0; opacity: 0; }
+  23% { mask-position: 56% 0; opacity: .83; }
+  63% { mask-position: 44% 0; opacity: .8; }
+  100% { mask-position: 0 0; opacity: .35; }
+}
+
+.hike-script {
+  display: block;
+  overflow: visible;
+  width: 100%;
+}
+
+.hike-receipt__ink .hike-script path {
+  stroke-dasharray: 1;
+  animation: hike-write linear both;
+}
+
+@keyframes hike-write {
+  from { stroke-dashoffset: 1; opacity: 0; }
+  1% { opacity: 1; }
+  to { stroke-dashoffset: 0; }
+}
+.hike-slip {
+  position: absolute;
+  pointer-events: auto;
+  width: max(44px, 6dvh);
+  height: max(44px, 6dvh);
+  transform: translate(-50%, -50%);
+  background: none;
+  border: none;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+
+.hike-slip svg {
+  width: max(17px, 4.3dvh);
+  transform: rotate(-12deg);
+  filter: drop-shadow(1px 2px 1px #170e245c);
+}
+
+.hike-slip__corner {
+  transform-origin: 15px 9px;
+  animation: hike-rustle 5.8s ease-in-out infinite;
+}
+@keyframes hike-rustle {
+  0%, 58%, 78%, 100% { transform: none; }
+  67% { transform: translateY(-1px) rotate(-12deg); }
+  72% { transform: rotate(-4deg); }
+}
+
+.hike-receipt {
+  border: none;
+  padding: 12px;
+  width: min(358px, calc(100vw - 12px));
+  max-width: none;
+  max-height: calc(100dvh - 12px);
+  background: transparent;
+  color: #312d2c;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  box-sizing: border-box;
+  filter: drop-shadow(0 14px 18px #05061f9e);
+}
+
+.hike-receipt::backdrop {
+  background: #02091f91;
+  backdrop-filter: blur(4px);
+}
+
+.hike-receipt article {
+  position: relative;
+  padding: 27px 9% 29px;
+  font: 500 clamp(13px, 2.2dvh, 16px)/1.48 "Courier New", monospace;
+  text-align: center;
+  background:
+    linear-gradient(175deg, transparent 46%, #60361512 49%, #fff9e3ad 49.6%, transparent 53%),
+    linear-gradient(88deg, transparent 42%, #8e643015 48%, #fff9eeab 49%, transparent 55%),
+    repeating-linear-gradient(0deg, #936b3d08 0 1px, transparent 1px 3px),
+    linear-gradient(95deg, #dbcdb2, #f4ecd8 6%, #fff9ea 52%, #f3ebd8 93%, #e0d4bb);
+  mask:
+    linear-gradient(black, black) center / 100% calc(100% - 10px) no-repeat,
+    conic-gradient(from 135deg at 50% 0, black 90deg, transparent 0) top / 10px 6px repeat-x,
+    conic-gradient(from -45deg at 50% 100%, black 90deg, transparent 0) bottom / 10px 6px repeat-x;
+  animation: hike-unfold .52s ease-out both;
+}
+@keyframes hike-unfold {
+  from { transform: translateY(9%) scale(.68, .14) rotate(-6deg); opacity: 0; }
+  to { transform: rotate(-1deg); opacity: 1; }
+}
+
+.winter .hike-receipt button {
+  position: absolute;
+  top: 7px;
+  right: 3px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  color: #5e5449;
+  font: 1.6rem/1 Georgia, serif;
+  border: 0;
+  background: none;
+}
+.winter .hike-receipt button:focus-visible {
+  outline: 2px solid #244884;
+  outline-offset: -5px;
+}
+.hike-receipt h2 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font: 1000 2.15em/1 Arial, sans-serif;
+  letter-spacing: -.055em;
+  margin: 0 0 .45em;
+}
+.hike-receipt h2 svg { width: 1.08em; }
+.hike-receipt table {
+  width: 100%;
+  border-collapse: collapse;
+  text-transform: uppercase;
+  border-block: 1px dashed;
+}
+.hike-receipt th, .hike-receipt td { padding: 0; font-weight: inherit; }
+.hike-receipt th { text-align: left; }
+.hike-receipt td { text-align: right; }
+.hike-receipt tbody tr:first-child > * { padding-top: .75em; }
+.hike-receipt tbody tr:last-child > * { padding-bottom: .75em; }
+.hike-receipt tfoot { font-weight: bold; border-top: 1px dashed; }
+.hike-receipt tfoot tr > * { padding-block: .55em; }
+.hike-receipt p { margin: .8em auto .55em; font-size: .94em; }
+.hike-receipt__barcode {
+  height: 1.95em;
+  width: 66%;
+  margin: auto;
+  background: repeating-linear-gradient(90deg, currentColor 0 2px, transparent 2px 4px, currentColor 4px 5px,
+    transparent 5px 6px, currentColor 6px 10px, transparent 10px 12px, currentColor 12px 13px, transparent 13px 16px,
+    currentColor 16px 19px, transparent 19px 21px, currentColor 21px 22px, transparent 22px 23px);
+}
+.hike-receipt__ink {
+  margin-top: 1.5em;
+  color: #21408a;
+  transform: rotate(-4deg);
+}
+.hike-receipt__ink svg:first-of-type { width: 89%; }
+.hike-receipt__ink svg:nth-of-type(2) { width: 68%; margin: -3% 0 1.5% 14%; }
+.hike-receipt__ink svg:last-of-type { transform: rotate(1.5deg); }
+
+@media (prefers-reduced-motion: reduce) {
+  .hike-receipt article, .hike-receipt__ink .hike-script path, .hike-slip__corner {
+    animation: none;
+  }
+  .hike-ice {
+    mask-image: none;
+    animation: ice-still 12s 8s step-end both;
+  }
+  @keyframes ice-still {
+    0%, 100% { opacity: 0; }
+    1% { opacity: .8; }
+  }
+}

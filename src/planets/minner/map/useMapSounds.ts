@@ -1,10 +1,16 @@
-import { getSave } from "../../../shared/storage/gameSave";
+import { getSave, useGameSave } from "../../../shared/storage/gameSave";
 import { useCallback, useEffect, useRef } from "react";
 
-type Sound = "paper" | "reveal" | "purr" | "wake" | "start" | "wheel" | "steam" | number;
+type Sound = "stopWind" | "snow" | "wind" | "paper" | "reveal" | "purr" | "wake" | "start" | "wheel" | "steam" | number;
 
 export function useMapSounds() {
   const context = useRef<AudioContext>();
+
+  const { paused } = useGameSave().settings;
+  const breeze = useRef<AudioBufferSourceNode>();
+  useEffect(() => {
+    if (paused) breeze.current?.stop();
+  }, [paused]);
 
   useEffect(() => () => {
     void context.current?.close();
@@ -13,6 +19,11 @@ export function useMapSounds() {
 
   return useCallback((sound: Sound) => {
     try {
+      if (sound === "stopWind") {
+        breeze.current?.stop();
+        breeze.current = undefined;
+        return;
+      }
       if (!window.AudioContext || getSave().settings.paused) return;
       const audio = context.current ??= new AudioContext();
       if (audio.state === "suspended") void audio.resume().catch(() => {});
@@ -33,6 +44,30 @@ export function useMapSounds() {
           tone.start(at);
           tone.stop(at + .16);
         }
+        return;
+      }
+
+      if (sound === "snow" || sound === "wind") {
+        const wind = sound === "wind";
+        const duration = wind ? 5.5 : .13;
+        const noise = audio.createBuffer(1, audio.sampleRate * duration, audio.sampleRate);
+        const samples = noise.getChannelData(0);
+        for (let i = 0; i < samples.length; i++) {
+          const t = i / samples.length;
+          const envelope = Math.sin(Math.PI * t);
+          samples[i] = (Math.random() - .5) * envelope * (wind ? envelope : 1 - t);
+        }
+        const source = audio.createBufferSource();
+        source.buffer = noise;
+        const filter = audio.createBiquadFilter();
+        filter.type = wind ? "lowpass" : "bandpass";
+        filter.frequency.value = wind ? 320 : 980 + Math.random() * 320;
+        filter.frequency.linearRampToValueAtTime(wind ? 560 : 410, now + duration);
+        const gain = audio.createGain();
+        gain.gain.value = wind ? .09 : .13;
+        source.connect(filter).connect(gain).connect(audio.destination);
+        source.start();
+        if (wind) breeze.current = source;
         return;
       }
 

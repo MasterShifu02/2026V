@@ -1,3 +1,4 @@
+import { snowDepth } from "./forest/trail";
 import { scarfFrame } from "./scarf";
 import { rollFrame } from "./petting";
 import { drawSnowCap, snowPose } from "./drawBranchSnow";
@@ -90,11 +91,11 @@ export function drawHeart(c: Pen, t: number, rolling = false) {
   c.restore();
 }
 
-type CatPose = { rider?: Rider; snowAge?: number; idle?: IdleAction; wind?: number };
+type CatPose = { rider?: Rider; snowAge?: number; idle?: IdleAction; wind?: number; lift?: number; shore?: number; blink?: boolean };
 
 export function drawCat(c: Pen, sprites: CatSprites, cat: Walk, time: number, animation: number, pose: CatPose = {}) {
-  const { rider, snowAge, idle, wind } = pose;
-  footprints(c, cat, time, animation > 0);
+  const { rider, snowAge, idle, wind, lift = 0, shore = 0 } = pose;
+  if (!shore) footprints(c, cat, time, animation > 0);
   const { facing, position } = rider ?? cat;
   const affection = time - (cat.petting?.last ?? -Infinity);
   const roll = rollFrame(cat.petting, time, animation > 0);
@@ -102,7 +103,8 @@ export function drawCat(c: Pen, sprites: CatSprites, cat: Walk, time: number, an
   const view = facing === "east" || facing === "west" ? "side" : facing;
 
   c.save();
-  c.translate(Math.round(position.x), Math.round(position.y));
+  c.translate(Math.round(position.x), Math.round(position.y + lift));
+  if (shore) c.scale(1 - .14 * shore, 1 - .14 * shore);
   if (rider) c.scale(rider.scale, rider.scale);
   if (happy) drawHeart(c, animation ? affection : .55, roll !== undefined);
   c.fillStyle = "#1b226157";
@@ -120,15 +122,22 @@ export function drawCat(c: Pen, sprites: CatSprites, cat: Walk, time: number, an
     const step = Math.floor(cat.steps / printSpacing) % 4;
     const { row, size, x, y } = walkingViews[view];
     const cell = sprites.walk.naturalWidth / 4;
-    const lift = animation && step % 2 === 0 ? 2 : 0;
+    const depth = snowDepth(position) * (1 - shore);
+    if (depth > 0) {
+      c.beginPath();
+      c.rect(-90, -130, 180, 132);
+      c.clip();
+      c.translate(0, Math.round(9 * depth));
+    }
+    const lift = animation && step % 2 === 0 ? 2 + Math.round(4 * depth) : 0;
     scarfFrame(c, sprites.walk, step, row, cell, size, -x, -y - lift, breeze);
   } else if (idle) {
     drawIdle(c, sprites, idle, breeze);
   } else {
-    const blink = snowAge === undefined ? animation % 4.8 > 4.65 : snowPose(c, snowAge);
-    const pose = view === "south" && (happy || blink) ? "happy" : view;
+    const blink = pose.blink ?? (snowAge === undefined ? animation % 4.8 > 4.65 : snowPose(c, snowAge));
+    const sitting = view === "south" && (happy || blink) ? "happy" : view;
     const hop = happy && animation ? Math.round(Math.abs(Math.sin(affection * 6)) * 4) : 0;
-    sit(c, sprites.sit, pose, hop, breeze);
+    sit(c, sprites.sit, sitting, hop, breeze);
     if (snowAge !== undefined) drawSnowCap(c, snowAge);
   }
   c.restore();

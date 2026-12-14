@@ -92,7 +92,7 @@ const flakes = Array.from({ length: 570 }, () => ({
   size: 1 + Math.random() * 4, phase: Math.random() * tau
 }));
 
-export function drawSnow(c: Pen, time: number, margin: number, wind: WinterWind) {
+export function drawSnow(c: Pen, time: number, margin: number, wind: WinterWind, shore = 0) {
   c.save();
   c.fillStyle = "#fffaff";
   const span = world.width * 2;
@@ -106,7 +106,7 @@ export function drawSnow(c: Pen, time: number, margin: number, wind: WinterWind)
     const drift = Math.cos(time * .73 + phase) * 12 + Math.sin(phase + time * .29) * 15;
     const u = Math.round(left + drift), v = Math.round((y + time * (7 + size * 4)) % world.height);
     const intensity = Math.max(.2, 1 - Math.max(-left, left - world.width, 0) / 850);
-    c.globalAlpha = (.65 + .28 * Math.sin(phase + time)) * intensity;
+    c.globalAlpha = (.65 + .28 * Math.sin(phase + time)) * intensity * (1 - shore * (v < 570 ? .92 : .58));
     c.fillRect(u, v, size, size);
     if (size > 4.5) {
       c.fillRect(u - 2, v + 1, size + 4, 2);
