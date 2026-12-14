@@ -9,7 +9,6 @@ const snacks: [string, number][] = [
 ];
 const price = (ore: number) => (ore / 100).toFixed(2).replace(".", ",");
 const total = snacks.reduce((sum, [, ore]) => sum + ore, 0);
-const question = "wanna go for a hike?";
 const first = "I'd walk a thousand";
 const second = "miles with you.";
 const last = "But SPAR is closer. ♡";
@@ -53,14 +52,11 @@ function Receipt({ close }: { close: () => void }) {
   );
 }
 
-// This component lives for one visit to the bench. Opening the receipt
-// pauses the light on the ice without restarting the question on close.
 export function LakeMoment({ seated, paused, open, close }: {
   seated: boolean; paused: boolean; open: () => void; close: () => void;
 }) {
   const [reading, setReading] = useState(false);
   const [hidden, setHidden] = useState(document.hidden);
-  const [lit, setLit] = useState(false);
   useEffect(() => {
     const visibility = () => setHidden(document.hidden);
     document.addEventListener("visibilitychange", visibility);
@@ -70,14 +66,6 @@ export function LakeMoment({ seated, paused, open, close }: {
   return (
     <>
       <div className="hike-moment" data-paused={paused || reading || hidden || undefined}>
-        {seated && <div className="hike-ice" onAnimationStart={event => {
-          if (event.target === event.currentTarget) setLit(true);
-        }} onAnimationEnd={event => {
-          if (event.target === event.currentTarget) setLit(false);
-        }}>
-          <Handwriting text={question} engraved />
-        </div>}
-        <span className="winter__voice" role="status" lang="en">{seated && lit && question}</span>
         <button type="button" className="hike-slip" aria-label="Åpne lappen på benken" aria-haspopup="dialog"
           disabled={!seated} style={{ top: "var(--bench-y)", left: `calc(50% + ${32 / lakeHeight * 100}dvh * var(--bench-zoom))` }}
           onClick={() => { open(); setReading(true); }}>

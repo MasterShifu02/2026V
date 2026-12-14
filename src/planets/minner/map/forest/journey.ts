@@ -1,6 +1,7 @@
 import { printSpacing, type Walk } from "../walk";
 import { world } from "../world";
 import { arrivalDuration, benchScene, departureDuration, touchdown, type Phase } from "./benchScene";
+import { IceStory } from "./iceStory";
 import { lakeHeight, lakeView, seatY } from "./lake";
 import { gate, lake } from "./trail";
 import { drawWoodland, scenery, woodland } from "./woodland";
@@ -10,6 +11,7 @@ export class ForestJourney {
   phase: Phase = "trail";
   elapsed = 0;
   turned = false;
+  ice = new IceStory();
   private lastStep = 0;
   private nextWind = 0;
 
@@ -18,13 +20,17 @@ export class ForestJourney {
   }
 
   private change(phase: Phase) {
+    if (phase === "arriving") this.ice = new IceStory();
     this.phase = phase;
     this.elapsed = 0;
   }
 
   advance(walk: Walk, dt: number, time: number, reduced: boolean, sound: (effect: "wind" | "snow") => void) {
     // Keep the route back to the gift queued during the jump down.
-    if (this.phase === "seated") this.turned = walk.facing === "south";
+    if (this.phase === "seated") {
+      this.turned = walk.facing === "south";
+      this.ice.advance(dt);
+    }
     if (!this.transitioning) walk.advance(dt, time);
     if (this.phase === "leaving" && !reduced && this.elapsed < touchdown && this.elapsed + dt >= touchdown) {
       sound("snow");
@@ -75,7 +81,7 @@ export function forestPainter(winter: HTMLImageElement) {
       sky = lakeView(width, art);
     }
     const w = width * shot.zoom + 4;
-    const frame = sky(time, shot.light);
+    const frame = sky(time, shot.light, view.ice);
     const scale = world.height * shot.zoom / lakeHeight;
     c.save();
     c.imageSmoothingEnabled = false;
