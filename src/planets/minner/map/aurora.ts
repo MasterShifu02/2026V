@@ -43,7 +43,7 @@ function ray() {
   return c.canvas;
 }
 
-function curtain(c: Pen, strip: HTMLCanvasElement, t: number, far: boolean) {
+function curtain(c: Pen, strip: HTMLCanvasElement, t: number, far: boolean, intensity: number) {
   const width = c.canvas.width;
   const direction = far ? -1 : 1;
   c.save();
@@ -57,7 +57,7 @@ function curtain(c: Pen, strip: HTMLCanvasElement, t: number, far: boolean) {
     const wave = .5 + .5 * Math.sin(fold - 1.25);
     const strands = .79 + .14 * Math.sin(.34 * u + 3 * Math.sin(fold) - t) + .07 * Math.cos(1.26 * u + .82 * t);
     const h = 55 + 29 * wave + 17 * Math.cos(drift * .037) + 21 * strands;
-    c.globalAlpha = (far ? .39 : .94) * strands * (.28 + .72 * wave);
+    c.globalAlpha = intensity * (far ? .39 : .94) * strands * (.28 + .72 * wave);
     c.drawImage(strip, x, base - .86 * h, 1, h);
   }
   c.restore();
@@ -85,10 +85,10 @@ function pair(c: Pen, t: number) {
 export function northernLights(width: number) {
   const c = sheet(width, height);
   const stars = starfield(width), strip = ray();
-  return (time: number) => {
+  return (time: number, intensity: number) => {
     c.drawImage(stars, 0, 0);
-    curtain(c, strip, time + 15, true);
-    curtain(c, strip, time, false);
+    curtain(c, strip, time + 15, true, intensity);
+    curtain(c, strip, time, false, intensity);
     pair(c, time);
     return c.canvas;
   };

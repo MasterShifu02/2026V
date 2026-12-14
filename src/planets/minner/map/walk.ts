@@ -1,4 +1,4 @@
-import { snowDepth, trailStep, walkingRoute } from "./forest/trail";
+import { finalSteps, snowDepth, trailStep, walkingRoute } from "./forest/trail";
 import { petAgain, type Petting } from "./petting";
 import { clearLine, distance, places, start, type Direction, type Place, type Point } from "./world";
 
@@ -53,7 +53,7 @@ export class Walk {
   advance(dt: number, time: number) {
     while (this.prints.length && this.prints[0].time < time - 6) this.prints.shift();
     this.moving = false;
-    const stride = (248 - 158 * snowDepth(this.position)) * dt;
+    let stride = (248 - 158 * snowDepth(this.position)) * dt;
     if (this.keys.size) {
       this.path = [];
       this.destination = undefined;
@@ -63,6 +63,7 @@ export class Walk {
         dx += directions[key].x;
         dy += directions[key].y;
       }
+      if (dy > 0) stride *= finalSteps(this.position.y);
       const scale = stride / (Math.hypot(dx, dy) || 1);
       const nextStep = trailStep(this.position, dx * scale, dy * scale);
       if (nextStep) {
@@ -81,6 +82,7 @@ export class Walk {
     } else if (this.path.length) {
       const next = this.path[0];
       const { x, y } = this.position;
+      if (next.y > y) stride *= finalSteps(y);
       const length = distance(this.position, next);
       if (length <= stride) {
         this.move(next, time);

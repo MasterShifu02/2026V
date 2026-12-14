@@ -4,7 +4,7 @@ import { start, type Point } from "../world";
 
 // The last few pixels of the clearing belong to both paths.
 export const gate = { x: 682, y: 1080 };
-export const lake = gate.y + 1940;
+export const lake = gate.y + 1900;
 export const trailWidth = 84;
 
 export function trailX(y: number) {
@@ -19,6 +19,11 @@ function offset(p: Point) {
 
 export function inForest(p: Point) {
   return p.y > gate.y && Math.abs(p.x - trailX(p.y)) <= trailWidth + 3;
+}
+
+// Slow the last few steps in the open snow. Keep the return journey brisk.
+export function finalSteps(y: number) {
+  return 1 - .57 * smooth(lake - 148, lake, y);
 }
 
 export function snowDepth(p: Point) {

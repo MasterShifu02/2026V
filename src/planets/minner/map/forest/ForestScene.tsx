@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { useEffect, useRef, useState, type MouseEvent, type RefObject } from "react";
 import { drawCat, type CatSprites } from "../cat";
 import { isRolling } from "../petting";
 import type { useMapSounds } from "../useMapSounds";
@@ -7,34 +7,40 @@ import { drawSnow, drawTarget } from "../weather";
 import { WinterWind } from "../wind";
 import { world } from "../world";
 import { forestPainter, ForestJourney } from "./journey";
+import { drawBenchCat } from "./benchCat";
 import { LakeMoment } from "./LakeMoment";
-import { gate, trailTarget, trailX } from "./trail";
+import { gate, lake, trailTarget, trailX } from "./trail";
 
 type Props = {
   walk: Walk;
   paused: boolean;
   sprites: CatSprites & { winter: HTMLImageElement };
+  cat: RefObject<HTMLButtonElement>;
   pet: () => void;
   sound: ReturnType<typeof useMapSounds>;
   returnHome: () => void;
 };
 
-export default function ForestScene({ walk, paused, sprites, pet, sound, returnHome }: Props) {
+export default function ForestScene({ walk, paused, sprites, cat, pet, sound, returnHome }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const cat = useRef<HTMLButtonElement>(null);
   const [view] = useState(() => new ForestJourney());
-  const [atLake, setAtLake] = useState(false);
-  const [seated, setSeated] = useState(false);
+  const [phase, setPhase] = useState(view.phase);
+  const seated = phase === "seated";
+  const transitioning = phase === "arriving" || phase === "leaving";
+  const overlay = useRef<HTMLDivElement>(null);
+  const pause = useRef(paused);
+  pause.current = paused;
   const glance = useRef(-Infinity);
   const focus = useRef(trailX(walk.position.y));
 
   function walkTo(event: MouseEvent<HTMLCanvasElement>) {
+    if (view.transitioning) return;
     const rect = event.currentTarget.getBoundingClientRect();
     const scale = world.height / rect.height;
     walk.go(trailTarget({
       x: focus.current + (event.clientX - rect.left - rect.width / 2) * scale,
       y: (event.clientY - rect.top) * scale
-    }, view.scroll, view.area === "lake"));
+    }, view.scroll, seated));
   }
 
   useEffect(() => {
@@ -55,22 +61,20 @@ export default function ForestScene({ walk, paused, sprites, pet, sound, returnH
     let frameId: number;
     function frame(now: number) {
       frameId = requestAnimationFrame(frame);
-      if (now - previous < (walk.keys.size || walk.path.length ? 14 : 30)) return;
+      if (now - previous < (view.transitioning || walk.keys.size || walk.path.length ? 14 : 30)) return;
       const dt = Math.min(.05, (now - previous) / 1000);
       previous = now;
       const time = now / 1000;
       const animation = motion.matches ? 0 : time;
-      walk.advance(dt, time);
+      if (pause.current) return;
+      const before = view.phase;
+      view.advance(walk, dt, time, motion.matches, sound);
+      if (before !== view.phase) setPhase(view.phase);
       if (walk.position.y <= gate.y) {
         cancelAnimationFrame(frameId);
         returnHome();
         return;
       }
-      const before = view.area;
-      const wasSeated = view.amount === 1;
-      view.advance(walk, dt, time, motion.matches, sound);
-      if (before !== view.area) setAtLake(view.area === "lake");
-      if (wasSeated !== (view.amount === 1)) setSeated(view.amount === 1);
       if (walk.moving || walk.petting) glance.current = -Infinity;
       const sinceClose = time - glance.current;
       if (!motion.matches && sinceClose < 1.55) walk.facing = "south";
@@ -81,17 +85,14 @@ export default function ForestScene({ walk, paused, sprites, pet, sound, returnH
       if (still && resting) return;
       still = resting;
       if (!motion.matches) wind.advance(dt);
-      const { scroll, lift, amount } = view;
+      const { scroll } = view;
       const { width } = surface;
       // Keep the path centred on narrow screens, and let it wind freely on desktop.
       const follow = Math.max(0, Math.min(1, (world.width - width) / 850));
       const x = gate.x + (trailX(walk.position.y) - gate.x) * follow;
       focus.current = x;
       const left = x - width / 2;
-      // Leave the right end of the seat free for the folded receipt.
-      const shift = amount * (-30 - .55 * (walk.position.x - gate.x));
-      button.style.left = (walk.position.x + shift - left) / width * 100 + "%";
-      button.style.top = (walk.position.y - scroll + lift - 42) / world.height * 100 + "%";
+      const seatX = -30 + .45 * (walk.position.x - gate.x);
       button.toggleAttribute("data-rolling", isRolling(walk.petting, time));
       if (width > world.width * 2 - 40) {
         c.fillStyle = "#050b20";
@@ -99,19 +100,41 @@ export default function ForestScene({ walk, paused, sprites, pet, sound, returnH
       }
       c.save();
       c.translate(-left, -scroll);
-      paint(c, view, x, width, animation);
+      const shot = paint(c, view, x, width, animation);
+      const { lakeside, veil, benchY, zoom, snow } = shot;
       const target = walk.path[walk.path.length - 1];
-      if (target && target.y > gate.y && !amount) drawTarget(c, target, animation);
-      const breeze = wind.strength - amount * (.36 + .1 * Math.sin(animation * 1.7));
-      c.translate(shift, 0);
-      drawCat(c, sprites, walk, time, animation, {
-        wind: Math.max(-1, breeze), lift, shore: amount,
-        blink: !motion.matches && sinceClose < 1.55 ? sinceClose > .55 && sinceClose < .83 : undefined
-      });
+      if (target && target.y > gate.y && target.y < lake && !lakeside) drawTarget(c, target, animation);
+      const windAtBench = Math.max(-1, wind.strength - .36 - .1 * Math.sin(animation * 1.7));
+      if (lakeside && view.transitioning) {
+        c.translate(x, scroll + benchY);
+        c.scale(zoom, zoom);
+        drawBenchCat(c, sprites, shot, view.elapsed, view.phase === "leaving", view.turned, seatX,
+          { time: animation, strength: windAtBench, fur: sprites.sit });
+      } else {
+        const px = lakeside ? x + seatX : walk.position.x;
+        const py = lakeside ? scroll + benchY : walk.position.y;
+        button.style.left = (px - left) / width * 100 + "%";
+        button.style.top = (py - scroll - 42) / world.height * 100 + "%";
+        c.translate(px - walk.position.x, py - walk.position.y);
+        drawCat(c, sprites, walk, time, animation, {
+          wind: lakeside ? windAtBench : wind.strength,
+          shore: lakeside ? 1 : 0, standing: view.transitioning,
+          blink: !motion.matches && sinceClose < 1.55 ? sinceClose > .55 && sinceClose < .83 : undefined
+        });
+      }
       c.restore();
+      if (veil) {
+        c.fillStyle = `rgba(5, 12, 34, ${veil})`;
+        c.fillRect(0, 0, width, world.height);
+      }
+      if (overlay.current && (view.transitioning || before !== view.phase)) {
+        overlay.current.style.opacity = String(lakeside ? 1 - veil : 0);
+        overlay.current.style.setProperty("--bench-y", benchY / world.height * 100 + "%");
+        overlay.current.style.setProperty("--bench-zoom", String(zoom));
+      }
       c.save();
       c.translate(-left, 0);
-      drawSnow(c, animation, Math.max(0, (width - world.width) / 2) + 160, wind, amount);
+      drawSnow(c, animation, Math.max(0, (width - world.width) / 2) + 160, wind, snow);
       c.restore();
     }
     frameId = requestAnimationFrame(frame);
@@ -119,19 +142,21 @@ export default function ForestScene({ walk, paused, sprites, pet, sound, returnH
       cancelAnimationFrame(frameId);
       resize.disconnect();
     };
-  }, [view, walk, sprites, returnHome, sound]);
+  }, [view, walk, sprites, cat, returnHome, sound]);
 
   return (
-    <div className="winter__forest" data-view={atLake ? "lake" : "trail"}>
+    <div className="winter__forest" data-view={seated ? "lake" : phase}>
       <canvas ref={canvas} height={world.height} width={world.width} onClick={walkTo}
-        aria-label={atLake ? "Freia sitter på en trebenk ved vannet. Nordlyset speiler seg i isen." : "En smal sti gjennom snøen."} />
-      <button type="button" ref={cat} className="winter__cat" onClick={pet}
+        aria-label={transitioning ? "Freia er på vei mellom benken og skogsstien." : seated ? "Freia sitter på en trebenk ved vannet. Nordlyset speiler seg i isen." : "En smal sti gjennom snøen."} />
+      <button type="button" ref={cat} hidden={transitioning} disabled={transitioning} className="winter__cat" onClick={pet}
         aria-label="Klapp Freia" aria-keyshortcuts="K" />
-      {seated && <LakeMoment paused={paused}
-        open={() => { walk.stop(); sound("paper"); }}
-        close={() => { glance.current = performance.now() / 1000; }} />}
+      <div ref={overlay} className="winter__bench">
+        {phase !== "trail" && <LakeMoment seated={seated} paused={paused}
+          open={() => { walk.stop(); sound("paper"); }}
+          close={() => { glance.current = performance.now() / 1000; }} />}
+      </div>
       <span className="winter__voice" role="status">
-        {atLake ? "Freia sitter på benken og ser nordlyset over isen. Trykk i landskapet eller gå opp for å dra tilbake."
+        {transitioning ? "" : seated ? "Freia sitter på benken og ser nordlyset over isen. Trykk i landskapet eller gå opp for å dra tilbake."
           : "Skogsstien. Gå ned mot vannet eller opp mot lysningen. Du kan også trykke nederst eller øverst på stien."}
       </span>
     </div>
