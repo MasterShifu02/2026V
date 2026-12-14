@@ -1,5 +1,4 @@
-// Single pen strokes, measured from a common baseline. Both messages can
-// be written in the same hand, including on devices without a script font.
+// Single pen strokes for the handwritten note on the receipt.
 const pen: Record<string, [number, string]> = {
   " ": [6, ""],
   "'": [4, "M3 -16 Q3 -14 1 -12"],
@@ -34,12 +33,9 @@ const pen: Record<string, [number, string]> = {
   R: [14, "M2 -14 L2 0 M0 -14 C14 -21 17 -7 3 -8 L13 0"]
 };
 
-type Props = { text: string } & (
-  | { engraved: true; delay?: never; duration?: never }
-  | { engraved?: false; delay: number; duration: number }
-);
+type Props = { text: string; delay: number; duration: number };
 
-export function Handwriting({ text, delay, duration, engraved }: Props) {
+export function Handwriting({ text, delay, duration }: Props) {
   let width = 0;
   const letters = Array.from(text, (char, index) => {
     const [advance, path] = pen[char];
@@ -50,11 +46,11 @@ export function Handwriting({ text, delay, duration, engraved }: Props) {
 
   return (
     <svg viewBox={`-3 -21 ${width + 10} 32`} aria-hidden className="hike-script">
-      <g transform="skewX(-12)" fill="none" stroke="currentColor" strokeWidth={engraved ? 1.24 : 1.32}
+      <g transform="skewX(-12)" fill="none" stroke="currentColor" strokeWidth={1.32}
         strokeLinecap="round" strokeLinejoin="round">
         {letters.map(({ x, y, advance, path }) => path && (
           <path key={x} transform={`translate(${x} ${y})`} d={path} pathLength={1}
-            style={engraved ? undefined : {
+            style={{
               animationDelay: delay + duration * x / width + "s",
               animationDuration: duration * advance / width + "s"
             }} />

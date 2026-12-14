@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { seatY } from "../src/planets/minner/map/forest/lake";
 import { benchScene, jumpPose } from "../src/planets/minner/map/forest/benchScene";
 import { ForestJourney } from "../src/planets/minner/map/forest/journey";
+import { IceStory, question } from "../src/planets/minner/map/forest/iceStory";
 import { clearingTarget, gate, lake, trailX, trailTarget, snowDepth } from "../src/planets/minner/map/forest/trail";
 import { Walk } from "../src/planets/minner/map/walk";
 import { start } from "../src/planets/minner/map/world";
@@ -112,6 +113,50 @@ test("Freia fullfører begge hoppene og følger deretter ruten hjem", () => {
   expect(walk.path[walk.path.length - 1]).toEqual(start);
 });
 
+test("spørsmålet vises i ti sekunder og tar pause mens kvitteringen er åpen", () => {
+  const ice = new IceStory();
+  ice.advance(7.9);
+  expect(ice.message).toBe("");
+  ice.advance(.1);
+  expect(ice.message).toBe(question);
+  ice.advance(5);
+  ice.reading = true;
+  ice.advance(60);
+  expect(ice.age).toBe(5);
+  ice.reading = false;
+  ice.advance(4.9);
+  expect(ice.message).toBe(question);
+  ice.advance(.1);
+  expect(ice.message).toBe("");
+  ice.reading = true;
+  ice.advance(3);
+  ice.reading = false;
+  ice.advance(3);
+  expect(ice.message).toBe("");
+});
+
+test("spørsmålet vises bare én gang per besøk, også hvis lappen leses først", () => {
+  const view = new ForestJourney();
+  const walk = new Walk();
+  walk.position = { x: gate.x, y: lake };
+  view.advance(walk, .04, 1, true, () => {});
+  view.ice.reading = true;
+  view.ice.advance(35);
+  view.ice.reading = false;
+  view.ice.advance(8);
+  expect(view.ice.message).toBe(question);
+  view.ice.advance(10);
+  expect(view.ice.message).toBe("");
+  walk.keys.add("ArrowUp");
+  view.advance(walk, .04, 2, true, () => {});
+  walk.keys.clear();
+  walk.position = { x: gate.x, y: lake };
+  view.advance(walk, .04, 3, true, () => {});
+  expect(view.ice.message).toBe("");
+  view.ice.advance(14);
+  expect(view.ice.message).toBe(question);
+});
+
 async function wake(page: Page, power = false) {
   await page.addInitScript(powered => {
     sessionStorage.setItem("ani_site_access", "granted");
@@ -147,10 +192,44 @@ test("lysningen avlastes mens toget går alene, og Freia kan snu på stien", asy
   await expect(page.getByRole("button", { name: "Klapp Freia" })).toBeVisible();
 });
 
+test("med redusert bevegelse endres selve isen bare ved ny tekst", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.clock.install({ time: new Date("2026-12-14T00:00:00Z") });
+  await wake(page);
+  await page.keyboard.down("ArrowDown");
+  const forest = page.locator(".winter__forest");
+  await expect(forest).toBeVisible();
+  await page.clock.pauseAt(new Date("2026-12-14T00:01:00Z"));
+  await page.clock.runFor(16500);
+  await page.keyboard.up("ArrowDown");
+  await expect(forest).toHaveAttribute("data-view", "lake");
+  const pixels = () => forest.locator("canvas").evaluate((canvas: HTMLCanvasElement) => {
+    const patch = document.createElement("canvas");
+    patch.width = 460;
+    patch.height = 140;
+    patch.getContext("2d")!.drawImage(canvas, 230 - canvas.width / 2, -Math.round(canvas.height * .58));
+    return patch.toDataURL();
+  });
+  const before = await pixels();
+  await page.clock.runFor(8500);
+  const invitation = await pixels();
+  expect(invitation !== before).toBeTruthy();
+  await page.clock.runFor(2000);
+  expect(await pixels() === invitation).toBeTruthy();
+  await page.getByRole("button", { name: "Åpne lappen på benken" }).click();
+  await page.clock.runFor(15000);
+  await page.keyboard.press("Escape");
+  expect(await pixels() === invitation).toBeTruthy();
+  await page.clock.runFor(2200);
+  expect(await pixels() === invitation).toBeTruthy();
+  await page.clock.runFor(5600);
+  expect(await pixels() === before).toBeTruthy();
+});
+
 test.describe("på mobil", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
   test("nordlys uten strøm, kos ved vannet og retur uten å endre lagringen", async ({ page }) => {
-    test.setTimeout(85000);
+    test.setTimeout(95000);
     await wake(page);
     const before = await readSave(page);
     const forest = page.locator(".winter__forest");
@@ -158,7 +237,8 @@ test.describe("på mobil", () => {
     await expect(forest).toHaveAttribute("data-view", "arriving", { timeout: 30000 });
     await expect(forest.locator(".winter__cat")).toBeDisabled();
     await expect(forest.locator(".hike-slip")).toBeDisabled();
-    await expect(forest.locator(".hike-ice")).toHaveCount(0);
+    const ice = forest.locator('[role=status][lang=en]');
+    await expect(ice).toBeEmpty();
     await page.touchscreen.tap(192, 350);
     await expect(forest).toHaveAttribute("data-view", "lake", { timeout: 11000 });
     await expect(page.locator(".winter__stage")).toHaveCount(0);
@@ -177,24 +257,17 @@ test.describe("på mobil", () => {
     ]);
     await expect(receipt.locator("tfoot td")).toHaveText("270,10");
     await expect(receipt).toContainText("I'd walk a thousand miles with you. But SPAR is closer. ♡");
-    await expect(forest.locator(".hike-ice")).toHaveCSS("animation-play-state", "paused");
+    await expect(ice).toBeEmpty();
     await page.keyboard.down("ArrowUp");
     await page.keyboard.up("ArrowUp");
     await page.keyboard.press("Escape");
     await expect(receipt).toHaveCount(0);
     await expect(forest).toHaveAttribute("data-view", "lake");
-    const question = forest.getByText("wanna go for a hike?");
-    await expect(question).toHaveCount(1, { timeout: 11000 });
-    const ice = forest.locator(".hike-ice");
-    await expect(ice).toHaveCSS("animation-delay", "8s");
-    await expect(ice.locator("path").first()).toHaveCSS("animation-name", "none");
-    const bounds = (await ice.boundingBox())!;
-    expect(bounds.y).toBeGreaterThan(844 * .52);
-    expect(bounds.y + bounds.height).toBeLessThan(844 * .70);
-    await expect(question).toHaveCount(0, { timeout: 16000 });
+    await expect(ice).toHaveText("wanna go for a hike?", { timeout: 11000 });
+    await expect(ice).toBeEmpty({ timeout: 13500 });
     await slip.tap();
     await receipt.getByRole("button", { name: "Lukk kvitteringen" }).tap();
-    await expect(question).toHaveCount(0);
+    await expect(ice).toBeEmpty();
     await page.touchscreen.tap(192, 350);
     await expect(forest).toHaveAttribute("data-view", "leaving");
     await page.keyboard.press("k");

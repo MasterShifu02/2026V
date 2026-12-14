@@ -1,5 +1,7 @@
 import { random } from "../../../../universe/travel/light";
 import { world } from "../world";
+import { iceCarving } from "./iceCarving";
+import type { IceStory } from "./iceStory";
 import { drawBench } from "./bench";
 import { northernLights } from "../aurora";
 import { plant, sheet, type Scenery } from "./woodland";
@@ -111,8 +113,11 @@ function shoreline(w: number, art: Scenery) {
   c.imageSmoothingEnabled = false;
   for (const sign of [-1, 1]) {
     for (let i = 0; i < 7; i++) {
-      const x = w / 2 + sign * (53 + next() * w * .4);
-      plant(c, art.stone, x, edge(x) + 7, .12 + next() * .32, sign < 0);
+      const x = w / 2 + sign * (62 + next() * w * .4);
+      const size = .12 + next() * .32;
+      // Keep the snowy tops out of the writing, including on narrow phones.
+      const clearance = Math.abs(x - w / 2) < 94 ? 267 + size * 51 : 0;
+      plant(c, art.stone, x, Math.max(clearance, edge(x) + 7), size, sign < 0);
     }
   }
   for (let i = 0; i < w * 2; i++) {
@@ -135,6 +140,7 @@ export function lakeView(width: number, art: Scenery) {
   const c = sheet(w, sceneHeight);
   const sky = sheet(w, water);
   const aurora = northernLights(w);
+  const engrave = iceCarving(w);
   const peaks = valley(w), bank = shoreline(w, art);
   const ice = c.createLinearGradient(0, water, 0, 321);
   ice.addColorStop(0, "#7798c155");
@@ -142,8 +148,12 @@ export function lakeView(width: number, art: Scenery) {
   ice.addColorStop(1, "#162c59ba");
   let previous = -Infinity;
   let previousLight = -1;
-  return (time: number, intensity: number) => {
-    if (Math.abs(time - previous) < .045 && previousLight === intensity) return c.canvas;
+  let previousMessage = "";
+  return (time: number, intensity: number, story: IceStory) => {
+    if (Math.abs(time - previous) < .045 && previousLight === intensity && previousMessage === story.message) {
+      return c.canvas;
+    }
+    previousMessage = story.message;
     previous = time;
     previousLight = intensity;
     sky.drawImage(aurora(time, intensity), 0, 0, w, water);
@@ -157,6 +167,8 @@ export function lakeView(width: number, art: Scenery) {
     }
     c.fillStyle = ice;
     c.fillRect(0, water, w, 105);
+    // Snow, fractures and the shoreline pass over the cuts in the ice.
+    engrave(c, story, time === 0);
     c.drawImage(bank, 0, 0);
     return c.canvas;
   };

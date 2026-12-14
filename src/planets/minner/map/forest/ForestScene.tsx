@@ -27,6 +27,7 @@ export default function ForestScene({ walk, paused, sprites, cat, pet, sound, re
   const [phase, setPhase] = useState(view.phase);
   const seated = phase === "seated";
   const transitioning = phase === "arriving" || phase === "leaving";
+  const inscription = useRef<HTMLSpanElement>(null);
   const overlay = useRef<HTMLDivElement>(null);
   const pause = useRef(paused);
   pause.current = paused;
@@ -66,7 +67,7 @@ export default function ForestScene({ walk, paused, sprites, cat, pet, sound, re
       previous = now;
       const time = now / 1000;
       const animation = motion.matches ? 0 : time;
-      if (pause.current) return;
+      if (pause.current || document.hidden) return;
       const before = view.phase;
       view.advance(walk, dt, time, motion.matches, sound);
       if (before !== view.phase) setPhase(view.phase);
@@ -79,9 +80,14 @@ export default function ForestScene({ walk, paused, sprites, cat, pet, sound, re
       const sinceClose = time - glance.current;
       if (!motion.matches && sinceClose < 1.55) walk.facing = "south";
       // In reduced motion the sky, trees and snow are completely still.
-      // Let prints and petting finish, then keep the last frame on screen.
+      // Redraw a resting scene only when the inscription changes.
       const resting = motion.matches && !walk.moving && !walk.path.length && !walk.prints.length
         && time - (walk.petting?.last ?? -Infinity) > 3.3;
+      const message = view.phase === "seated" ? view.ice.message : "";
+      if (inscription.current && inscription.current.textContent !== message) {
+        inscription.current.textContent = message;
+        still = false;
+      }
       if (still && resting) return;
       still = resting;
       if (!motion.matches) wind.advance(dt);
@@ -152,9 +158,17 @@ export default function ForestScene({ walk, paused, sprites, cat, pet, sound, re
         aria-label="Klapp Freia" aria-keyshortcuts="K" />
       <div ref={overlay} className="winter__bench">
         {phase !== "trail" && <LakeMoment seated={seated} paused={paused}
-          open={() => { walk.stop(); sound("paper"); }}
-          close={() => { glance.current = performance.now() / 1000; }} />}
+          open={() => {
+            walk.stop();
+            view.ice.reading = true;
+            sound("paper");
+          }}
+          close={() => {
+            view.ice.reading = false;
+            glance.current = performance.now() / 1000;
+          }} />}
       </div>
+      <span ref={inscription} className="winter__voice" role="status" lang="en" />
       <span className="winter__voice" role="status">
         {transitioning ? "" : seated ? "Freia sitter på benken og ser nordlyset over isen. Trykk i landskapet eller gå opp for å dra tilbake."
           : "Skogsstien. Gå ned mot vannet eller opp mot lysningen. Du kan også trykke nederst eller øverst på stien."}
