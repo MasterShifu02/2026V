@@ -1,5 +1,5 @@
 import { useGameSave, updateSave } from "../../../shared/storage/gameSave";
-import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { withBase } from "../../../shared/basePath";
 import "./puzzle.css";
 
@@ -20,7 +20,7 @@ function shuffle() {
 
 type Drag = { pointer: number; slot: number; x: number; y: number; moving: boolean };
 
-export function PhotoPuzzle({ children }: { children: ReactNode }) {
+export function PhotoPuzzle() {
   const { puzzle } = useGameSave().minner;
   const [initial] = useState(shuffle);
   const pieces = puzzle ?? initial;
@@ -82,8 +82,7 @@ export function PhotoPuzzle({ children }: { children: ReactNode }) {
   return (
     <>
       <p className="visit__label">Huset</p>
-      <h2 id="visit-title">{solved ? "Et helt minne" : "På kjøkkenbordet"}</h2>
-      {children}
+      <h2 id="visit-title">{solved ? "Et helt minne" : "På arbeidsbenken"}</h2>
       <div className="puzzle" data-solved={solved} role="group" aria-label="Bildepuslespill">
         {preview || solved ? (
           <img src={photo} alt="Freia på taket over den opplyste kanalbyen" draggable={false} />

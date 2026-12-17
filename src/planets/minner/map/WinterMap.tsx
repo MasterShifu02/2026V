@@ -23,6 +23,7 @@ import { SnowRabbit } from "./rabbit/rabbit";
 import { drawGreeting, drawRabbit } from "./rabbit/drawRabbit";
 import { drawTrain, onTrain, passenger } from "./train";
 import { Visit, type Panel } from "./Visit";
+import { Workshop } from "./workshop/Workshop";
 import { directions, Walk } from "./walk";
 import { drawGarland, drawLights, drawSnow, drawTarget } from "./weather";
 import { WinterWind } from "./wind";
@@ -73,6 +74,8 @@ export default function WinterMap({ onLanding }: { onLanding?: (target: HTMLElem
   const [railway] = useState(() => new Railway(power));
   const [phase, setPhase] = useState(railway.phase);
   const { powered, riding } = railway;
+  const inside = panel === "house" && powered;
+  const closeVisit = useCallback(() => setPanel(undefined), []);
   const returnHome = useCallback(() => {
     sound("stopWind");
     if (railway.phase === "alone") {
@@ -111,7 +114,7 @@ export default function WinterMap({ onLanding }: { onLanding?: (target: HTMLElem
   useEffect(() => {
     if (!onLanding) return;
     if (failed) onLanding(null);
-    else if (ready) onLanding(stage.current!.querySelector(".winter__gift"));
+    else if (ready && stage.current) onLanding(stage.current.querySelector(".winter__gift"));
   }, [ready, failed, onLanding]);
 
   useLayoutEffect(() => {
@@ -162,14 +165,8 @@ export default function WinterMap({ onLanding }: { onLanding?: (target: HTMLElem
   const visit = useCallback((id: Panel) => {
     walk.stop();
     setHint(false);
-    if (id === "house" && powered) updateSave({ minner: { key: true } });
     setPanel(id);
-  }, [walk, powered]);
-
-  function walkToVisit(id: Place) {
-    setPanel(undefined);
-    walk.go(places[id].stop, id, () => visit(id));
-  }
+  }, [walk]);
 
   function select(id: Place) {
     if (nearby(walk.position) === id) {
@@ -225,7 +222,7 @@ export default function WinterMap({ onLanding }: { onLanding?: (target: HTMLElem
   }, [awake, panel, reading, visit, walk, riding, finishTrip, pet]);
 
   useEffect(() => {
-    if (!sprites || away) return;
+    if (!sprites || away || inside) return;
     if (night.current && moonlight.current) {
       moonlight.current.getContext("2d")!.drawImage(night.current.background, 0, 0);
     }
@@ -261,7 +258,8 @@ export default function WinterMap({ onLanding }: { onLanding?: (target: HTMLElem
     let lastBedHidden: boolean | undefined;
     let previous = performance.now();
     let frameId: number;
-    let lastNear: Place | undefined;
+    // Recompute the prompt when remounting the clearing.
+    let lastNear: Place | undefined | null = null;
     let lastHidden: Place[] | undefined;
 
     function updateCamera(dt: number, followX: number, time: number) {
@@ -384,7 +382,24 @@ export default function WinterMap({ onLanding }: { onLanding?: (target: HTMLElem
       cancelAnimationFrame(frameId);
       resize.disconnect();
     };
-  }, [sprites, walk, rabbit, railway, sound, finishZoom, decorated, ornaments, away]);
+  }, [sprites, walk, rabbit, railway, sound, finishZoom, decorated, ornaments, away, inside]);
+
+  // Let a solo train finish while the clearing's render loop is suspended.
+  useEffect(() => {
+    if (!inside) return;
+    sound("stopWind");
+    const entered = performance.now();
+    return () => {
+      if (railway.phase === "alone") {
+        railway.advance((performance.now() - entered) / 1000, sound);
+        setPhase(railway.phase);
+      }
+    };
+  }, [inside, railway, sound]);
+
+  if (inside && sprites) {
+    return <Workshop sprites={sprites} sound={sound} leave={closeVisit} />;
+  }
 
   return (
     <main className="minner winter" aria-label="Vinterkartet på Minner" lang="nb" data-phase={phase} data-area={away ? "forest" : "clearing"} data-landing={onLanding ? "" : undefined}>
@@ -477,7 +492,7 @@ export default function WinterMap({ onLanding }: { onLanding?: (target: HTMLElem
         </div>
         {panel && <Visit panel={panel} running={railway.running} powered={powered}
           box={{ hasKey: powered && hasKey, unlocked: powered && unlocked, unlock: () => updateSave({ minner: { unlocked: true } }) }}
-          close={() => setPanel(undefined)} walkTo={walkToVisit} depart={depart} />}
+          close={closeVisit} depart={depart} />}
       </>}
     </main>
   );
