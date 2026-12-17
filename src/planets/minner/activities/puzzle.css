@@ -10,13 +10,82 @@ dialog.visit--house {
 
 .visit--house .puzzle {
   position: relative;
-  width: min(100%, max(310px, (100dvh - 310px) * 16 / 9));
-  aspect-ratio: 16 / 9;
-  background: #101327;
+  width: min(100%, max(280px, (100dvh - 260px) * 4 / 3));
+  aspect-ratio: 4 / 3;
+  background: radial-gradient(ellipse at center, #223557, #10182d);
   box-shadow: 0 0 0 3px #e8c492, 0 0 0 6px #7b4638, 0 8px 26px #020618aa;
   margin-block: 6px;
   touch-action: none;
 }
+
+.puzzle[data-solved="true"] {
+  background: transparent;
+  box-shadow: none;
+  perspective: 1100px;
+}
+.puzzle__card {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  transform-style: preserve-3d;
+  cursor: pointer;
+  container-type: inline-size;
+}
+.visit .puzzle__card:hover { filter: none; }
+.puzzle__card[data-back="true"] { transform: rotateY(180deg); }
+.puzzle__card > * {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  box-shadow: 0 0 0 5px #ffedcc, 0 9px 26px #020618aa;
+}
+.puzzle__note {
+  transform: rotateY(180deg);
+  background: #f5deb4;
+  overflow: hidden;
+}
+/* Crop the notebook binding without shifting the cuts or the tip of the heart. */
+.puzzle__note img {
+  transform: scale(1.07);
+  transform-origin: bottom center;
+}
+.puzzle__cuts {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke-width: .85;
+  opacity: .45;
+  pointer-events: none;
+}
+.puzzle__note .puzzle__cuts { opacity: .48; }
+
+.puzzle__turn {
+  position: absolute;
+  right: 2.4%;
+  bottom: 3.2%;
+  width: clamp(24px, 6cqw, 34px);
+  aspect-ratio: 1;
+  padding: 1.1%;
+  box-sizing: border-box;
+  border-radius: 50%;
+  color: #fff3ce;
+  background: #101933be;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.puzzle__card:is(:hover, :focus-visible) .puzzle__turn { transform: rotate(25deg); }
+
+.puzzle__again { border: none; background: none; color: #ffe0a8; text-decoration: underline; text-underline-offset: 4px; }
 
 .puzzle img {
   display: block;
@@ -32,19 +101,32 @@ dialog.visit--house {
   min-height: 0;
   touch-action: none;
   cursor: grab;
-  box-shadow: inset 0 0 0 1px #10132ddd, inset 1px 1px 0 1px #ffffff4a;
+  background: transparent;
+  color: #fff0ceba;
 }
+
+.puzzle__piece svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  filter: drop-shadow(0 3px 2px #0009);
+}
+.puzzle__piece svg > path { stroke: currentColor; }
 
 .puzzle .puzzle__piece:disabled {
   cursor: default;
+  color: #ffe2ae88;
   opacity: 1;
-  box-shadow: inset 0 0 0 1px #ffd48e99;
 }
+.puzzle__piece:disabled svg { filter: none; }
 
 .puzzle__piece span {
   position: absolute;
-  top: 4px;
-  right: 4px;
+  top: 5%;
+  right: 5%;
+  font-size: clamp(10px, 1.5vw, 14px);
   background: #17203bed;
   color: #ffe1a1;
   border-radius: 50%;
@@ -54,7 +136,9 @@ dialog.visit--house {
 
 .puzzle .puzzle__piece:is([aria-pressed="true"], [data-dragging], :focus-visible) {
   z-index: 1;
-  box-shadow: inset 0 0 0 3px #ffda87, 0 4px 10px #0007;
+  outline: none;
+  color: #ffda87;
+  stroke-width: 3;
   filter: brightness(1.2);
 }
 
@@ -64,14 +148,11 @@ dialog.visit--house {
 }
 
 .puzzle__info strong { color: var(--amber); font-size: .88rem; }
-.puzzle__info p { margin: 4px 0 0; }
-
-/* Keep the board still when the instructions wrap after selecting a tile. */
-@media (max-width: 460px), (max-height: 520px) {
-  .puzzle__info p { min-height: 2lh; }
-}
 
 @media (prefers-reduced-motion: no-preference) {
+  .puzzle__card { transition: transform .62s ease-in-out; }
+  .puzzle__turn { transition: transform .25s ease; }
+  .puzzle__piece svg { transition: transform .23s ease-out; }
   .puzzle__piece { transition: transform .23s ease-out; }
   .puzzle[data-solved="true"] { animation: puzzle-complete .85s ease-out; }
   @keyframes puzzle-complete {

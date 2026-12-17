@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef } from "react";
 import { playForestSound } from "./forest/sounds";
 import type { ForestSound } from "./forest/forestPass";
 
-type Sound = ForestSound | "stopWind" | "snow" | "wind" | "gust" | "paper" | "reveal" | "purr" | "wake" | "start" | "wheel" | "steam" | number;
+type Sound = ForestSound | "stopWind" | "snow" | "wind" | "gust" | "paper" | "reveal" | "purr" | "wake" | "start" | "wheel" | "steam" | "lock" | number;
 
 export function useMapSounds() {
   const context = useRef<AudioContext>();
@@ -39,6 +39,27 @@ export function useMapSounds() {
 
       if (sound === "snap" || sound === "creak" || sound === "hollow" || sound === "skid") {
         forest.current = playForestSound(audio, sound);
+        return;
+      }
+
+      if (sound === "lock") {
+        // The latch catches twice, each time with a short metallic overtone.
+        for (const offset of [0, .115]) {
+          for (const [hz, volume, length] of [[240, .09, .09], [1580, .028, .052]]) {
+            const tone = audio.createOscillator();
+            const gain = audio.createGain();
+            const at = now + offset;
+            tone.type = "triangle";
+            tone.frequency.setValueAtTime(offset ? hz * .8 : hz, at);
+            tone.frequency.exponentialRampToValueAtTime(hz * .4, at + length);
+            gain.gain.setValueAtTime(0, at);
+            gain.gain.linearRampToValueAtTime(volume, at + .003);
+            gain.gain.exponentialRampToValueAtTime(.0001, at + length);
+            tone.connect(gain).connect(audio.destination);
+            tone.start(at);
+            tone.stop(at + length);
+          }
+        }
         return;
       }
 

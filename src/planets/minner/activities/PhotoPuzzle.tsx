@@ -1,12 +1,29 @@
 import { useGameSave, updateSave } from "../../../shared/storage/gameSave";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { withBase } from "../../../shared/basePath";
+import { board, columns, looseTransform, rows, seams, shapes } from "./jigsaw";
 import "./puzzle.css";
 
-const photo = withBase("/images/worlds/minner/freia-arrival.webp");
-const columns = 4;
-const rows = 3;
+const photo = withBase("/images/worlds/minner/puzzle-winter.svg");
+const hint = withBase("/images/worlds/minner/puzzle-letter.svg");
+const description = "To som lener seg inntil hverandre under nordlyset";
 const count = columns * rows;
+
+function PuzzleDetails({ reverse = false }: { reverse?: boolean }) {
+  return (
+    <>
+      <svg className="puzzle__cuts" viewBox={board} aria-hidden>
+        <g transform={reverse ? `translate(${columns * 100} 0) scale(-1 1)` : undefined}>
+          <path d={seams} stroke="#fff9dc" transform="translate(0.55 0.7)" />
+          <path d={seams} stroke="#180f22" />
+        </g>
+      </svg>
+      <svg className="puzzle__turn" viewBox="0 0 24 24" aria-hidden>
+        <path d="M3 10a9 9 0 0 1 16-3l2 3m0-6v6h-6M21 14a9 9 0 0 1-16 3l-2-3m0 6v-6h6" />
+      </svg>
+    </>
+  );
+}
 
 function shuffle() {
   const pieces = Array.from({ length: count }, (_, i) => i);
@@ -26,13 +43,25 @@ export function PhotoPuzzle() {
   const pieces = puzzle ?? initial;
   const [selected, setSelected] = useState<number>();
   const [preview, setPreview] = useState(false);
+  const [back, setBack] = useState(false);
   const drag = useRef<Drag>();
   const correct = pieces.filter((piece, i) => piece === i).length;
   const solved = correct === count;
 
+  function flip() {
+    if (!back) updateSave({ minner: { jacketClue: true } });
+    setBack(!back);
+  }
+
   useEffect(() => {
     if (!puzzle) updateSave({ minner: { puzzle: initial } });
   }, [puzzle, initial]);
+
+  useEffect(() => {
+    if (!preview) return;
+    const timer = window.setTimeout(() => setPreview(false), 5000);
+    return () => window.clearTimeout(timer);
+  }, [preview]);
 
   function setPieces(next: number[]) {
     const complete = next.every((piece, i) => piece === i);
@@ -81,23 +110,33 @@ export function PhotoPuzzle() {
 
   return (
     <>
-      <p className="visit__label">Huset</p>
-      <h2 id="visit-title">{solved ? "Et helt minne" : "På arbeidsbenken"}</h2>
+      <p className="visit__label"><span id={solved ? "visit-title" : undefined}>Huset</span></p>
+      {!solved && <h2 id="visit-title">På arbeidsbenken</h2>}
       <div className="puzzle" data-solved={solved} role="group" aria-label="Bildepuslespill">
-        {preview || solved ? (
-          <img src={photo} alt="Freia på taket over den opplyste kanalbyen" draggable={false} />
+        {solved ? (
+          <button type="button" className="puzzle__card" data-back={back} onClick={flip}
+            aria-label={back ? "Vis forsiden" : "Vis baksiden"} aria-describedby={back ? "puzzle-note" : undefined}>
+            <span className="puzzle__front" aria-hidden={back}>
+              <img src={photo} alt={description} draggable={false} />
+              <PuzzleDetails />
+            </span>
+            <span className="puzzle__note" id="puzzle-note" aria-hidden={!back}>
+              <img src={hint} alt="PS. Se i lommen på jakken min." draggable={false} />
+              <PuzzleDetails reverse />
+            </span>
+          </button>
+        ) : preview ? (
+          <img src={photo} alt={description} draggable={false} />
         ) : pieces.map((piece, i) => {
           const locked = piece === i;
+          const { outline, viewBox } = shapes[piece];
           return (
             <button type="button" key={piece} className="puzzle__piece"
               aria-label={`Brikke ${piece + 1}, plass ${i + 1}${locked ? ", riktig" : ""}`}
               aria-pressed={selected === i} disabled={locked}
               style={{
                 width: 100 / columns + "%", height: 100 / rows + "%",
-                transform: `translate(${i % columns * 100}%, ${Math.floor(i / columns) * 100}%)`,
-                backgroundImage: "url(" + photo + ")",
-                backgroundSize: `${columns * 100}% ${rows * 100}%`,
-                backgroundPosition: `${piece % columns * 100 / (columns - 1)}% ${Math.floor(piece / columns) * 100 / (rows - 1)}%`
+                transform: `translate(${i % columns * 100}%, ${Math.floor(i / columns) * 100}%)`
               }}
               onPointerDown={event => startDrag(event, i)}
               onPointerMove={moveDrag} onPointerUp={drop} onPointerCancel={drop}
@@ -107,18 +146,30 @@ export function PhotoPuzzle() {
                 if (selected === undefined) setSelected(i);
                 else swap(selected, i);
               }}>
+              <svg viewBox={viewBox} aria-hidden style={{ transform: locked ? "none" : looseTransform(pieces, i) }}>
+                <defs>
+                  <clipPath id={`cut-${piece}`}><path d={outline} /></clipPath>
+                </defs>
+                <image href={photo} width={columns * 100} height={rows * 100}
+                  preserveAspectRatio="none" clipPath={`url(#cut-${piece})`} />
+                <path d={outline} fill="none" vectorEffect="non-scaling-stroke" />
+              </svg>
               {locked && <span aria-hidden>✓</span>}
             </button>
           );
         })}
       </div>
-      <div className="puzzle__info" role="status">
-        <strong>{correct} av {count} på plass</strong>
-        <p>{solved ? "Alle brikkene har funnet hjem. Se hva som lyser over døra!" : preview ? "Se etter lyset i vinduene og buen på broen."
-          : selected === undefined ? "Trykk på to brikker for å bytte plass, eller dra dem." : "Velg en brikke å bytte med."}</p>
-      </div>
+      {!solved && (
+        <div className="puzzle__info" role="status">
+          <strong>{correct} av {count} på plass</strong>
+        </div>
+      )}
       {solved ? (
-        <button type="button" className="visit__action" onClick={() => setPieces(shuffle())}>Legg på nytt</button>
+        <button type="button" className="puzzle__again" onClick={() => {
+          setBack(false);
+          setPreview(false);
+          setPieces(shuffle());
+        }}>Legg på nytt</button>
       ) : (
         <button type="button" className="visit__action" onClick={() => {
           setSelected(undefined);

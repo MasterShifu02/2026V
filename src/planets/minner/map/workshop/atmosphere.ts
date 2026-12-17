@@ -4,16 +4,25 @@ import type { Furnishing } from "./floor";
 type Pen = CanvasRenderingContext2D;
 export type Reaction = { item: Furnishing; start: number };
 
-// Clip weather to the glass, clear of the brass telescope and the photo.
+// Intersect the upright openings with the four rows of glass. The side
+// rails slope down toward the viewer on both wings of the bay window.
 function panes() {
-  const glass = new Path2D();
-  for (const [left, right, bottom] of [
-    [444, 469, 221], [475, 503, 207], [510, 536, 196], [552, 584, 199],
-    [600, 658, 188], [665, 735, 138], [743, 803, 127], [810, 859, 198],
-    [861, 947, 178], [970, 1010, 183], [1030, 1071, 196],
-    [1080, 1127, 211], [1136, 1183, 220], [1191, 1238, 232]
-  ]) glass.rect(left, 37, right - left, bottom - 37);
-  return glass;
+  const columns = new Path2D();
+  for (const [left, right, top, bottom] of [
+    [444, 469, 60, 221], [475, 503, 32, 207], [510, 536, 32, 196], [552, 584, 39, 199],
+    [599, 738, 42, 129], [599, 709, 129, 154], [599, 661, 154, 192],
+    [745, 801, 30, 128], [809, 948, 42, 178], [809, 861, 178, 198],
+    [970, 1010, 41, 196], [1030, 1073, 32, 196], [1081, 1127, 32, 211],
+    [1136, 1183, 40, 220], [1192, 1238, 68, 232]
+  ]) columns.rect(left, top, right - left, bottom - top);
+
+  const rows = new Path2D(
+    "M441 27H1240V100L1020 56H544L441 80Z " +
+    "M441 88L544 63H1020L1240 108V153L1020 109H544L441 135Z " +
+    "M441 143L544 117H1020L1240 161V202L1020 155H544L441 184Z " +
+    "M441 192L544 163H1020L1240 211V248L1020 199H544L441 232Z"
+  );
+  return { columns, rows };
 }
 
 const tau = Math.PI * 2;
@@ -27,13 +36,6 @@ function respond(c: Pen, { item, start }: Reaction, time: number) {
     for (const star of [837, 877]) glow(c, star, 87, 64, "#bdfbff");
   } else if (item.id === "globe") {
     glow(c, 1097, 317, 70, "#8adfff");
-  } else if (item.id === "vinyl") {
-    c.fillStyle = "#ffdb84";
-    for (let i = 0; i < 3; i++) {
-      const angle = phase * tau + i * .16;
-      c.fillRect(Math.round(1319 + Math.cos(angle) * 32), Math.round(654 + Math.sin(angle) * 30), 4, 4);
-    }
-    glow(c, 1319, 654, 55, "#ff4b26");
   } else {
     // A reflection runs across the photograph or the journal page.
     c.save();
@@ -53,7 +55,8 @@ export function roomLights() {
     if (reaction) respond(c, reaction, time);
     if (time) {
       c.save();
-      c.clip(glass);
+      c.clip(glass.columns);
+      c.clip(glass.rows);
       c.globalAlpha = .24;
       glow(c, 742 + Math.sin(time * .33) * 167, 76, 155, "#37ebc8");
       glow(c, 837, 87, 22 + 12 * Math.sin(time * 1.9), "#c2f5ff");
@@ -69,7 +72,7 @@ export function roomLights() {
       c.restore();
 
       c.globalAlpha = .18 + .045 * Math.sin(4 * time) + .03 * Math.cos(9 * time);
-      for (const [x, y] of [[863, 842], [177, 117], [1255, 425]]) glow(c, x, y, 74, "#ffa534");
+      for (const [x, y] of [[177, 117], [1255, 425]]) glow(c, x, y, 74, "#ffa534");
       c.beginPath();
       c.arc(1098, 314, 43, 0, tau);
       c.clip();

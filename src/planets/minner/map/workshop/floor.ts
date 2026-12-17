@@ -19,7 +19,8 @@ const furniture = [
   [0, 744, 186, 941],       // plant
   [894, 455, 1416, 641],    // workbench
   [1182, 363, 1416, 941],   // lamp, record player and bag
-  [811, 783, 921, 941]      // entry lantern
+  [444, 800, 588, 941],    // slippers
+  [856, 777, 1046, 941]     // glitter box
 ];
 
 // Test the whole segment against the edges and normal of each rectangle.
@@ -47,14 +48,25 @@ export function enterWorkshop() {
 
 // Names are for screen readers. Only the small glints are drawn in the room.
 export type Furnishing = {
-  id: "telescope" | "photo" | "globe" | "journal" | "puzzle" | "vinyl" | "door";
+  id: "telescope" | "photo" | "globe" | "journal" | "puzzle" | "vinyl" | "door" | "bed" | "jacket" | "glitter";
   name: string;
   rect: [left: number, top: number, width: number, height: number];
   stop: Point;
   face: Direction;
 };
 
+export const bed: Furnishing = {
+  id: "bed", name: "Senga", rect: [165, 159, 236, 104],
+  stop: { x: 350, y: 391 }, face: "north"
+};
+
+export const glitterBox: Furnishing = {
+  id: "glitter", name: "Anis glitterboks", rect: [886, 780, 128, 96],
+  stop: { x: 897, y: 728 }, face: "south"
+};
+
 export const furnishings: Furnishing[] = [
+  bed, glitterBox,
   { id: "journal", name: "Adis uferdige dagbok", rect: [204, 605, 158, 98],
     stop: { x: 443, y: 710 }, face: "west" },
   { id: "telescope", name: "Teleskopet", rect: [619, 125, 175, 206],
@@ -71,10 +83,17 @@ export const furnishings: Furnishing[] = [
     stop: { x: entrance.x, y: 861 }, face: "south" }
 ];
 
-export function nearest(p: Point) {
+export const jacket: Furnishing = {
+  id: "jacket", name: "Den rutete jakka", rect: [73, 178, 84, 95],
+  stop: { x: 232, y: 390 }, face: "north"
+};
+
+export const withJacket = [...furnishings, jacket];
+
+export function nearest(p: Point, items = furnishings) {
   let best: Furnishing | undefined;
   let range = 88;
-  for (const item of furnishings) {
+  for (const item of items) {
     const d = distance(p, item.stop);
     if (d < range) {
       best = item;
@@ -82,4 +101,12 @@ export function nearest(p: Point) {
     }
   }
   return best;
+}
+
+// Keep the whole ball on the boards, leaving the doormat and its tap target free.
+export function yarnFits(x: number, y: number) {
+  return x >= 82 && x <= 1150 && y >= 363 && y <= 800 &&
+    !(y > 765 && x > 570 && x < 830) &&
+    furniture.every(([left, top, right, bottom]) =>
+      x < left - 28 || x > right + 28 || y < top - 30 || y > bottom + 30);
 }

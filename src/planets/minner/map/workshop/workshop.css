@@ -25,14 +25,14 @@
 @media (min-aspect-ratio: 1/1) and (max-aspect-ratio: 1416/941) {
   .workshop__scene { width: 100%; height: auto; }
 }
-.workshop__art, .workshop__scene canvas {
+.workshop__art, .workshop__scene canvas:not(.deck) {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   image-rendering: pixelated;
 }
-.workshop__scene canvas { cursor: crosshair; }
+.workshop__scene canvas:not(.deck) { cursor: crosshair; }
 .workshop__item {
   position: absolute;
   transform: translate(-50%, -50%);
@@ -58,6 +58,9 @@
   right: 46%;
 }
 .workshop__item[data-item=telescope]::after { top: 4%; }
+.workshop__item[data-item=jacket]:not(:focus-visible)::after { display: none; }
+.workshop__scene[data-jump=glitter] .workshop__item[data-item=glitter]::after,
+.workshop__scene[data-jump=bed] .workshop__item[data-item=bed]::after { display: none; }
 .workshop__item:is([data-near],:focus-visible)::after { scale: 1.45; }
 @media (hover: hover) {
   .workshop__item:hover::after { scale: 1.6; }
@@ -82,3 +85,39 @@
   }
 }
 .workshop__retry { position: fixed; top: 45%; left: 50%; translate: -50%; background: #251532; padding: 14px; }
+
+.workshop__yarn {
+  position: absolute;
+  width: max(44px, 4.5%);
+  height: max(44px, 6.8%);
+  transform: translate(-50%, -50%);
+  border: 0;
+  padding: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+.workshop__yarn::before {
+  content: "";
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 3.672cqw;
+  height: 5.101cqh;
+  translate: -50% -50%;
+  rotate: var(--spin, 0rad);
+  background: url("/images/worlds/minner/yarn.png") center / contain no-repeat;
+}
+.workshop__yarn[data-held]::after { display: none; }
+.workshop__yarn::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: calc(50% + 1.6cqh) auto auto 50%;
+  translate: -50% 0;
+  width: 3.4cqw;
+  height: 1.2cqh;
+  border-radius: 50%;
+  background: #340f21a8;
+  filter: blur(2px);
+}
+.workshop__yarn:is(:focus-visible, :hover) { filter: drop-shadow(0 0 4px #ffca72); }
