@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Handwriting } from "./Handwriting";
+import { CassetteRadio } from "./CassetteRadio";
 import { lakeHeight } from "./lake";
 import "./lakeMoment.css";
 
@@ -66,6 +67,7 @@ export function LakeMoment({ seated, paused, open, close }: {
   return (
     <>
       <div className="hike-moment" data-paused={paused || reading || hidden || undefined}>
+        <CassetteRadio seated={seated} />
         <button type="button" className="hike-slip" aria-label="Åpne lappen på benken" aria-haspopup="dialog"
           disabled={!seated} style={{ top: "var(--bench-y)", left: `calc(50% + ${32 / lakeHeight * 100}dvh * var(--bench-zoom))` }}
           onClick={() => { open(); setReading(true); }}>

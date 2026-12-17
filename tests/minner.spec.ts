@@ -596,7 +596,7 @@ test("Ani kan gå til toget, sende det av sted og besøke huset uten å miste po
   await wake(page);
   await expect(button(page, "Huset")).toBeVisible();
   expect((await readSave(page)).settings.paused).toBe(true);
-  await button(page, "Tilbake til universet").click();
+  await button(page, "Tilbake til universet").click({ delay: 950 });
   await expect(page).toHaveURL(/\/univers$/);
 });
 

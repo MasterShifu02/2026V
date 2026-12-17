@@ -1,20 +1,21 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { withBase } from "../../../../shared/basePath";
 import { paintDeck } from "./turntable";
 import "./records.css";
 
 // Files live under public/audio/worlds/minner. Each sleeve sets its vinyl colour.
+export const openingRecord = { title: "La vie en rose", file: "la-vie-en-rose.mp3", color: "#16d5c0" };
 const records = [
-  { title: "Peisglød", file: "glod.m4a", color: "#ee3044" },
-  { title: "Nordlys", file: "nordlys.m4a", color: "#16d5c0" },
-  { title: "Stjernestøv", file: "stjernestov.m4a", color: "#ac73ff" }
+  openingRecord,
+  { title: "I Think They Call This Love", file: "i-think-they-call-this-love.mp3", color: "#ee3044" },
+  { title: "Until I Found You", file: "until-i-found-you.mp3", color: "#ac73ff" }
 ];
 type RecordSide = typeof records[number];
 
 // Owned by the room, so closing the picker never interrupts a song.
 export function useRecords() {
   const [audio] = useState(() => new Audio());
-  const [side, setSide] = useState(records[0]);
+  const [side, setSide] = useState(openingRecord);
   const [playing, setPlaying] = useState(false);
   const [error, setError] = useState(false);
 
@@ -33,7 +34,7 @@ export function useRecords() {
     };
   }, [audio]);
 
-  function toggle(next: RecordSide) {
+  const toggle = useCallback((next: RecordSide) => {
     if (next === side && !audio.paused && !audio.error) {
       audio.pause();
       return;
@@ -50,7 +51,7 @@ export function useRecords() {
         setError(true);
       }
     });
-  }
+  }, [audio, side]);
   return { audio, side, playing, error, toggle };
 }
 

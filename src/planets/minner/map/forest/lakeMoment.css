@@ -1,5 +1,5 @@
 .winter__bench { opacity: 0; }
-.hike-slip:disabled { pointer-events: none; }
+.hike-slip:disabled, .hike-radio:disabled { pointer-events: none; }
 
 .hike-moment {
   position: absolute;
@@ -27,7 +27,7 @@
   1% { opacity: 1; }
   to { stroke-dashoffset: 0; }
 }
-.hike-slip {
+.hike-slip, .hike-radio {
   position: absolute;
   pointer-events: auto;
   width: max(44px, 6dvh);
@@ -39,6 +39,50 @@
   display: grid;
   place-items: center;
   border-radius: 50%;
+}
+
+.hike-radio {
+  left: calc(50% + var(--rock-x) * var(--bench-zoom));
+  top: calc(var(--bench-y) + var(--rock-y) * var(--bench-zoom));
+  width: max(44px, 6dvh);
+  height: max(44px, 7dvh);
+  border-radius: 4px;
+}
+.hike-radio svg {
+  width: 4.2dvh;
+  transform: scale(var(--bench-zoom)) rotate(16deg);
+  filter: drop-shadow(-.3dvh .35dvh 0 #050c2a88) brightness(.87);
+}
+.hike-radio::after {
+  content: "";
+  position: absolute;
+  width: 6dvh;
+  height: 1.4dvh;
+  transform: scale(var(--bench-zoom)) translate(-.7dvh, 3dvh);
+  background: linear-gradient(#adc9ef 0 35%, #6986bd 36% 58%, #33487b 59%);
+  clip-path: polygon(0 55%, 13% 55%, 13% 40%, 29% 40%, 29% 60%, 52% 60%, 52% 35%, 64% 35%, 64% 16%, 80% 16%, 80% 36%, 91% 36%, 91% 55%, 100% 55%, 100% 74%, 80% 74%, 80% 91%, 20% 91%, 20% 79%, 0 79%);
+}
+.hike-radio__light { fill: #263451; }
+.hike-radio[aria-pressed="true"] .hike-radio__light {
+  fill: #fffd9d;
+  filter: drop-shadow(0 0 2px #ff6d16);
+}
+.hike-radio[aria-pressed="true"] .hike-radio__key { transform: translateY(2px); }
+.hike-radio__error {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 24%;
+  padding: 8px 12px;
+  background: #101631ef;
+  color: #ffe2ab;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hike-radio[aria-pressed="true"] .hike-radio__hub {
+    transform-origin: .5px .5px;
+    animation: tape-turn 1.8s steps(12) infinite;
+  }
+  @keyframes tape-turn { to { transform: rotate(1turn); } }
 }
 
 .hike-slip svg {

@@ -12,8 +12,9 @@ import { roomLights, type Reaction } from "./atmosphere";
 import { Yarn } from "./yarn";
 import { WorkshopJump } from "./jump";
 import { Glitter } from "./glitter";
-import { slippers } from "./slippers";
-import { Deck, RecordMenu, useRecords } from "./Records";
+import { Slippers } from "./slippers";
+import { fire } from "./hearth";
+import { Deck, openingRecord, RecordMenu, useRecords } from "./Records";
 import "./workshop.css";
 
 const background = withBase("/images/worlds/minner/workshop.webp");
@@ -74,7 +75,14 @@ export function Workshop({ sprites, sound, leave }: Props) {
   const [puzzle, setPuzzle] = useState(false);
   const [records, setRecords] = useState(false);
   const player = useRecords();
-  const { jacketClue, key } = useGameSave().minner;
+  const { jacketClue, key, hearthLit } = useGameSave().minner;
+  const [slippers] = useState(() => new Slippers());
+  const { audio, playing, side, toggle } = player;
+  useEffect(() => {
+    if (hearthLit || !playing || side !== openingRecord) return;
+    slippers.start(view.current!);
+    updateSave({ minner: { hearthLit: true } });
+  }, [hearthLit, playing, side, slippers]);
   const items = jacketClue && !key ? withJacket : furnishings;
   const [foundKey, setFoundKey] = useState(false);
   const [near, setNear] = useState<Furnishing>();
@@ -112,6 +120,9 @@ export function Workshop({ sprites, sound, leave }: Props) {
       if (item.id === jump.destination) return;
     }
     frameObject(view.current!, item);
+    // Keep play() in the original tap for iOS. Freia can walk up as the song starts.
+    const firstPlay = item.id === "vinyl" && !hearthLit && !audio.src;
+    if (firstPlay) toggle(openingRecord);
     walk.go(item.stop, undefined, () => {
       walk.stop();
       walk.facing = item.face;
@@ -127,7 +138,10 @@ export function Workshop({ sprites, sound, leave }: Props) {
         sound(784);
         return;
       }
-      if (item.id === "vinyl") return setRecords(true);
+      if (item.id === "vinyl") {
+        if (!firstPlay) setRecords(true);
+        return;
+      }
       sound(item.id === "puzzle" || item.id === "journal" ? "paper" : 523);
       if (item.id === "puzzle") setPuzzle(true);
       else reaction.current = { item, start: performance.now() / 1000 };
@@ -148,6 +162,7 @@ export function Workshop({ sprites, sound, leave }: Props) {
     if (!loaded || puzzle || records) return;
     const keydown = (event: KeyboardEvent) => {
       if (event.altKey || event.ctrlKey || event.metaKey) return;
+      if (directions[event.code] || event.code === "KeyE" || event.key === "Escape") slippers.releaseCamera();
       if (directions[event.code]) {
         event.preventDefault();
         jump.returnToFloor();
@@ -175,7 +190,7 @@ export function Workshop({ sprites, sound, leave }: Props) {
       window.removeEventListener("blur", release);
       release();
     };
-  }, [loaded, puzzle, records, walk, leave, sound, yarn, jump, items]);
+  }, [loaded, puzzle, records, walk, leave, sound, yarn, jump, items, audio, toggle, hearthLit, slippers]);
 
   useEffect(() => {
     if (!loaded || puzzle) return;
@@ -183,7 +198,6 @@ export function Workshop({ sprites, sound, leave }: Props) {
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const lights = roomLights();
     const glitter = new Glitter();
-    const drawSlippers = slippers();
     const viewport = view.current!;
     const button = cat.current!;
     const toy = ball.current!;
@@ -194,7 +208,7 @@ export function Workshop({ sprites, sound, leave }: Props) {
     let last: Furnishing | undefined | null = null;
     const frame = (now: number) => {
       frameId = requestAnimationFrame(frame);
-      if (now - previous < (walk.path.length || walk.keys.size || yarn.active || jump.jumping ? 14 : 40)) return;
+      if (now - previous < (walk.path.length || walk.keys.size || yarn.active || jump.jumping || slippers.active ? 14 : 40)) return;
       const time = now / 1000;
       const dt = previous ? Math.min(.05, (now - previous) / 1000) : 0;
       previous = now;
@@ -214,6 +228,7 @@ export function Workshop({ sprites, sound, leave }: Props) {
       }
       if (previousDestination !== jump.destination) setDestination(jump.destination);
       const { x, y } = walk.position;
+      slippers.advance(dt, motion.matches, viewport, room.width);
       if (y > 848 && Math.abs(x - entrance.x) < 85 && walk.keys.size && walk.facing === "south") {
         leave();
         return;
@@ -249,7 +264,8 @@ export function Workshop({ sprites, sound, leave }: Props) {
       const animation = motion.matches ? 0 : time;
       c.clearRect(0, 0, room.width, room.height);
       lights(c, animation, reaction.current);
-      drawSlippers(c, motion.matches ? 0 : dt);
+      if (hearthLit) fire(c, animation, slippers.fireAge);
+      slippers.draw(c);
       glitter.drawBox(c, animation);
       yarn.draw(c, yarnPoint);
       if (jump.active) {
@@ -268,10 +284,11 @@ export function Workshop({ sprites, sound, leave }: Props) {
     };
     frameId = requestAnimationFrame(frame);
     return () => cancelAnimationFrame(frameId);
-  }, [loaded, puzzle, walk, sprites, leave, sound, yarn, jump, items]);
+  }, [loaded, puzzle, walk, sprites, leave, sound, yarn, jump, items, hearthLit, slippers]);
 
   return (
-    <main className="minner winter workshop" ref={view} lang="nb" aria-label="Adis verksted" data-area="workshop">
+    <main className="minner winter workshop" ref={view} lang="nb" aria-label="Adis verksted" data-area="workshop"
+      onPointerDownCapture={() => slippers.releaseCamera()} onWheel={() => slippers.releaseCamera()}>
       <div className="workshop__scene" data-jump={destination}>
         <img key={attempt} className="workshop__art" src={background} draggable={false} alt=""
           onLoad={() => setLoaded(true)} onError={() => setFailed(true)} />

@@ -12,6 +12,7 @@ import { world } from "../world";
 import { forestPainter, ForestJourney } from "./journey";
 import { drawBenchCat } from "./benchCat";
 import { LakeMoment } from "./LakeMoment";
+import { lakeHeight, radioRock, seatY } from "./lake";
 import { gate, lake, trailTarget, trailX } from "./trail";
 
 type Props = {
@@ -22,9 +23,10 @@ type Props = {
   pet: () => void;
   sound: ReturnType<typeof useMapSounds>;
   returnHome: () => void;
+  setArea: (area: "trail" | "lake") => void;
 };
 
-export default function ForestScene({ walk, paused, sprites, cat, pet, sound, returnHome }: Props) {
+export default function ForestScene({ walk, paused, sprites, cat, pet, sound, returnHome, setArea }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [view] = useState(() => new ForestJourney(getSave().minner.shadowSeen));
   const [phase, setPhase] = useState(view.phase);
@@ -58,7 +60,11 @@ export default function ForestScene({ walk, paused, sprites, cat, pet, sound, re
     const resize = new ResizeObserver(([entry]) => {
       const { width, height } = entry.contentRect;
       still = false;
-      if (height) surface.width = Math.ceil(width * world.height / height);
+      if (!height) return;
+      surface.width = Math.ceil(width * world.height / height);
+      const rock = radioRock(Math.ceil(surface.width * lakeHeight / world.height));
+      overlay.current?.style.setProperty("--rock-x", (rock.x - 8) / lakeHeight * 100 + "dvh");
+      overlay.current?.style.setProperty("--rock-y", ((rock.y + 5) / lakeHeight - seatY / world.height) * 100 + "dvh");
     });
     resize.observe(surface);
     let previous = performance.now();
@@ -73,7 +79,10 @@ export default function ForestScene({ walk, paused, sprites, cat, pet, sound, re
       if (pause.current || document.hidden) return;
       const before = view.phase;
       view.advance(walk, dt, time, motion.matches, sound);
-      if (before !== view.phase) setPhase(view.phase);
+      if (before !== view.phase) {
+        setPhase(view.phase);
+        setArea(view.phase === "trail" ? "trail" : "lake");
+      }
       if (walk.position.y <= gate.y) {
         cancelAnimationFrame(frameId);
         returnHome();
@@ -103,7 +112,8 @@ export default function ForestScene({ walk, paused, sprites, cat, pet, sound, re
       const x = gate.x + (trailX(walk.position.y) - gate.x) * follow;
       focus.current = x;
       const left = x - width / 2;
-      const seatX = -30 + .45 * (walk.position.x - gate.x);
+      // Keep Freia near the middle of the bench, clear of the receipt.
+      const seatX = .08 * (walk.position.x - gate.x);
       button.toggleAttribute("data-rolling", isRolling(walk.petting, time));
       if (width > world.width * 2 - 40) {
         c.fillStyle = "#050b20";
@@ -169,7 +179,7 @@ export default function ForestScene({ walk, paused, sprites, cat, pet, sound, re
       cancelAnimationFrame(frameId);
       resize.disconnect();
     };
-  }, [view, walk, sprites, cat, returnHome, sound]);
+  }, [view, walk, sprites, cat, returnHome, sound, setArea]);
 
   return (
     <div className="winter__forest" data-view={seated ? "lake" : phase}>

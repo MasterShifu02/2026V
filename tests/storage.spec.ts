@@ -23,6 +23,7 @@ function completed() {
     gift: true,
     shadowSeen: true,
     fawnSeen: true,
+    hearthLit: true,
     power: true,
     key: true,
     jacketClue: true,
@@ -57,6 +58,7 @@ test("en lagring fra før postkortene beholder strømmen og kan prøve tidslinje
   Reflect.deleteProperty(previous.minner, "engraving");
   Reflect.deleteProperty(previous.minner, "shadowSeen");
   Reflect.deleteProperty(previous.minner, "fawnSeen");
+  Reflect.deleteProperty(previous.minner, "hearthLit");
   await seed(page, previous);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await unlock(page, "minner/vinterkart");
@@ -69,7 +71,7 @@ test("en lagring fra før postkortene beholder strømmen og kan prøve tidslinje
   await button("Åpne reiseminnene").click();
   await expect(button("Stopp 1")).toBeVisible();
   expect((await readSave(page)).minner).toMatchObject({
-    stations: [], engraving: "", jacketClue: false, shadowSeen: false, fawnSeen: false, power: true, key: true
+    stations: [], engraving: "", jacketClue: false, shadowSeen: false, fawnSeen: false, hearthLit: false, power: true, key: true
   });
 });
 
@@ -232,7 +234,7 @@ test("en gammel fane kan ikke skrive tilbake slettet fremdrift etter nullstillin
   await expect(page.getByRole("button", { name: "Start på nytt", exact: true })).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(yes(page)).toBeVisible();
-  await other.getByRole("button", { name: "Tilbake til universet" }).click();
+  await other.getByRole("button", { name: "Tilbake til universet" }).press("Enter", { delay: 950 });
   await expect(yes(other)).toBeVisible();
   expect((await readSave(page)).minner).toEqual(newSave().minner);
   expect((await readSave(page)).universe.ticket).toBe(false);

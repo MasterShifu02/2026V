@@ -1,12 +1,13 @@
 import { getSave, useGameSave } from "../../../shared/storage/gameSave";
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, type MutableRefObject } from "react";
 import { playForestSound } from "./forest/sounds";
 import type { ForestSound } from "./forest/forestPass";
 
 type Sound = ForestSound | "stopWind" | "snow" | "wind" | "gust" | "paper" | "reveal" | "purr" | "wake" | "start" | "wheel" | "steam" | "lock" | number;
 
-export function useMapSounds() {
-  const context = useRef<AudioContext>();
+export function useMapSounds(shared?: MutableRefObject<AudioContext | undefined>) {
+  const local = useRef<AudioContext>();
+  const context = shared ?? local;
 
   const { paused } = useGameSave().settings;
   const breeze = useRef<AudioBufferSourceNode>();
@@ -21,7 +22,7 @@ export function useMapSounds() {
   useEffect(() => () => {
     void context.current?.close();
     context.current = undefined;
-  }, []);
+  }, [context]);
 
   return useCallback((sound: Sound) => {
     try {
@@ -153,5 +154,5 @@ export function useMapSounds() {
     } catch {
       // A locked audio context must never block the next tap.
     }
-  }, []);
+  }, [context]);
 }
