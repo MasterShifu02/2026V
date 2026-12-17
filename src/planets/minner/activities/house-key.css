@@ -1,8 +1,8 @@
 .house-key {
   position: absolute;
   pointer-events: none;
-  left: 50%;
-  top: 75.5%;
+  left: 16.4%;
+  top: 32%;
   transform: translate(-50%,-100%);
   width: max(46px, 4.8%);
   filter: drop-shadow(0 2px 2px #321116) drop-shadow(0 0 8px #ffdb74);

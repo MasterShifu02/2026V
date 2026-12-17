@@ -41,10 +41,28 @@ async function enterPowered(page: Page) {
   await enter(page);
 }
 
+async function findJacketKey(page: Page) {
+  await expect(button(page, "Den rutete jakka")).toHaveCount(0);
+  await button(page, "Bildepuslespill").click();
+  const puzzle = page.getByRole("group", { name: "Bildepuslespill" });
+  await expect(puzzle).toBeVisible();
+  for (let i = 0; i < 11; i++) {
+    const piece = puzzle.locator("button:enabled").first();
+    const number = Number((await piece.getAttribute("aria-label"))?.match(/Brikke (\d+)/)?.[1]);
+    await piece.press("Enter");
+    await puzzle.getByRole("button").nth(number - 1).press("Enter");
+  }
+  await button(page, "Vis baksiden").click();
+  await expect(button(page, "Vis forsiden")).toHaveAccessibleDescription("PS. Se i lommen på jakken min.");
+  await button(page, "Lukk").click();
+  await button(page, "Den rutete jakka").click();
+  await expect(page.getByRole("status")).toContainText("Freia fant nøkkelen!");
+}
+
 async function takeHouseKey(page: Page) {
   await button(page, "Huset").click();
   await button(page, "Gå inn i huset").click();
-  await expect(page.getByRole("status")).toContainText("Freia fant nøkkelen i Adis favorittsokk");
+  await findJacketKey(page);
   await button(page, "Gå ut i snøen").click();
   await expect(button(page, "Gå inn i huset")).toBeVisible();
 }
@@ -504,6 +522,12 @@ test("puslespillet lagrer brikker, låser riktig plass og tenner lysene på huse
     }
   }
   await expect(pieces).toHaveCount(12);
+  await expect(puzzle.locator(".puzzle__turn, #puzzle-note")).toHaveCount(0);
+  const outlines = await puzzle.locator("clipPath path").evaluateAll(paths => paths.map(p => p.getAttribute("d")));
+  expect(outlines.every(d => d?.includes("C"))).toBe(true);
+  await expect(button(page, "Vis baksiden")).toHaveCount(0);
+  await expect(puzzle).not.toContainText(/jakken|spilledåsen/i);
+  expect((await readSave(page)).minner.key).toBe(false);
   await matchOne(true);
   await expect(puzzle.locator("button:disabled")).toHaveCount(1);
   await button(page, "Lukk").click();
@@ -514,12 +538,29 @@ test("puslespillet lagrer brikker, låser riktig plass og tenner lysene på huse
   await button(page, "Bildepuslespill").click();
   await expect(puzzle.locator("button:disabled")).toHaveCount(1);
   for (let i = 0; i < 10; i++) await matchOne(false);
-  await expect(page.getByRole("dialog", { name: "Et helt minne" })).toContainText("12 av 12 på plass");
-  await expect(puzzle.getByRole("img", { name: /Freia på taket/ })).toBeVisible();
+  const finished = page.getByRole("dialog", { name: "Huset", exact: true });
+  await expect(finished).toBeVisible();
+  await expect(finished).not.toContainText(/Et helt minne|12 av 12 på plass/);
+  await expect(puzzle.getByRole("img", { name: /nordlyset/ })).toBeVisible();
+  await expect(puzzle.locator(".puzzle__front .puzzle__turn")).toBeVisible();
+  const cuts = puzzle.locator(".puzzle__front .puzzle__cuts path").last();
+  const front = await cuts.getAttribute("d");
+  expect(front).toBeTruthy();
+  expect((await readSave(page)).minner.jacketClue).toBe(false);
+  await button(page, "Vis baksiden").click();
+  await expect(button(page, "Vis forsiden")).toBeVisible();
+  await expect(page.locator("#puzzle-note")).toHaveAttribute("aria-hidden", "false");
+  await expect(finished).not.toContainText(/Et helt minne|12 av 12 på plass/);
+  await expect(page.locator("#puzzle-note img")).toHaveAttribute("src", /workbench-hint.webp$/);
+  await expect(page.locator("#puzzle-note .puzzle__cuts path").last()).toHaveAttribute("d", front!);
+  await expect(page.locator("#puzzle-note .puzzle__cuts g")).toHaveAttribute("transform", "translate(400 0) scale(-1 1)");
+  await button(page, "Vis forsiden").click();
+  await expect(button(page, "Vis baksiden")).toBeVisible();
   await button(page, "Legg på nytt").click();
   await expect(page.getByRole("dialog", { name: "På arbeidsbenken" })).toContainText("0 av 12 på plass");
   await button(page, "Lukk").click();
-  expect((await readSave(page)).minner.decorated).toBe(true);
+  await expect(button(page, "Den rutete jakka")).toBeVisible();
+  expect((await readSave(page)).minner).toMatchObject({ decorated: true, jacketClue: true, key: false });
 });
 
 test("Ani kan gå til toget, sende det av sted og besøke huset uten å miste posisjonen", async ({ page }) => {
@@ -647,7 +688,7 @@ test("brevet er lesbart også uten lyd og historien kan leses på nytt etter oml
   await button(page, "Lukk").click();
 });
 
-test("favorittsokken gir nøkkelen, og først når Ani setter den inn åpnes skrinet", async ({ page }) => {
+test("jakkelomma gir nøkkelen, og først når Ani setter den inn åpnes skrinet", async ({ page }) => {
   await enterPowered(page);
   await button(page, "Spilledåsen").click();
   await button(page, "Åpne spilledåsen").click();
@@ -655,7 +696,7 @@ test("favorittsokken gir nøkkelen, og først når Ani setter den inn åpnes skr
   const wind = button(page, "Trekk opp spilledåsen");
   const insert = button(page, "Sett inn nøkkelen");
   const letter = dialog.locator(".box-letter");
-  await expect(dialog).toContainText("Nøkkelen ligger i Adis favorittsokk i huset.");
+  await expect(dialog).not.toContainText(/puslespill|arbeidsbenk|jakka|jakken|snu bildet/i);
   await expect(dialog).not.toContainText(/1896|Tilbake til kartet|Vis konvolutten|Les historien/);
   await expect(dialog.getByAltText("Lukket spilledåse")).toBeVisible();
   await expect(page.locator(".winter__stump")).toHaveCount(1);
@@ -669,14 +710,15 @@ test("favorittsokken gir nøkkelen, og først når Ani setter den inn åpnes skr
   await letter.press("Space");
   await expect(letter).toContainText("kongelige urmakeren");
   await expect(button(page, "Gå til huset")).toHaveCount(0);
-  await dialog.getByText("Nøkkelen ligger i Adis favorittsokk i huset.").click();
+  await button(page, "Låst spilledåse. Nøkkelen mangler.").press("Enter");
+  await expect(dialog.locator(".closed-box__lock")).toHaveAttribute("data-rattle", "true");
   await dialog.locator(".box-scene").click();
   await expect(dialog).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(button(page, "Åpne spilledåsen")).toBeVisible();
   await button(page, "Huset").click();
   await button(page, "Gå inn i huset").click();
-  await expect(page.getByRole("status")).toContainText("Freia fant nøkkelen i Adis favorittsokk", { timeout: 8000 });
+  await findJacketKey(page);
   await expect(button(page, "Ta med nøkkelen")).toHaveCount(0);
   await button(page, "Gå ut i snøen").click();
   await button(page, "Spilledåsen").click();
@@ -817,7 +859,7 @@ test.describe("berøring", () => {
     await button(page, "Lukk").tap();
     await button(page, "Huset").tap();
     await button(page, "Gå inn i huset").tap();
-    await expect(page.getByRole("status")).toContainText("Freia fant nøkkelen", { timeout: 8000 });
+    await findJacketKey(page);
     await button(page, "Gå ut i snøen").tap();
     await button(page, "Spilledåsen").tap();
     await button(page, "Åpne spilledåsen").tap();
@@ -855,6 +897,7 @@ test.describe("berøring", () => {
     await expect(button(page, "Ta med nøkkelen")).toHaveCount(0);
     expect((await readSave(page)).minner.unlocked).toBe(true);
     await button(page, "Bildepuslespill").tap();
+    await button(page, "Legg på nytt").tap();
     const tiles = page.getByRole("group", { name: "Bildepuslespill" }).getByRole("button");
     await tiles.nth(0).tap();
     await expect(tiles.nth(0)).toHaveAttribute("aria-pressed", "true");

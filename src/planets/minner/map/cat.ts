@@ -127,7 +127,18 @@ function listenLeft(c: Pen, walk: HTMLImageElement, step: number, cell: number, 
   c.restore();
 }
 
-type CatPose = { watching?: number; listen?: number; rider?: Rider; snowAge?: number; idle?: IdleAction; wind?: number; standing?: boolean; shore?: number; blink?: boolean };
+const paw = spritePainter({ "#": "#180f27", s: "#847197", f: "#cfc1dd", w: "#fff5ec" });
+const foreleg = [
+  "......####...",
+  "...###wwww##.",
+  ".ffwwwwwwwwf#",
+  "fffwwfffffwf#",
+  "sfffffff#ff#.",
+  "#ssssff#ff#..",
+  ".#########..."
+];
+
+type CatPose = { swat?: number; watching?: number; listen?: number; rider?: Rider; snowAge?: number; idle?: IdleAction; wind?: number; standing?: boolean; shore?: number; blink?: boolean };
 
 export function drawCat(c: Pen, sprites: CatSprites, cat: Walk, time: number, animation: number, pose: CatPose = {}) {
   const { rider, snowAge, idle, wind, standing, shore = 0 } = pose;
@@ -152,6 +163,19 @@ export function drawCat(c: Pen, sprites: CatSprites, cat: Walk, time: number, an
   if (facing === "west") c.scale(-1, 1);
   if (roll !== undefined) {
     drawRoll(c, sprites.roll, roll);
+  } else if (pose.swat !== undefined) {
+    const age = pose.swat;
+    const reach = Math.max(0, 1 - Math.abs(age - .36) / .15);
+    const lift = Math.sin(Math.PI * Math.min(1, age / .36));
+    const cell = sprites.walk.naturalWidth / 4;
+    const step = age < .12 ? 1 : age < .26 ? 2 : age < .45 ? 3 : 0;
+    c.translate(Math.round(6 * reach), 0);
+    scarfFrame(c, sprites.walk, step, 1, cell, 99, -51, -84);
+    if (age > .12 && age < .51) {
+      c.translate(Math.round(12 + 9 * reach), Math.round(-14 - 12 * lift - 7 * reach));
+      c.scale(2, 2);
+      paw(c, foreleg, 0, 0);
+    }
   } else if ((standing || cat.moving) && !rider) {
     // Four steps per cycle. Advance with the paw prints, even when the frame rate drops.
     const step = standing ? 1 : Math.floor(cat.steps / printSpacing) % 4;

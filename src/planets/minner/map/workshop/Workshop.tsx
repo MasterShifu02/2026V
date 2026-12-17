@@ -1,13 +1,19 @@
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
 import { withBase } from "../../../../shared/basePath";
+import { updateSave, useGameSave } from "../../../../shared/storage/gameSave";
 import { HouseKey } from "../../activities/HouseKey";
 import { PhotoPuzzle } from "../../activities/PhotoPuzzle";
 import { drawCat, type CatSprites } from "../cat";
 import { directions } from "../walk";
 import type { useMapSounds } from "../useMapSounds";
 import { drawTarget } from "../weather";
-import { enterWorkshop, entrance, furnishings, nearest, room, type Furnishing } from "./floor";
+import { enterWorkshop, entrance, furnishings, glitterBox, nearest, room, withJacket, type Furnishing } from "./floor";
 import { roomLights, type Reaction } from "./atmosphere";
+import { Yarn } from "./yarn";
+import { WorkshopJump } from "./jump";
+import { Glitter } from "./glitter";
+import { slippers } from "./slippers";
+import { Deck, RecordMenu, useRecords } from "./Records";
 import "./workshop.css";
 
 const background = withBase("/images/worlds/minner/workshop.webp");
@@ -51,7 +57,7 @@ function frameObject(view: HTMLElement, item: Furnishing) {
   const [x, , w] = item.rect;
   const scale = view.scrollWidth / room.width;
   const left = Math.min(x, item.stop.x - 50) * scale;
-  const right = Math.max(x + w, item.stop.x + 50) * scale;
+  const right = Math.max(x + w + (item === glitterBox ? 24 : 0), item.stop.x + 50) * scale;
   view.scrollLeft = Math.max(right - view.clientWidth, Math.min(left, view.scrollLeft));
 }
 
@@ -59,9 +65,18 @@ export function Workshop({ sprites, sound, leave }: Props) {
   const view = useRef<HTMLElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const cat = useRef<HTMLButtonElement>(null);
+  const ball = useRef<HTMLButtonElement>(null);
+  const [yarn] = useState(() => new Yarn());
+  const [jump] = useState(() => new WorkshopJump());
+  const [destination, setDestination] = useState<WorkshopJump["destination"]>();
   const reaction = useRef<Reaction>();
   const [walk] = useState(enterWorkshop);
   const [puzzle, setPuzzle] = useState(false);
+  const [records, setRecords] = useState(false);
+  const player = useRecords();
+  const { jacketClue, key } = useGameSave().minner;
+  const items = jacketClue && !key ? withJacket : furnishings;
+  const [foundKey, setFoundKey] = useState(false);
   const [near, setNear] = useState<Furnishing>();
   const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -72,27 +87,47 @@ export function Workshop({ sprites, sound, leave }: Props) {
     const center = () => {
       viewport.scrollLeft = viewport.scrollWidth * walk.position.x / room.width - viewport.clientWidth / 2;
       viewport.scrollTop = viewport.scrollHeight * walk.position.y / room.height - viewport.clientHeight / 2;
-      const item = nearest(walk.position);
+      const item = nearest(walk.position, items);
+      if (item?.id === "door") frameObject(viewport, glitterBox);
       if (item) frameObject(viewport, item);
     };
     const observer = new ResizeObserver(center);
     observer.observe(viewport);
     center();
     return () => observer.disconnect();
-  }, [walk]);
+  }, [walk, items]);
 
   function pet() {
+    if (jump.active) return jump.returnToFloor();
+    yarn.cancel();
     walk.pet(performance.now() / 1000);
     sound("purr");
   }
 
   function examine(item: Furnishing) {
+    yarn.cancel();
     walk.stop();
+    if (jump.active) {
+      jump.returnToFloor();
+      if (item.id === jump.destination) return;
+    }
     frameObject(view.current!, item);
     walk.go(item.stop, undefined, () => {
       walk.stop();
       walk.facing = item.face;
+      if (item.id === "bed" || item.id === "glitter") {
+        jump.start(item.id);
+        if (item.id === "bed") sound("purr");
+        return;
+      }
       if (item.id === "door") return leave();
+      if (item.id === "jacket") {
+        updateSave({ minner: { key: true } });
+        setFoundKey(true);
+        sound(784);
+        return;
+      }
+      if (item.id === "vinyl") return setRecords(true);
       sound(item.id === "puzzle" || item.id === "journal" ? "paper" : 523);
       if (item.id === "puzzle") setPuzzle(true);
       else reaction.current = { item, start: performance.now() / 1000 };
@@ -100,6 +135,8 @@ export function Workshop({ sprites, sound, leave }: Props) {
   }
 
   function clickFloor(event: MouseEvent<HTMLCanvasElement>) {
+    jump.returnToFloor();
+    yarn.cancel();
     const bounds = event.currentTarget.getBoundingClientRect();
     walk.go({
       x: (event.clientX - bounds.left) * room.width / bounds.width,
@@ -108,17 +145,24 @@ export function Workshop({ sprites, sound, leave }: Props) {
   }
 
   useEffect(() => {
-    if (!loaded || puzzle) return;
+    if (!loaded || puzzle || records) return;
     const keydown = (event: KeyboardEvent) => {
       if (event.altKey || event.ctrlKey || event.metaKey) return;
       if (directions[event.code]) {
         event.preventDefault();
+        jump.returnToFloor();
+        yarn.cancel();
         walk.keys.add(event.code);
       } else if (event.code === "KeyK" && !event.repeat) pet();
       else if (event.code === "KeyE" && !event.repeat) {
-        const item = nearest(walk.position);
+        const item = nearest(walk.position, items);
         if (item) examine(item);
-      } else if (event.key === "Escape") walk.stop();
+        else if (yarn.near(walk)) yarn.play(walk);
+      } else if (event.key === "Escape") {
+        jump.returnToFloor();
+        yarn.cancel();
+        walk.stop();
+      }
     };
     const keyup = (event: KeyboardEvent) => walk.keys.delete(event.code);
     const release = () => walk.keys.clear();
@@ -131,69 +175,112 @@ export function Workshop({ sprites, sound, leave }: Props) {
       window.removeEventListener("blur", release);
       release();
     };
-  }, [loaded, puzzle, walk, leave, sound]);
+  }, [loaded, puzzle, records, walk, leave, sound, yarn, jump, items]);
 
   useEffect(() => {
     if (!loaded || puzzle) return;
     const c = canvas.current!.getContext("2d")!;
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const lights = roomLights();
+    const glitter = new Glitter();
+    const drawSlippers = slippers();
     const viewport = view.current!;
     const button = cat.current!;
+    const toy = ball.current!;
+    const swatSound = () => sound("snow");
     let frameId: number;
     let previous = 0;
     let wasStill = false;
     let last: Furnishing | undefined | null = null;
     const frame = (now: number) => {
       frameId = requestAnimationFrame(frame);
-      if (now - previous < (walk.path.length || walk.keys.size ? 14 : 40)) return;
+      if (now - previous < (walk.path.length || walk.keys.size || yarn.active || jump.jumping ? 14 : 40)) return;
       const time = now / 1000;
       const dt = previous ? Math.min(.05, (now - previous) / 1000) : 0;
       previous = now;
-      walk.advance(dt, time);
+      const previousDestination = jump.destination;
+      if (!previousDestination) walk.advance(dt, time);
+      if (jump.active) {
+        const inBox = jump.inBox;
+        jump.advance(dt, motion.matches);
+        if (!inBox && jump.inBox) {
+          glitter.land(time);
+          sound("reveal");
+        }
+        if (inBox && !jump.inBox) glitter.leave(time);
+        if (!jump.active) walk.facing = "south";
+      } else {
+        yarn.advance(walk, dt, time, motion.matches, swatSound);
+      }
+      if (previousDestination !== jump.destination) setDestination(jump.destination);
       const { x, y } = walk.position;
       if (y > 848 && Math.abs(x - entrance.x) < 85 && walk.keys.size && walk.facing === "south") {
         leave();
         return;
       }
-      const item = walk.moving || walk.path.length ? undefined : nearest(walk.position);
+      const item = walk.moving || walk.path.length ? undefined : nearest(walk.position, items);
       if (item !== last) {
         last = item;
         setNear(item);
       }
       if (reaction.current && time - reaction.current.start > 1.6) reaction.current = undefined;
-      const still = motion.matches && !reaction.current && !walk.moving && !walk.path.length &&
+      const still = motion.matches && previousDestination === jump.destination && !yarn.active && !reaction.current && !walk.moving && !walk.path.length &&
         time - (walk.petting?.last ?? -Infinity) > 3.3;
       if (still && wasStill) return;
       wasStill = still;
       const target = walk.path[walk.path.length - 1];
-      if (walk.moving && !furnishings.some(f => f.stop === target)) {
+      if (walk.moving && !items.some(f => f.stop === target)) {
         const { scrollWidth, scrollHeight, clientWidth, clientHeight } = viewport;
         if (scrollWidth > clientWidth) viewport.scrollLeft = follow(viewport.scrollLeft, clientWidth, scrollWidth * x / room.width);
         if (scrollHeight > clientHeight) viewport.scrollTop = follow(viewport.scrollTop, clientHeight, scrollHeight * y / room.height);
       }
-      button.style.left = horizontal(x);
-      button.style.top = vertical(y - 42);
+      const yarnPoint = yarn.visiblePosition(walk);
+      if (yarn.playing && viewport.scrollWidth > viewport.clientWidth) {
+        const scale = viewport.scrollWidth / room.width;
+        const margin = 42 * scale;
+        const edge = yarnPoint.x * scale;
+        viewport.scrollLeft = Math.max(edge + margin - viewport.clientWidth,
+          Math.min(edge - margin, viewport.scrollLeft));
+      }
+      toy.style.left = horizontal(yarnPoint.x);
+      toy.style.top = vertical(yarnPoint.y);
+      toy.style.setProperty("--spin", yarn.angle + "rad");
+      toy.toggleAttribute("data-held", yarn.hugging);
       const animation = motion.matches ? 0 : time;
       c.clearRect(0, 0, room.width, room.height);
       lights(c, animation, reaction.current);
-      if (target) drawTarget(c, target, animation);
-      drawCat(c, sprites, walk, time, animation);
+      drawSlippers(c, motion.matches ? 0 : dt);
+      glitter.drawBox(c, animation);
+      yarn.draw(c, yarnPoint);
+      if (jump.active) {
+        const center = jump.draw(c, sprites, motion.matches);
+        if (center.cover) glitter.coverPaws(c);
+        glitter.drawSparkles(c, animation, center, jump.inBox, false);
+        button.style.left = horizontal(center.x);
+        button.style.top = vertical(center.y);
+      } else {
+        button.style.left = horizontal(x);
+        button.style.top = vertical(y - 42);
+        if (target && !yarn.playing) drawTarget(c, target, animation);
+        drawCat(c, sprites, walk, time, animation, { swat: motion.matches ? undefined : yarn.swat });
+        glitter.drawSparkles(c, animation, { x, y: y - 42 }, false, walk.moving);
+      }
     };
     frameId = requestAnimationFrame(frame);
     return () => cancelAnimationFrame(frameId);
-  }, [loaded, puzzle, walk, sprites, leave]);
+  }, [loaded, puzzle, walk, sprites, leave, sound, yarn, jump, items]);
 
   return (
     <main className="minner winter workshop" ref={view} lang="nb" aria-label="Adis verksted" data-area="workshop">
-      <div className="workshop__scene">
+      <div className="workshop__scene" data-jump={destination}>
         <img key={attempt} className="workshop__art" src={background} draggable={false} alt=""
           onLoad={() => setLoaded(true)} onError={() => setFailed(true)} />
         {loaded && <>
           <span className="workshop__led" aria-hidden />
+          <Deck player={player} />
           <canvas ref={canvas} width={room.width} height={room.height} onClick={clickFloor}
             aria-label="Gå med piltastene eller trykk på gulvet. Bruk E ved en gjenstand. Dørmatta fører ut." />
-          {furnishings.map(item => {
+          {items.map(item => {
             const [x, y, w, h] = item.rect;
             return (
               <button key={item.id} type="button" className="workshop__item" data-item={item.id}
@@ -201,9 +288,12 @@ export function Workshop({ sprites, sound, leave }: Props) {
                 style={{ left: horizontal(x + w / 2), top: vertical(y + h / 2), width: horizontal(w), height: vertical(h) }} />
             );
           })}
-          <button type="button" className="winter__cat" ref={cat} aria-label="Klapp Freia"
+          <button type="button" className="winter__cat" ref={cat} aria-label={destination === "bed" ? "Vekk Freia" : destination === "glitter" ? "Hopp ut av glitterboksen" : "Klapp Freia"}
             aria-keyshortcuts="K" onClick={pet} style={{ left: horizontal(walk.position.x), top: vertical(walk.position.y - 42) }} />
-          <HouseKey />
+          <button type="button" className="workshop__yarn" ref={ball} aria-label="Lek med garnnøstet"
+            style={{ left: horizontal(yarn.position.x), top: vertical(yarn.position.y) }}
+            aria-keyshortcuts="E" onClick={() => { jump.returnToFloor(); yarn.play(walk); }} />
+          {foundKey && <HouseKey />}
         </>}
       </div>
       {failed && <button type="button" className="workshop__retry" onClick={() => {
@@ -211,6 +301,7 @@ export function Workshop({ sprites, sound, leave }: Props) {
         setAttempt(n => n + 1);
       }}>Prøv å laste verkstedet igjen</button>}
       {puzzle && <Workbench back={() => setPuzzle(false)} />}
+      {records && <RecordMenu player={player} close={() => setRecords(false)} />}
     </main>
   );
 }

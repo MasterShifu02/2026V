@@ -20,7 +20,7 @@ npm run dev
 - [Adis verksted](src/planets/minner/map/workshop/Workshop.tsx) åpner etter den første hele togrunden med Freia. [Gulvplanen](src/planets/minner/map/workshop/floor.ts) samler gangveier, gjenstander og stoppesteder.
 - [Innstillingene](src/app/siteConfig.ts) inneholder navn, kodeord og felles adresser.
 
-Inne i huset viser små lysglimt hva du kan undersøke. Trykk på en gjenstand eller gå bort med piltastene og bruk **E**. På mobil kan du sveipe sidelengs. Den blå tegningen på arbeidsbenken åpner puslespillet. For å gå ut trykker du på dørmatta eller går ned gjennom døra.
+Inne i huset viser små lysglimt hva du kan undersøke. Trykk på en gjenstand eller gå bort med piltastene og bruk **E**. På mobil kan du sveipe sidelengs. For å gå ut trykker du på dørmatta eller går ned gjennom døra.
 
 ## Lagring og ny start
 

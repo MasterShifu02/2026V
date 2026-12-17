@@ -491,7 +491,8 @@ export default function WinterMap({ onLanding }: { onLanding?: (target: HTMLElem
           ) : hint && <span>Trykk i snøen for å gå med Freia</span>}
         </div>
         {panel && <Visit panel={panel} running={railway.running} powered={powered}
-          box={{ hasKey: powered && hasKey, unlocked: powered && unlocked, unlock: () => updateSave({ minner: { unlocked: true } }) }}
+          box={{ hasKey: powered && hasKey, unlocked: powered && unlocked,
+            unlock: () => updateSave({ minner: { unlocked: true } }), rattle: () => sound("lock") }}
           close={closeVisit} depart={depart} />}
       </>}
     </main>

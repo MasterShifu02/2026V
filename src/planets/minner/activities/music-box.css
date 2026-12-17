@@ -160,6 +160,30 @@ dialog.visit--box {
   left: 0;
   height: auto;
 }
+.closed-box__lock {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 7px 16px;
+  border: 1px solid #b57e46;
+  border-radius: 8px;
+  background: #230c1380;
+  color: #ffda89;
+}
+.closed-box__lock svg { height: 26px; }
+.closed-box__lock svg + svg { color: #cfaf8c; }
+.closed-box__lock[data-rattle] { animation: lock-flash .54s ease-out; }
+@keyframes lock-flash {
+  20%, 45% { color: #ff9071; border-color: #ff9071; box-shadow: 0 0 10px #ff643669; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .closed-box__lock[data-rattle] svg:first-child { animation: lock-rattle .32s ease-out; }
+  @keyframes lock-rattle {
+    15%, 51% { transform: translateX(-3px) rotate(-10deg); }
+    33%, 68% { transform: translateX(3px) rotate(8deg); }
+    85% { transform: translateX(-1px) rotate(-3deg); }
+  }
+}
 .closed-box__socket {
   position: absolute;
   top: 63.24%;

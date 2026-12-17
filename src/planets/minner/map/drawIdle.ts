@@ -6,7 +6,7 @@ import type { Breeze } from "./scarf";
 
 type Pen = CanvasRenderingContext2D;
 
-function rest(c: Pen, sheet: HTMLImageElement, pose: keyof typeof sleepFrames, breath = 0) {
+export function rest(c: Pen, sheet: HTMLImageElement, pose: keyof typeof sleepFrames, breath = 0) {
   const [x, y, w, h, width] = sleepFrames[pose];
   const height = width * h / w + breath;
   c.drawImage(sheet, x, y, w, h, -width / 2, 1 - height, width, height);

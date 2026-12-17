@@ -25,6 +25,7 @@ function completed() {
     fawnSeen: true,
     power: true,
     key: true,
+    jacketClue: true,
     unlocked: true,
     story: true,
     decorated: true,
@@ -51,6 +52,7 @@ async function seed(page: Page, save: GameSave) {
 
 test("en lagring fra før postkortene beholder strømmen og kan prøve tidslinjen", async ({ page }) => {
   const previous = completed();
+  Reflect.deleteProperty(previous.minner, "jacketClue");
   Reflect.deleteProperty(previous.minner, "stations");
   Reflect.deleteProperty(previous.minner, "engraving");
   Reflect.deleteProperty(previous.minner, "shadowSeen");
@@ -67,7 +69,7 @@ test("en lagring fra før postkortene beholder strømmen og kan prøve tidslinje
   await button("Åpne reiseminnene").click();
   await expect(button("Stopp 1")).toBeVisible();
   expect((await readSave(page)).minner).toMatchObject({
-    stations: [], engraving: "", shadowSeen: false, fawnSeen: false, power: true, key: true
+    stations: [], engraving: "", jacketClue: false, shadowSeen: false, fawnSeen: false, power: true, key: true
   });
 });
 

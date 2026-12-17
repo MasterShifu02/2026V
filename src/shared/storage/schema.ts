@@ -11,6 +11,7 @@ export function newSave() {
       fawnSeen: false,
       power: false,
       key: false,
+      jacketClue: false,
       unlocked: false,
       decorated: false,
       story: false,
@@ -55,6 +56,7 @@ export function decode(raw: string | null): GameSave | null {
   // Older v1 saves may predate individual Minner activities.
   if (data?.version === 1 && data.minner && typeof data.minner === "object") {
     if (!("shadowSeen" in data.minner)) data.minner.shadowSeen = false;
+    if (!("jacketClue" in data.minner)) data.minner.jacketClue = false;
     if (!("fawnSeen" in data.minner)) data.minner.fawnSeen = false;
     if (!("stations" in data.minner)) data.minner.stations = [];
     if (!("engraving" in data.minner)) data.minner.engraving = "";
