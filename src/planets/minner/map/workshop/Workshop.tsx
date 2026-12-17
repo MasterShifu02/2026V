@@ -293,6 +293,7 @@ export function Workshop({ sprites, sound, leave }: Props) {
         <img key={attempt} className="workshop__art" src={background} draggable={false} alt=""
           onLoad={() => setLoaded(true)} onError={() => setFailed(true)} />
         {loaded && <>
+          <span className="workshop__lamp-base" aria-hidden />
           <span className="workshop__led" aria-hidden />
           <Deck player={player} />
           <canvas ref={canvas} width={room.width} height={room.height} onClick={clickFloor}
