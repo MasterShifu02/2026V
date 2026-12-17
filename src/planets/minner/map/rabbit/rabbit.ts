@@ -1,13 +1,22 @@
 import { mix, smooth } from "../../../../universe/travel/light";
 import { clearLine, distance, world, type Point } from "../world";
+import type { GameSave } from "../../../../shared/storage/schema";
 import { spots } from "./spots";
 
 export const rabbitScale = 0.65;
 
+// The den between the berries and rocks left of the house.
+const berryDen = spots[1];
+export const feedingSpot = { x: berryDen.rest.x + 33, y: berryDen.rest.y - 11 };
+export const dropAt = { x: feedingSpot.x + 34, y: feedingSpot.y + 7 };
+export const watchFrom = { x: feedingSpot.x + 98, y: dropAt.y };
+export const biteInterval = .56;
+export const bites = 5;
+
 const shy = 68;
 const curious = 132;
 
-type Phase = "hidden" | "peek" | "explore" | "wash" | "rest" | "listen" | "approach" | "sniff" | "friends" | "retreat";
+type Phase = "hungry" | "eat" | "hidden" | "peek" | "explore" | "wash" | "rest" | "listen" | "approach" | "sniff" | "friends" | "retreat";
 type Hop = { from: Point; to: Point; duration: number; elapsed: number };
 type Print = Point & { angle: number; age: number };
 
@@ -27,6 +36,11 @@ export class SnowRabbit {
   private startled = false;
 
   private untilVisit: number;
+  private mealWait = 0;
+
+  get eaten() {
+    return this.phase === "eat" ? Math.min(bites, Math.floor(this.age / biteInterval)) : 0;
+  }
 
   constructor(private readonly random = Math.random) {
     this.untilVisit = this.delay();
@@ -52,6 +66,7 @@ export class SnowRabbit {
   }
 
   hide() {
+    this.mealWait = 0;
     this.enter("hidden");
     this.position = this.spot.den;
     this.wayBack = [];
@@ -134,12 +149,52 @@ export class SnowRabbit {
     this.retreat();
   }
 
-  advance(dt: number, cat: Point, moving: boolean, powered: boolean, cameraX = world.width / 2, halfWidth = world.width / 2) {
+  // A placed carrot stays in the save until the last bite. If Freia goes
+  // elsewhere, the next attempt starts at the den when she comes back.
+  private meal(dt: number, cat: Point, moving: boolean) {
+    if (distance(cat, feedingSpot) > 170) {
+      if (this.phase !== "hidden" || this.mealWait) this.hide();
+      return;
+    }
+    if (this.phase !== "hungry" && this.phase !== "eat") {
+      if (this.phase !== "hidden") this.hide();
+      this.mealWait += dt;
+      if (this.mealWait < 1.35) return;
+      this.spot = berryDen;
+      this.lastSpot = berryDen;
+      this.position = berryDen.den;
+      this.trail = [...berryDen.via, berryDen.rest];
+      this.enter("hungry");
+      this.jump(berryDen.edge, .42);
+    } else if (this.hop) {
+      this.advanceHop(this.hop, dt);
+    } else if (this.phase === "hungry") {
+      if (this.wait > 0 || this.age < 1.65) return;
+      if (this.trail.length) this.follow(.36);
+      else {
+        this.left = false;
+        this.enter("eat");
+      }
+    } else if (this.age >= biteInterval * (bites + .75)) {
+      this.mealWait = 0;
+      this.untilVisit = this.delay();
+      const gap = distance(this.position, cat);
+      if (!moving && gap > 48 && gap < 165) this.meet(cat);
+      else this.retreat();
+      return "fed";
+    } else if (this.eaten > Math.floor((this.age - dt) / biteInterval)) return "bite";
+  }
+
+  advance(dt: number, cat: Point, moving: boolean, powered: boolean,
+    food: Pick<GameSave["minner"], "rabbitFed" | "carrot">, cameraX = world.width / 2, halfWidth = world.width / 2) {
     this.age += dt;
-    this.untilVisit -= dt;
     this.wait -= dt;
     for (const print of this.prints) print.age += dt;
     while (this.prints.length && this.prints[0].age > 7) this.prints.shift();
+    if (food.carrot === "snow") return this.meal(dt, cat, moving);
+    if (this.phase === "hungry" || this.phase === "eat") this.hide();
+    if (!food.rabbitFed) return;
+    this.untilVisit -= dt;
     if (this.phase === "hidden") {
       if (this.untilVisit <= 0) this.emerge(cat, cameraX, halfWidth);
       return;

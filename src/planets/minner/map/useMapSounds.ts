@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, type MutableRefObject } from "react";
 import { playForestSound } from "./forest/sounds";
 import type { ForestSound } from "./forest/forestPass";
 
-type Sound = ForestSound | "stopWind" | "snow" | "wind" | "gust" | "paper" | "reveal" | "purr" | "wake" | "start" | "wheel" | "steam" | "lock" | number;
+type Sound = ForestSound | "crunch" | "stopWind" | "snow" | "wind" | "gust" | "paper" | "reveal" | "purr" | "wake" | "start" | "wheel" | "steam" | "lock" | number;
 
 export function useMapSounds(shared?: MutableRefObject<AudioContext | undefined>) {
   const local = useRef<AudioContext>();
@@ -40,6 +40,28 @@ export function useMapSounds(shared?: MutableRefObject<AudioContext | undefined>
 
       if (sound === "snap" || sound === "creak" || sound === "hollow" || sound === "skid") {
         forest.current = playForestSound(audio, sound);
+        return;
+      }
+
+      if (sound === "crunch") {
+        // A short crack followed by two quieter, irregular nibbles.
+        for (const offset of [0, .043, .095]) {
+          const noise = audio.createBuffer(1, audio.sampleRate * .06, audio.sampleRate);
+          const samples = noise.getChannelData(0);
+          for (let i = 0; i < samples.length; i++) {
+            const t = i / samples.length;
+            samples[i] = (Math.random() - .5) * Math.min(1, t * 65) * Math.exp(-5 * t);
+          }
+          const source = audio.createBufferSource();
+          source.buffer = noise;
+          const filter = audio.createBiquadFilter();
+          filter.type = "bandpass";
+          filter.frequency.value = 1750 + Math.random() * 1600;
+          const gain = audio.createGain();
+          gain.gain.value = offset ? .08 : .19;
+          source.connect(filter).connect(gain).connect(audio.destination);
+          source.start(now + offset);
+        }
         return;
       }
 

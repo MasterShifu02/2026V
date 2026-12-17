@@ -10,6 +10,8 @@ import { mix } from "../../../../universe/travel/light";
 import { lakeGust } from "./iceStory";
 import { world } from "../world";
 import { forestPainter, ForestJourney } from "./journey";
+import { drawBag, bag } from "./carrotBag";
+import { drawCarrot } from "../carrot";
 import { drawBenchCat } from "./benchCat";
 import { LakeMoment } from "./LakeMoment";
 import { lakeHeight, radioRock, seatY } from "./lake";
@@ -36,6 +38,7 @@ export default function ForestScene({ walk, paused, sprites, cat, pet, sound, re
   const overlay = useRef<HTMLDivElement>(null);
   const pause = useRef(paused);
   pause.current = paused;
+  const picked = useRef(-Infinity);
   const glance = useRef(-Infinity);
   const focus = useRef(trailX(walk.position.y));
 
@@ -100,7 +103,11 @@ export default function ForestScene({ walk, paused, sprites, cat, pet, sound, re
         inscription.current.textContent = message;
         still = false;
       }
-      if (still && resting) return;
+      const carrying = getSave().minner.carrot === "carried";
+      const sincePick = time - picked.current;
+      const pickup = carrying && view.phase === "seated" && sincePick < 1.8;
+      if (pickup) walk.facing = "south";
+      if (still && resting && sincePick > 2) return;
       still = resting;
       const visitor = animation && view.phase === "seated" ? view.ice.visitor : undefined;
       const gust = visitor !== undefined && !view.ice.reading ? lakeGust(visitor) : 0;
@@ -140,24 +147,40 @@ export default function ForestScene({ walk, paused, sprites, cat, pet, sound, re
       if (target && target.y > gate.y && target.y < lake && !lakeside) drawTarget(c, target, animation);
       const ambient = Math.max(-1, wind.strength - .36 - .1 * Math.sin(animation * 1.7));
       const windAtBench = mix(ambient, .93, gust);
+      const benchScale = world.height * zoom / lakeHeight;
+      if (lakeside) {
+        c.save();
+        c.translate(x, scroll + benchY);
+        c.scale(benchScale, benchScale);
+        drawBag(c, animation, carrying);
+        c.restore();
+      }
       if (lakeside && view.transitioning) {
         c.translate(x, scroll + benchY);
         c.scale(zoom, zoom);
         drawBenchCat(c, sprites, shot, view.elapsed, view.phase === "leaving", view.turned, seatX,
-          { time: animation, strength: windAtBench, fur: sprites.sit });
+          { time: animation, strength: windAtBench, fur: sprites.sit }, carrying);
       } else {
         const px = lakeside ? x + seatX : walk.position.x;
         const py = lakeside ? scroll + benchY : walk.position.y;
         button.style.left = (px - left) / width * 100 + "%";
         button.style.top = (py - scroll - 42) / world.height * 100 + "%";
         c.translate(px - walk.position.x, py - walk.position.y);
+        const lifting = pickup && !motion.matches && sincePick < .42;
         drawCat(c, sprites, walk, time, animation, {
+          carrying: carrying && !lifting,
           watching: walk.facing === "north" && sinceClose >= 1.55 ? visitor : undefined,
           listen: !motion.matches && view.phase === "trail" ? view.pass.listen : undefined,
           wind: lakeside ? windAtBench : wind.strength,
           shore: lakeside ? 1 : 0, standing: view.transitioning,
           blink: !motion.matches && sinceClose < 1.55 ? sinceClose > .55 && sinceClose < .83 : undefined
         });
+        if (lifting) {
+          const p = sincePick / .42;
+          drawCarrot(c, walk.position.x + mix(bag.x * benchScale - seatX, 4, p),
+            walk.position.y + mix((bag.y - 7) * benchScale, -41, p) - 44 * Math.sin(p * Math.PI),
+            1.55, (1 - p) * -1.2);
+        }
       }
       c.restore();
       if (veil) {
@@ -189,6 +212,13 @@ export default function ForestScene({ walk, paused, sprites, cat, pet, sound, re
         aria-label="Klapp Freia" aria-keyshortcuts="K" />
       <div ref={overlay} className="winter__bench">
         {phase !== "trail" && <LakeMoment seated={seated} paused={paused}
+          take={() => {
+            if (getSave().minner.carrot !== "bag") return;
+            walk.stop();
+            picked.current = performance.now() / 1000;
+            updateSave({ minner: { carrot: "carried" } });
+            sound("paper");
+          }}
           open={() => {
             walk.stop();
             if (view.ice.visitor !== undefined) sound("stopWind");

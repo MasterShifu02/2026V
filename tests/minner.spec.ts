@@ -1,3 +1,4 @@
+import { newSave } from "../src/shared/storage/schema";
 import { readSave } from "./save";
 import { expect, test, type Page } from "@playwright/test";
 import { dawnDuration, firstReturn, Railway } from "../src/planets/minner/map/railway";
@@ -750,7 +751,14 @@ test.describe("berøring", () => {
   test("Freia kan møte snøkaninen på mobil og gå videre uten å endre lagringen", async ({ page }) => {
     test.setTimeout(65000);
     // Choose the earliest possible first visit without changing the game's clock.
-    await page.addInitScript(() => { Math.random = () => 0; });
+    const save = newSave();
+    save.universe = { entered: true, prelude: true, ticket: true };
+    save.settings.paused = true;
+    Object.assign(save.minner, { gift: true, power: true, rabbitFed: true });
+    await page.addInitScript(data => {
+      Math.random = () => 0;
+      localStorage.setItem("ani_2026_universe", JSON.stringify(data));
+    }, save);
     await enterPowered(page);
     const before = await readSave(page);
     const stage = (await page.locator(".winter__stage").boundingBox())!;

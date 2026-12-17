@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 import { withBase } from "../../../shared/basePath";
 import { drawOrnaments, ornamentsFor } from "../memories/ornaments";
 import { TreeSpot } from "../memories/MemoryTree";
-import { useGameSave, updateSave } from "../../../shared/storage/gameSave";
+import { getSave, useGameSave, updateSave } from "../../../shared/storage/gameSave";
 import { landscapeUrl, loadNight, stumpUrl, type Night } from "./night";
 import { ignition, Railway } from "./railway";
 import { railLight } from "./railLight";
@@ -20,8 +20,8 @@ import { GiftLetter } from "./gift/GiftLetter";
 import { useGift } from "./gift/useGift";
 import { Clockmaker } from "../activities/Clockmaker";
 import { isRolling } from "./petting";
-import { SnowRabbit } from "./rabbit/rabbit";
-import { drawGreeting, drawRabbit } from "./rabbit/drawRabbit";
+import { dropAt, feedingSpot, SnowRabbit, watchFrom } from "./rabbit/rabbit";
+import { drawFeedingSpot, drawGreeting, drawRabbit } from "./rabbit/drawRabbit";
 import { drawTrain, onTrain, passenger } from "./train";
 import { Visit, type Panel } from "./Visit";
 import { Workshop } from "./workshop/Workshop";
@@ -52,6 +52,7 @@ export default function WinterMap({ onLanding }: { onLanding?: (target: HTMLElem
   const detail = useRef<HTMLCanvasElement>(null);
   const catButton = useRef<HTMLButtonElement>(null);
   const [rabbit] = useState(() => new SnowRabbit());
+  const dropped = useRef(-Infinity);
   const mapPaused = useRef(false);
   const mapVoice = useRef<HTMLSpanElement>(null);
   const [walk] = useState(() => new Walk());
@@ -72,7 +73,7 @@ export default function WinterMap({ onLanding }: { onLanding?: (target: HTMLElem
   const [near, setNear] = useState<Place>();
   const [panel, setPanel] = useState<Panel>();
   const [hidden, setHidden] = useState<Place[]>([]);
-  const { decorated, key: hasKey, unlocked, power, stations } = useGameSave().minner;
+  const { carrot, decorated, key: hasKey, unlocked, power, stations } = useGameSave().minner;
   const ornaments = useMemo(() => ornamentsFor(stations), [stations]);
   const [railway] = useState(() => new Railway(power));
   const [phase, setPhase] = useState(railway.phase);
@@ -180,6 +181,25 @@ export default function WinterMap({ onLanding }: { onLanding?: (target: HTMLElem
       setHint(false);
       walk.go(places[id].stop, id);
     }
+  }
+
+  function feed() {
+    setHint(false);
+    blocked.current = undefined;
+    const watch = () => walk.go(watchFrom, undefined, () => { walk.facing = "west"; });
+    if (carrot === "snow") {
+      watch();
+      return;
+    }
+    walk.go(dropAt, undefined, () => {
+      if (getSave().minner.carrot !== "carried") return;
+      walk.facing = "west";
+      dropped.current = performance.now() / 1000;
+      updateSave({ minner: { carrot: "snow" } });
+      sound("snow");
+      // Step away from the food, then turn to watch the edge of the woods.
+      watch();
+    });
   }
 
   function clickMap(event: MouseEvent<HTMLCanvasElement>) {
@@ -325,18 +345,27 @@ export default function WinterMap({ onLanding }: { onLanding?: (target: HTMLElem
       const bunny = free && !railway.riding ? rabbit : undefined;
       let canRest = false;
       if (!bunny || motion.matches) snow.drop = undefined;
-      if (bunny && !mapPaused.current) {
+      let food = getSave().minner;
+      if (bunny && !mapPaused.current && !document.hidden) {
         const moving = walk.moving || isRolling(walk.petting, time) || time - (walk.petting?.last ?? -Infinity) < 1.8;
-        bunny.advance(dt, walk.position, moving, railway.powered, camera.x, halfWidth);
+        const meal = bunny.advance(dt, walk.position, moving, railway.powered, food, camera.x, halfWidth);
+        if (meal === "bite") sound("crunch");
+        if (meal === "fed") {
+          updateSave({ minner: { carrot: "bag", rabbitFed: true } });
+          food = getSave().minner;
+        }
         if (bunny.greeting) walk.facing = bunny.left ? "east" : "west";
         if (!motion.matches) {
-          const idle = !moving && !bunny.greeting && bunny.phase !== "approach" && bunny.phase !== "listen";
+          const idle = food.carrot === "bag" && !moving && !bunny.greeting && bunny.phase !== "approach" && bunny.phase !== "listen";
           snow.advance(dt, walk.position, idle, camera.x, halfWidth);
           if (snow.drop?.hit) walk.facing = "south";
           canRest = idle && !snow.drop?.hit && !walk.keys.size && !walk.path.length;
         }
         if (mapVoice.current) {
           const message = bunny.phase === "friends" ? "Freia og snøkaninen snuser på hverandre. To hjerter dukker opp."
+            : bunny.phase === "eat" ? "Snøkaninen spiser gulroten."
+            : food.carrot === "snow" ? "Gulroten ligger i snøen ved huset."
+            : food.carrot === "carried" ? "Freia bærer en gulrot."
             : snow.drop?.hit ? "Snø fra en gran lander på hodet til Freia. Hun rister den av seg." : "";
           if (mapVoice.current.textContent !== message) mapVoice.current.textContent = message;
         }
@@ -372,10 +401,13 @@ export default function WinterMap({ onLanding }: { onLanding?: (target: HTMLElem
       if (goal) drawTarget(c, goal, animation);
       if (blocked.current && blocked.current.until > now) drawTarget(c, blocked.current, animation, true);
       paintGift(scene.current, time, animation);
+      if (bunny && (!food.rabbitFed || food.carrot !== "bag")) {
+        drawFeedingSpot(c, bunny, food.carrot, animation, time - dropped.current);
+      }
       if (bunny) drawRabbit(c, bunny, animation);
       if (free) {
         drawFootprints(c, walk, time, animation > 0);
-        drawCat(c, sprites, walk, time, animation, { rider, snowAge: snow.drop?.reaction, idle: freia.action, wind: breeze });
+        drawCat(c, sprites, walk, time, animation, { carrying: food.carrot === "carried", rider, snowAge: snow.drop?.reaction, idle: freia.action, wind: breeze });
       }
       if (snow.drop) drawBranchSnow(c, snow.drop);
       if (bunny) drawGreeting(c, bunny, walk.position, animation);
@@ -456,6 +488,11 @@ export default function WinterMap({ onLanding }: { onLanding?: (target: HTMLElem
         {awake && !riding && <button type="button" ref={catButton} className="winter__cat"
           style={{ left: xPercent(walk.position.x), top: yPercent(walk.position.y - 42) }}
           aria-label="Klapp Freia" aria-keyshortcuts="K" onClick={pet} />}
+        {awake && !riding && carrot !== "bag" && (
+          <button type="button" className="winter__spot winter__feed"
+            aria-label={carrot === "carried" ? "Legg gulroten ved sporene i snøen" : "Gå tilbake til gulroten"}
+            style={{ left: xPercent(feedingSpot.x), top: yPercent(feedingSpot.y) }} onClick={feed} />
+        )}
       </div>}
       {!ready && !failed && <p role="status">På vei til lysningen …</p>}
       {forestError && <p role="alert">Skogsstien kunne ikke lastes. <button onClick={() => setForestError(false)}>Lukk</button></p>}

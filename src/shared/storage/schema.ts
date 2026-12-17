@@ -10,6 +10,8 @@ export function newSave() {
       shadowSeen: false,
       fawnSeen: false,
       hearthLit: false,
+      carrot: "bag" as "bag" | "carried" | "snow",
+      rabbitFed: false,
       power: false,
       key: false,
       jacketClue: false,
@@ -60,6 +62,8 @@ export function decode(raw: string | null): GameSave | null {
     if (!("jacketClue" in data.minner)) data.minner.jacketClue = false;
     if (!("fawnSeen" in data.minner)) data.minner.fawnSeen = false;
     if (!("hearthLit" in data.minner)) data.minner.hearthLit = false;
+    if (!("carrot" in data.minner)) data.minner.carrot = "bag";
+    if (!("rabbitFed" in data.minner)) data.minner.rabbitFed = false;
     if (!("stations" in data.minner)) data.minner.stations = [];
     if (!("engraving" in data.minner)) data.minner.engraving = "";
   }
@@ -74,6 +78,7 @@ export function decode(raw: string | null): GameSave | null {
     !matches(data.expedition, shape.expedition) ||
     !matches(data.settings, shape.settings) ||
     !matches(data.minner, shape.minner) ||
+    !["bag", "carried", "snow"].includes(data.minner.carrot) ||
     !Array.isArray(data.minner.stations) ||
     !data.minner.stations.every((id: unknown) => typeof id === "string") ||
     !(data.minner.puzzle === null || validPuzzle(data.minner.puzzle)) ||

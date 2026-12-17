@@ -75,7 +75,7 @@ export function Workshop({ sprites, sound, leave }: Props) {
   const [puzzle, setPuzzle] = useState(false);
   const [records, setRecords] = useState(false);
   const player = useRecords();
-  const { jacketClue, key, hearthLit } = useGameSave().minner;
+  const { jacketClue, key, hearthLit, carrot } = useGameSave().minner;
   const [slippers] = useState(() => new Slippers());
   const { audio, playing, side, toggle } = player;
   useEffect(() => {
@@ -278,13 +278,13 @@ export function Workshop({ sprites, sound, leave }: Props) {
         button.style.left = horizontal(x);
         button.style.top = vertical(y - 42);
         if (target && !yarn.playing) drawTarget(c, target, animation);
-        drawCat(c, sprites, walk, time, animation, { swat: motion.matches ? undefined : yarn.swat });
+        drawCat(c, sprites, walk, time, animation, { carrying: carrot === "carried", swat: motion.matches ? undefined : yarn.swat });
         glitter.drawSparkles(c, animation, { x, y: y - 42 }, false, walk.moving);
       }
     };
     frameId = requestAnimationFrame(frame);
     return () => cancelAnimationFrame(frameId);
-  }, [loaded, puzzle, walk, sprites, leave, sound, yarn, jump, items, hearthLit, slippers]);
+  }, [loaded, puzzle, walk, sprites, leave, sound, yarn, jump, items, hearthLit, slippers, carrot]);
 
   return (
     <main className="minner winter workshop" ref={view} lang="nb" aria-label="Adis verksted" data-area="workshop"
