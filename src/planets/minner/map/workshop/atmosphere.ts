@@ -18,37 +18,6 @@ function panes() {
 
 const tau = Math.PI * 2;
 
-function dial(c: Pen) {
-  const now = new Date();
-  const minutes = now.getMinutes();
-  c.save();
-  c.translate(1333, 129);
-  const brass = c.createRadialGradient(-3, -2, 7, 0, 0, 28);
-  brass.addColorStop(0, "#ffdc9f");
-  brass.addColorStop(.78, "#ffb86a");
-  brass.addColorStop(1, "#c46734");
-  c.fillStyle = brass;
-  c.beginPath();
-  c.arc(0, 0, 26, 0, tau);
-  c.fill();
-  c.fillStyle = "#461728";
-  for (let i = 0; i < 12; i++) {
-    c.fillRect(-1, -26, 2, i % 3 ? 4 : 6);
-    c.rotate(tau / 12);
-  }
-  function hand(angle: number, length: number, width: number) {
-    c.save();
-    c.rotate(angle);
-    c.fillRect(-width / 2, -length, width, length + 3);
-    c.restore();
-  }
-  hand(tau * (now.getHours() + minutes / 60) / 12, 14, 4);
-  hand(tau * minutes / 60, 21, 2);
-  c.fillStyle = "#ffcc64";
-  c.fillRect(-1, -1, 2, 2);
-  c.restore();
-}
-
 function respond(c: Pen, { item, start }: Reaction, time: number) {
   const [x, y, w, h] = item.rect;
   const phase = time ? (time - start) / 1.6 : .5;
@@ -79,7 +48,6 @@ function respond(c: Pen, { item, start }: Reaction, time: number) {
 export function roomLights() {
   const glass = panes();
   return (c: Pen, time: number, reaction?: Reaction) => {
-    dial(c);
     c.save();
     c.globalCompositeOperation = "screen";
     if (reaction) respond(c, reaction, time);

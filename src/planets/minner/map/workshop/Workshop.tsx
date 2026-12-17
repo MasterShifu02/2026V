@@ -142,7 +142,7 @@ export function Workshop({ sprites, sound, leave }: Props) {
     const button = cat.current!;
     let frameId: number;
     let previous = 0;
-    let stillMinute: number | undefined;
+    let wasStill = false;
     let last: Furnishing | undefined | null = null;
     const frame = (now: number) => {
       frameId = requestAnimationFrame(frame);
@@ -164,9 +164,8 @@ export function Workshop({ sprites, sound, leave }: Props) {
       if (reaction.current && time - reaction.current.start > 1.6) reaction.current = undefined;
       const still = motion.matches && !reaction.current && !walk.moving && !walk.path.length &&
         time - (walk.petting?.last ?? -Infinity) > 3.3;
-      const minute = still ? Math.floor(Date.now() / 60000) : undefined;
-      if (still && minute === stillMinute) return;
-      stillMinute = minute;
+      if (still && wasStill) return;
+      wasStill = still;
       const target = walk.path[walk.path.length - 1];
       if (walk.moving && !furnishings.some(f => f.stop === target)) {
         const { scrollWidth, scrollHeight, clientWidth, clientHeight } = viewport;
