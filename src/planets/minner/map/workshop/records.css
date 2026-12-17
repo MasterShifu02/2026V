@@ -39,12 +39,13 @@ dialog.records {
 .records__list { display: grid; gap: 8px; }
 .records .records__song {
   display: grid;
-  grid-template-columns: 34px 1fr 22px;
-  gap: 14px;
+  grid-template-columns: 34px minmax(0, 1fr) 20px;
+  gap: 12px;
   align-items: center;
   text-align: left;
   padding: 10px 16px;
-  font: 1.18rem Georgia, serif;
+  font: 1.1rem/1.22 Georgia, serif;
+  text-wrap: balance;
   color: #fff1d1;
   border: 1px solid #e1b47266;
   border-radius: 7px;

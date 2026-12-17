@@ -193,6 +193,32 @@ test("lysningen avlastes mens toget går alene, og Freia kan snu på stien", asy
   await expect(page.getByRole("button", { name: "Klapp Freia" })).toBeVisible();
 });
 
+test("kassetten på benken starter ved trykk og stopper når Freia går", async ({ page }) => {
+  test.setTimeout(60000);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await wake(page);
+  await page.keyboard.down("ArrowDown");
+  const radio = page.getByRole("button", { name: /Kassettspiller.*Vintervann/ });
+  await expect(radio).toBeEnabled({ timeout: 40000 });
+  await page.keyboard.up("ArrowDown");
+  const audio = page.locator(".hike-moment audio");
+  await expect(audio).toHaveJSProperty("paused", true);
+  await radio.click();
+  await expect(radio).toHaveAttribute("aria-pressed", "true");
+  await expect.poll(() => audio.evaluate((a: HTMLAudioElement) => a.currentTime)).toBeGreaterThan(2.3);
+  await radio.click();
+  await expect(audio).toHaveJSProperty("paused", true);
+  await radio.press("Space");
+  await expect(audio).toHaveJSProperty("paused", false);
+  const tape = await audio.elementHandle();
+  await page.keyboard.down("ArrowUp");
+  await expect(page.locator(".winter__forest")).toHaveAttribute("data-view", "trail");
+  await page.keyboard.up("ArrowUp");
+  await expect(audio).toHaveCount(0);
+  expect(await tape.evaluate(el => (el as HTMLAudioElement).paused)).toBe(true);
+});
+
 test("første besøk på isen lagres først etter at kvitteringen er lukket og kalven har kommet frem", async ({ page }) => {
   test.setTimeout(60000);
   await page.setViewportSize({ width: 390, height: 844 });

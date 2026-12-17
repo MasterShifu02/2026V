@@ -16,6 +16,11 @@ const seat = 343;
 const sceneHeight = lakeHeight + 140;
 export const seatY = seat / lakeHeight * world.height;
 
+// The rock and the tappable Walkman share a landmark across camera sizes.
+export function radioRock(width: number) {
+  return { x: Math.min(123, width / 2 - 18), y: seat - 41 };
+}
+
 // Rough ridgelines with snow gathering on the sides of each peak. Lower,
 // darker ridges cover the feet of the ranges behind them.
 function mountain(c: Pen, seed: number, base: number, amplitude: number, colors: string[]) {
@@ -112,15 +117,18 @@ function shoreline(w: number, art: Scenery) {
     c.fillRect(x, y, 1 + Math.floor(next() * 5), 1);
   }
   c.imageSmoothingEnabled = false;
+  const rock = radioRock(w);
   for (const sign of [-1, 1]) {
     for (let i = 0; i < 7; i++) {
       const x = w / 2 + sign * (62 + next() * w * .4);
       const size = .12 + next() * .32;
+      if (Math.abs(x - w / 2 - rock.x) < 19) continue;
       // Keep the snowy tops out of the writing, including on narrow phones.
       const clearance = Math.abs(x - w / 2) < 94 ? 267 + size * 51 : 0;
       plant(c, art.stone, x, Math.max(clearance, edge(x) + 7), size, sign < 0);
     }
   }
+  plant(c, art.stone, w / 2 + rock.x, rock.y, .32, false);
   for (let i = 0; i < w * 2; i++) {
     c.fillStyle = next() < .3 ? "#9cbdec44" : "#0b1c4044";
     c.fillRect(Math.floor(next() * w), lakeHeight + Math.floor(next() * (sceneHeight - lakeHeight)), 3, 1);

@@ -60,7 +60,7 @@ test("kodeord, universnøkkel og alle fem gåtene på mobil", async ({ page }) =
   await expect(portal).toBeVisible();
   await expect(page).toHaveTitle(/Gestral Briefing/);
   await expect(portal).toHaveCount(0);
-  await page.getByRole("button", { name: "Tilbake til universet" }).click();
+  await page.getByRole("button", { name: "Tilbake til universet" }).click({ delay: 950 });
   await expect(page).toHaveURL(/\/2026V\/univers$/);
 });
 
@@ -110,7 +110,13 @@ test("Minner bruker universnøkkelen og kan besøkes før Adi", async ({ page })
   await page.goto("katteplaneten");
   await expect(page).toHaveTitle("Minner");
   await expect(gift).toBeVisible();
-  await page.getByRole("button", { name: "Tilbake til universet" }).click();
+  const back = page.getByRole("button", { name: "Tilbake til universet" });
+  await back.click();
+  await expect(back).toContainText("Hold inne");
+  await expect(gift).toBeVisible();
+  await back.press("Enter");
+  await expect(back).toBeVisible();
+  await back.press("Space", { delay: 950 });
   await expect(page).toHaveURL(/\/univers$/);
   await expect(minnerGate).toBeVisible();
   await expect(page.getByRole("button", { name: adiGate })).toBeVisible();

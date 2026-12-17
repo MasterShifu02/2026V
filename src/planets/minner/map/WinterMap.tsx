@@ -7,6 +7,7 @@ import { landscapeUrl, loadNight, stumpUrl, type Night } from "./night";
 import { ignition, Railway } from "./railway";
 import { railLight } from "./railLight";
 import { useMapSounds } from "./useMapSounds";
+import { useOutdoorMusic } from "./useOutdoorMusic";
 import { clearingTarget, inForest } from "./forest/trail";
 import { Camera } from "./camera";
 import { BranchSnow } from "./branchSnow";
@@ -54,10 +55,12 @@ export default function WinterMap({ onLanding }: { onLanding?: (target: HTMLElem
   const mapPaused = useRef(false);
   const mapVoice = useRef<HTMLSpanElement>(null);
   const [walk] = useState(() => new Walk());
-  const [away, setAway] = useState(false);
+  const [area, setArea] = useState<"garden" | "trail" | "lake">("garden");
+  const away = area !== "garden";
   const [Forest, setForest] = useState<typeof import("./forest/ForestScene").default>();
   const departed = useRef(0);
-  const sound = useMapSounds();
+  const audio = useRef<AudioContext>();
+  const sound = useMapSounds(audio);
   const { gift, tap, reading, read, close, finishZoom } = useGift(walk, sound);
   const scene = useRef(gift);
   const [bedHidden, setBedHidden] = useState(false);
@@ -82,9 +85,11 @@ export default function WinterMap({ onLanding }: { onLanding?: (target: HTMLElem
       railway.advance((performance.now() - departed.current) / 1000, sound);
       setPhase(railway.phase);
     }
-    setAway(false);
+    setArea("garden");
   }, [railway, sound]);
   const awake = ready && gift.phase === "awake";
+  const music = area === "trail" || (area === "garden" && powered) ? area : undefined;
+  useOutdoorMusic(audio, awake && !panel && !reading ? music : undefined);
   const blocked = useRef<Point & { until: number }>();
 
   useLayoutEffect(() => {
@@ -101,7 +106,7 @@ export default function WinterMap({ onLanding }: { onLanding?: (target: HTMLElem
       if (!active) return;
       walk.stop();
       walk.position = { ...start };
-      setAway(false);
+      setArea("garden");
       setForestError(true);
     });
     return () => { active = false; };
@@ -299,7 +304,7 @@ export default function WinterMap({ onLanding }: { onLanding?: (target: HTMLElem
         cancelAnimationFrame(frameId);
         departed.current = now;
         setForestError(false);
-        setAway(true);
+        setArea("trail");
         return;
       }
       const before = railway.phase;
@@ -405,7 +410,7 @@ export default function WinterMap({ onLanding }: { onLanding?: (target: HTMLElem
     <main className="minner winter" aria-label="Vinterkartet på Minner" lang="nb" data-phase={phase} data-area={away ? "forest" : "clearing"} data-landing={onLanding ? "" : undefined}>
       {away && sprites && Forest && (
         <Forest walk={walk} paused={!!panel} sprites={sprites} sound={sound}
-          cat={catButton} pet={pet} returnHome={returnHome} />
+          cat={catButton} pet={pet} returnHome={returnHome} setArea={setArea} />
       )}
       {!away && <div className={Forest ? "winter__stage winter__returning" : "winter__stage"} ref={stage} style={{ opacity: ready ? 1 : 0, pointerEvents: ready ? "auto" : "none" }}>
         <img className="winter__landscape" src={landscapeUrl} alt="" draggable={false} />

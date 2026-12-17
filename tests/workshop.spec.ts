@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { readSave } from "./save";
 import { clearFloor, enterWorkshop, entrance, floorRoute, furnishings, nearest, room, yarnFits } from "../src/planets/minner/map/workshop/floor";
 import { Yarn } from "../src/planets/minner/map/workshop/yarn";
 
@@ -93,10 +94,18 @@ test("plata snurrer mens Freia går, kan byttes og stopper ved pause og utgang",
   const deck = page.locator(".workshop__scene > .deck");
   const picture = () => deck.evaluate((c: HTMLCanvasElement) => c.toDataURL());
   const player = button(page, "Adis platespiller");
-  await player.click();
   await expect(deck).toHaveAttribute("data-playing", "false");
-  await button(page, "Spill Nordlys").click();
+  await player.click();
   await expect(deck).toHaveAttribute("data-record", "Nordlys");
+  await expect(deck).toHaveAttribute("data-playing", "true");
+  await expect(player).toHaveAttribute("data-near", "true");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect.poll(async () => (await readSave(page)).minner.hearthLit).toBe(true);
+  await player.click();
+  await expect(button(page, "Sett på pause Nordlys")).toBeVisible();
+  await expect(page.locator(".records__song")).toHaveText(["Nordlys", "Stjernestøv", "Peisglød"]);
+  await button(page, "Spill Stjernestøv").click();
+  await expect(deck).toHaveAttribute("data-record", "Stjernestøv");
   await expect(deck).toHaveAttribute("data-playing", "true");
   await button(page, "Lukk").click();
   const frame = await picture();
@@ -105,15 +114,18 @@ test("plata snurrer mens Freia går, kan byttes og stopper ved pause og utgang",
   await expect(deck).toHaveAttribute("data-playing", "true");
   await expect.poll(picture).not.toBe(frame);
   await player.click();
-  await button(page, "Spill Stjernestøv").click();
-  await expect(deck).toHaveAttribute("data-record", "Stjernestøv");
-  await button(page, "Sett på pause Stjernestøv").click();
+  await button(page, "Spill Peisglød").click();
+  await expect(deck).toHaveAttribute("data-record", "Peisglød");
+  await button(page, "Sett på pause Peisglød").click();
   await expect(deck).toHaveAttribute("data-playing", "false");
   await button(page, "Spill Peisglød").click();
   await expect(deck).toHaveAttribute("data-playing", "true");
   await page.keyboard.press("Escape");
   await button(page, "Gå ut i snøen").click();
   await button(page, "Gå inn i huset").click();
+  await expect(deck).toHaveAttribute("data-playing", "false");
+  await player.click();
+  await expect(button(page, "Spill Nordlys")).toBeVisible();
   await expect(deck).toHaveAttribute("data-playing", "false");
 });
 
@@ -156,6 +168,10 @@ test.describe("berøring i verkstedet", () => {
       const object = button(page, name);
       await object.tap();
       if (name === "Adis platespiller") {
+        await expect(object).toHaveAttribute("data-near", "true");
+        await expect(page.getByRole("dialog")).toHaveCount(0);
+        await expect(page.locator(".deck")).toHaveAttribute("data-playing", "true");
+        await object.tap();
         await expect(page.getByRole("dialog", { name: "Platespilleren" })).toBeVisible();
         await button(page, "Lukk").tap();
       }
