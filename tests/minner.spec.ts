@@ -44,8 +44,9 @@ async function enterPowered(page: Page) {
 async function takeHouseKey(page: Page) {
   await button(page, "Huset").click();
   await button(page, "Gå inn i huset").click();
-  await expect(page.getByRole("dialog")).toContainText("Freia fant nøkkelen i Adis favorittsokk");
-  await button(page, "Lukk").click();
+  await expect(page.getByRole("status")).toContainText("Freia fant nøkkelen i Adis favorittsokk");
+  await button(page, "Gå ut i snøen").click();
+  await expect(button(page, "Gå inn i huset")).toBeVisible();
 }
 
 async function solveTimeline(page: Page) {
@@ -488,6 +489,7 @@ test("puslespillet lagrer brikker, låser riktig plass og tenner lysene på huse
   await enterPowered(page);
   await button(page, "Huset").click();
   await button(page, "Gå inn i huset").click();
+  await button(page, "Bildepuslespill").click();
   const puzzle = page.getByRole("group", { name: "Bildepuslespill" });
   const pieces = puzzle.getByRole("button");
   async function matchOne(drag: boolean) {
@@ -509,12 +511,13 @@ test("puslespillet lagrer brikker, låser riktig plass og tenner lysene på huse
   await wake(page);
   await button(page, "Huset").click();
   await button(page, "Gå inn i huset").click();
+  await button(page, "Bildepuslespill").click();
   await expect(puzzle.locator("button:disabled")).toHaveCount(1);
   for (let i = 0; i < 10; i++) await matchOne(false);
-  await expect(page.getByText("12 av 12 på plass")).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "Et helt minne" })).toContainText("12 av 12 på plass");
   await expect(puzzle.getByRole("img", { name: /Freia på taket/ })).toBeVisible();
   await button(page, "Legg på nytt").click();
-  await expect(page.getByText("0 av 12 på plass")).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "På arbeidsbenken" })).toContainText("0 av 12 på plass");
   await button(page, "Lukk").click();
   expect((await readSave(page)).minner.decorated).toBe(true);
 });
@@ -535,9 +538,12 @@ test("Ani kan gå til toget, sende det av sted og besøke huset uten å miste po
   await button(page, "Huset").click();
   await expect(button(page, "Gå inn i huset")).toBeVisible({ timeout: 9000 });
   await button(page, "Huset").click();
+  await button(page, "Bildepuslespill").click();
   await button(page, "Se hele bildet").click();
   await expect(button(page, "Vis brikkene")).toBeVisible();
   await button(page, "Lukk").click();
+  await expect(page.getByRole("main", { name: "Adis verksted" })).toBeVisible();
+  await button(page, "Gå ut i snøen").click();
   await expect(button(page, "Gå inn i huset")).toBeVisible();
   await click(270, 525);
   await expect(button(page, "Gå inn i huset")).toHaveCount(0);
@@ -670,9 +676,11 @@ test("favorittsokken gir nøkkelen, og først når Ani setter den inn åpnes skr
   await expect(button(page, "Åpne spilledåsen")).toBeVisible();
   await button(page, "Huset").click();
   await button(page, "Gå inn i huset").click();
-  await expect(dialog).toContainText("Freia fant nøkkelen i Adis favorittsokk", { timeout: 8000 });
+  await expect(page.getByRole("status")).toContainText("Freia fant nøkkelen i Adis favorittsokk", { timeout: 8000 });
   await expect(button(page, "Ta med nøkkelen")).toHaveCount(0);
-  await button(page, "Gå til spilledåsen").click();
+  await button(page, "Gå ut i snøen").click();
+  await button(page, "Spilledåsen").click();
+  await button(page, "Åpne spilledåsen").click();
   await expect(insert).toBeVisible({ timeout: 8000 });
   await expect(dialog.getByAltText("Lukket spilledåse")).toBeVisible();
   await expect(wind).toHaveCount(0);
@@ -809,8 +817,10 @@ test.describe("berøring", () => {
     await button(page, "Lukk").tap();
     await button(page, "Huset").tap();
     await button(page, "Gå inn i huset").tap();
-    await expect(page.getByText("0 av 12 på plass")).toBeVisible({ timeout: 8000 });
-    await button(page, "Gå til spilledåsen").tap();
+    await expect(page.getByRole("status")).toContainText("Freia fant nøkkelen", { timeout: 8000 });
+    await button(page, "Gå ut i snøen").tap();
+    await button(page, "Spilledåsen").tap();
+    await button(page, "Åpne spilledåsen").tap();
     await button(page, "Sett inn nøkkelen").tap();
     await expect(page.getByRole("dialog")).toContainText("Til Ani");
     for (let i = 0; i < 3; i++) await key.tap();
@@ -843,13 +853,15 @@ test.describe("berøring", () => {
     await page.setViewportSize({ width: 844, height: 390 });
     await button(page, "Gå inn i huset").tap();
     await expect(button(page, "Ta med nøkkelen")).toHaveCount(0);
-    await expect(page.getByRole("dialog")).toContainText("Spilledåsen er låst opp");
+    expect((await readSave(page)).minner.unlocked).toBe(true);
+    await button(page, "Bildepuslespill").tap();
     const tiles = page.getByRole("group", { name: "Bildepuslespill" }).getByRole("button");
     await tiles.nth(0).tap();
     await expect(tiles.nth(0)).toHaveAttribute("aria-pressed", "true");
     await tiles.nth(1).tap();
     await expect(page.getByRole("button", { pressed: true })).toHaveCount(0);
     await button(page, "Lukk").tap();
+    await button(page, "Gå ut i snøen").tap();
     await expect(button(page, "Gå inn i huset")).toBeVisible();
   });
 

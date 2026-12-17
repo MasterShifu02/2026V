@@ -10,8 +10,7 @@ dialog.visit--house {
 
 .visit--house .puzzle {
   position: relative;
-  /* Reserve room for the key and controls when the board sits below them. */
-  width: min(100%, max(310px, (100dvh - 400px) * 16 / 9));
+  width: min(100%, max(310px, (100dvh - 310px) * 16 / 9));
   aspect-ratio: 16 / 9;
   background: #101327;
   box-shadow: 0 0 0 3px #e8c492, 0 0 0 6px #7b4638, 0 8px 26px #020618aa;

@@ -1,6 +1,4 @@
 import { useEffect, useRef } from "react";
-import { HouseKey } from "../activities/HouseKey";
-import { PhotoPuzzle } from "../activities/PhotoPuzzle";
 import { MusicBox, type MusicBoxLock } from "../activities/MusicBox";
 import { MemoryExpress } from "../memories/MemoryExpress";
 import { MemoryTree, type TreeAlbum } from "../memories/MemoryTree";
@@ -16,7 +14,6 @@ type VisitProps = {
   running: boolean;
   powered: boolean;
   depart: (ride: boolean) => void;
-  walkTo: (id: Place) => void;
   close: () => void;
 };
 
@@ -37,7 +34,7 @@ function Help({ powered }: { powered: boolean }) {
   );
 }
 
-export function Visit({ panel, box, powered, running, depart, close, walkTo }: VisitProps) {
+export function Visit({ panel, box, powered, running, depart, close }: VisitProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const element = dialog.current!;
@@ -54,11 +51,6 @@ export function Visit({ panel, box, powered, running, depart, close, walkTo }: V
           <h2 id="visit-title">Huset er låst</h2>
           <p>Strømmen er borte. Kanskje Freia kan få i gang toget?</p>
         </>}
-        {panel === "house" && powered && (
-          <PhotoPuzzle>
-            <HouseKey unlocked={box.unlocked} goToBox={() => walkTo("box")} />
-          </PhotoPuzzle>
-        )}
         {panel === "train" && <MemoryExpress running={running} powered={powered} depart={depart} />}
         {panel === "star" && <TreeStar />}
         {typeof panel === "object" && <MemoryTree {...panel} />}

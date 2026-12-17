@@ -17,7 +17,10 @@ npm run dev
 - [Universet](src/universe/UniverseScene.tsx) viser planetene og håndterer reisen.
 - [Adi Expedition](src/planets/adi-expedition/index.tsx) styrer kartet, oppdragene og steinene.
 - [Minner](src/planets/minner/index.tsx) åpner vinterkartet med Freia, huset, toget og spilledåsen.
+- [Adis verksted](src/planets/minner/map/workshop/Workshop.tsx) åpner etter den første hele togrunden med Freia. [Gulvplanen](src/planets/minner/map/workshop/floor.ts) samler gangveier, gjenstander og stoppesteder.
 - [Innstillingene](src/app/siteConfig.ts) inneholder navn, kodeord og felles adresser.
+
+Inne i huset viser små lysglimt hva du kan undersøke. Trykk på en gjenstand eller gå bort med piltastene og bruk **E**. På mobil kan du sveipe sidelengs. Den blå tegningen på arbeidsbenken åpner puslespillet. For å gå ut trykker du på dørmatta eller går ned gjennom døra.
 
 ## Lagring og ny start
 

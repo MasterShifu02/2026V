@@ -14,6 +14,8 @@ export const directions: Record<string, Point> = {
 };
 
 export class Walk {
+  constructor(private readonly floor?: { route: typeof walkingRoute; clearLine: typeof clearLine }) {}
+
   position = { ...start };
   facing: Direction = "south";
   moving = false;
@@ -28,7 +30,7 @@ export class Walk {
 
   go(point: Point, destination?: Place, onArrival?: () => void) {
     this.keys.clear();
-    this.path = walkingRoute(this.position, point);
+    this.path = (this.floor?.route ?? walkingRoute)(this.position, point);
     this.destination = destination;
     this.onArrival = onArrival;
     return this.path.length > 0;
@@ -53,7 +55,7 @@ export class Walk {
   advance(dt: number, time: number) {
     while (this.prints.length && this.prints[0].time < time - 6) this.prints.shift();
     this.moving = false;
-    let stride = (248 - 158 * snowDepth(this.position)) * dt;
+    let stride = (this.floor ? 320 : 248 - 158 * snowDepth(this.position)) * dt;
     if (this.keys.size) {
       this.path = [];
       this.destination = undefined;
@@ -63,9 +65,9 @@ export class Walk {
         dx += directions[key].x;
         dy += directions[key].y;
       }
-      if (dy > 0) stride *= finalSteps(this.position.y);
+      if (!this.floor && dy > 0) stride *= finalSteps(this.position.y);
       const scale = stride / (Math.hypot(dx, dy) || 1);
-      const nextStep = trailStep(this.position, dx * scale, dy * scale);
+      const nextStep = !this.floor && trailStep(this.position, dx * scale, dy * scale);
       if (nextStep) {
         this.move(nextStep, time);
         return;
@@ -74,7 +76,7 @@ export class Walk {
       const next = { x: x + dx * scale, y: y + dy * scale };
       // Slide along an obstacle instead of getting stuck on a diagonal step.
       for (const point of [next, { x: next.x, y }, { x, y: next.y }]) {
-        if (distance(this.position, point) && clearLine(this.position, point)) {
+        if (distance(this.position, point) && (this.floor?.clearLine ?? clearLine)(this.position, point)) {
           this.move(point, time);
           break;
         }
@@ -82,7 +84,7 @@ export class Walk {
     } else if (this.path.length) {
       const next = this.path[0];
       const { x, y } = this.position;
-      if (next.y > y) stride *= finalSteps(y);
+      if (!this.floor && next.y > y) stride *= finalSteps(y);
       const length = distance(this.position, next);
       if (length <= stride) {
         this.move(next, time);
@@ -107,8 +109,8 @@ export class Walk {
     this.petting = undefined;
     this.facing = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "east" : "west") : (dy > 0 ? "south" : "north");
     this.moving = true;
-    this.steps += length * (1 + .25 * snowDepth(next));
-    if (this.steps >= this.lastPrint + printSpacing) {
+    this.steps += length * (this.floor ? 1 : 1 + .25 * snowDepth(next));
+    if (!this.floor && this.steps >= this.lastPrint + printSpacing) {
       this.lastPrint += printSpacing;
       const side = (this.lastPrint / printSpacing) % 2 ? 8 : -8;
       this.prints.push({
