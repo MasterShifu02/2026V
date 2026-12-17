@@ -7,8 +7,8 @@ import "./records.css";
 export const openingRecord = { title: "La vie en rose", file: "la-vie-en-rose.mp3", color: "#16d5c0" };
 const records = [
   openingRecord,
-  { title: "I Think They Call This Love", file: "i-think-they-call-this-love.mp3", color: "#ee3044" },
-  { title: "Until I Found You", file: "until-i-found-you.mp3", color: "#ac73ff" }
+  { title: "I Think They Call This Love", file: "i-think-they-call-this-love.mp3", color: "#ac73ff" },
+  { title: "Until I Found You", file: "until-i-found-you.mp3", color: "#ee3044" }
 ];
 type RecordSide = typeof records[number];
 
