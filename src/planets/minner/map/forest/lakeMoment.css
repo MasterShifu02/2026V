@@ -203,3 +203,16 @@
     animation: none;
   }
 }
+
+.hike-carrots {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: max(44px, 6dvh);
+  height: max(44px, 8dvh);
+  border: 0;
+  padding: 0;
+  border-radius: 35%;
+  background: transparent;
+  pointer-events: auto;
+}
+.winter .hike-carrots:disabled { cursor: default; }

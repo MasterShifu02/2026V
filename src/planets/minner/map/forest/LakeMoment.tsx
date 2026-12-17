@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Handwriting } from "./Handwriting";
 import { CassetteRadio } from "./CassetteRadio";
+import { bag } from "./carrotBag";
+import { useGameSave } from "../../../../shared/storage/gameSave";
 import { lakeHeight } from "./lake";
 import "./lakeMoment.css";
 
@@ -53,9 +55,10 @@ function Receipt({ close }: { close: () => void }) {
   );
 }
 
-export function LakeMoment({ seated, paused, open, close }: {
-  seated: boolean; paused: boolean; open: () => void; close: () => void;
+export function LakeMoment({ seated, paused, open, close, take }: {
+  take: () => void; seated: boolean; paused: boolean; open: () => void; close: () => void;
 }) {
+  const { carrot } = useGameSave().minner;
   const [reading, setReading] = useState(false);
   const [hidden, setHidden] = useState(document.hidden);
   useEffect(() => {
@@ -68,6 +71,11 @@ export function LakeMoment({ seated, paused, open, close }: {
     <>
       <div className="hike-moment" data-paused={paused || reading || hidden || undefined}>
         <CassetteRadio seated={seated} />
+        <button type="button" className="hike-carrots" aria-label="Ta en gulrot fra posen"
+          disabled={!seated || carrot !== "bag"} onClick={take}
+          style={{ left: `calc(50% + ${bag.x / lakeHeight * 100}dvh * var(--bench-zoom))`,
+            top: `calc(var(--bench-y) + ${bag.y / lakeHeight * 100}dvh * var(--bench-zoom))` }} />
+        <span className="winter__voice" role="status">{seated && carrot === "carried" ? "Freia har en gulrot i munnen." : ""}</span>
         <button type="button" className="hike-slip" aria-label="Åpne lappen på benken" aria-haspopup="dialog"
           disabled={!seated} style={{ top: "var(--bench-y)", left: `calc(50% + ${32 / lakeHeight * 100}dvh * var(--bench-zoom))` }}
           onClick={() => { open(); setReading(true); }}>

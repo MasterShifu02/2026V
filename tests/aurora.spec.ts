@@ -330,3 +330,42 @@ test.describe("på mobil", () => {
     expect((await readSave(page)).minner).toEqual({ ...before.minner, shadowSeen: true });
   });
 });
+
+test.describe("gulrotposen", () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, reducedMotion: "reduce" });
+
+  test("Freia henter én gulrot ved vannet og mater kaninen uten strøm", async ({ page }) => {
+    test.setTimeout(115000);
+    await wake(page);
+    const button = (name: string) => page.getByRole("button", { name, exact: true });
+    const bag = button("Ta en gulrot fra posen");
+    const give = button("Legg gulroten ved sporene i snøen");
+    await expect(give).toHaveCount(0);
+    await page.keyboard.down("ArrowDown");
+    await expect(bag).toBeEnabled({ timeout: 40000 });
+    await page.keyboard.up("ArrowDown");
+    await bag.tap();
+    await expect(bag).toBeDisabled();
+    await expect.poll(async () => (await readSave(page)).minner.carrot).toBe("carried");
+    await page.touchscreen.tap(195, 340);
+    await expect(page.locator(".winter__stage")).toBeVisible({ timeout: 40000 });
+    await button("Huset").tap();
+    await expect(button("Prøv døra")).toBeVisible({ timeout: 11000 });
+    await give.tap();
+    await expect.poll(async () => (await readSave(page)).minner.carrot).toBe("snow");
+    // Returning after a reload must leave the carrot in the snow, not skip the first meal.
+    await page.reload();
+    await button("Vekk Freia").tap();
+    await button("Vekk Freia").tap();
+    await button("Huset").tap();
+    await expect(button("Prøv døra")).toBeVisible({ timeout: 11000 });
+    await button("Gå tilbake til gulroten").tap();
+    await expect(page.getByText("Snøkaninen spiser gulroten.")).toBeAttached({ timeout: 9500 });
+    expect((await readSave(page)).minner.rabbitFed).toBe(false);
+    await expect.poll(async () => (await readSave(page)).minner).toMatchObject({ rabbitFed: true, carrot: "bag" });
+    await expect(page.getByText("Freia og snøkaninen snuser", { exact: false })).toBeAttached();
+    await page.reload();
+    await expect(button("Vekk Freia")).toBeVisible();
+    expect((await readSave(page)).minner.rabbitFed).toBe(true);
+  });
+});

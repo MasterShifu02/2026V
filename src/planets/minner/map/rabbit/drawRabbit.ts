@@ -1,7 +1,9 @@
 import { smooth } from "../../../../universe/travel/light";
 import { drawHeart } from "../cat";
 import type { Point } from "../world";
-import { rabbitScale, type SnowRabbit } from "./rabbit";
+import type { GameSave } from "../../../../shared/storage/schema";
+import { drawCarrot } from "../carrot";
+import { biteInterval, bites, feedingSpot, rabbitScale, type SnowRabbit } from "./rabbit";
 
 type Pen = CanvasRenderingContext2D;
 type Paint = string | CanvasGradient;
@@ -22,13 +24,14 @@ function shape(d: string) {
 function rabbit(c: Pen, bunny: SnowRabbit, t: number) {
   const { phase, age, greeting } = bunny;
   const jump = t ? bunny.flight : 0;
-  const listen = phase === "listen" || phase === "peek";
+  const listen = (phase === "hungry" && age < 1.65) || phase === "listen" || phase === "peek";
   const beat = listen ? age % 1.25 : t % 4.7;
   const twitch = t && beat < .36 ? Math.sin(beat * 17) : 0;
   const scrub = phase === "wash" && t ? smooth(0, .4, age) * smooth(0, .4, 2.5 - age) : 0;
   const rub = scrub * (.5 + .5 * Math.sin(10 * age));
   const blink = phase === "friends" || scrub > .4 || t % 3.6 > 3.46;
   const sniff = phase === "sniff" && t ? Math.sin(15 * age) : 0;
+  const nibble = phase === "eat" ? (t ? .85 + .15 * Math.cos(age * Math.PI * 2 / biteInterval) : .9) : 0;
   const stretch = greeting ? 1 : listen ? .48 : 0;
 
   function paint(path: Path2D, color: Paint, outline = 0) {
@@ -90,7 +93,8 @@ function rabbit(c: Pen, bunny: SnowRabbit, t: number) {
   oval(5, 12, 5, 5, "#164da8", 1.4);
   paint(shape("M5 8L6 11 9 12 6 13 5 16 4 13 1 12 4 11Z"), "#ffdb64");
 
-  c.rotate(-.16 * scrub + (greeting ? .16 : 0) + .05 * twitch);
+  c.translate(-2 * nibble, 6 * nibble);
+  c.rotate(-.42 * nibble - .16 * scrub + (greeting ? .16 : 0) + .05 * twitch);
   function ear(x: number, tilt: number) {
     c.save();
     c.translate(x, -9);
@@ -128,6 +132,53 @@ function rabbit(c: Pen, bunny: SnowRabbit, t: number) {
   if (scrub) {
     oval(-17, 14 - 11 * scrub - 6 * rub, 4, 7, "#d9dcf2", 1.6, -.5);
     oval(-6, 15 - 9 * scrub - 9 * rub, 5, 8, snow, 1.7, -.52);
+  }
+  c.restore();
+}
+
+export function drawFeedingSpot(c: Pen, bunny: SnowRabbit, carrot: GameSave["minner"]["carrot"], animation: number, drop: number) {
+  const { x, y } = feedingSpot;
+  c.save();
+  c.translate(x, y);
+  // A short trail of paired impressions leading away from the berries.
+  for (const [dx, dy, angle] of [[-69,-32,.6], [-47,-12,.32], [-23,-4,.12], [2,0,-.2]]) {
+    c.save();
+    c.translate(dx, dy);
+    c.rotate(angle);
+    if (carrot === "bag") c.globalAlpha = .58;
+    for (const [u, v, w] of [[-6,-2,4], [-3,2,4], [3,-6,8], [3,4,8]]) {
+      c.fillStyle = "#ceeaff88";
+      c.fillRect(u,v+2,w,4);
+      c.fillStyle = "#293568bb";
+      c.fillRect(u,v,w,4);
+    }
+    c.restore();
+  }
+  if (carrot === "snow") {
+    const remaining = 1 - bunny.eaten / bites;
+    const lift = animation ? 1 - smooth(0, .33, drop) : 0;
+    const chewing = bunny.phase === "eat";
+    if (remaining > 0) {
+      c.fillStyle = "#17235170";
+      c.fillRect(-18, 1, 37 * remaining, 5);
+      drawCarrot(c, -17 + 17 * remaining, -47 * lift - (chewing ? 3 : 0),
+        1.42 * Math.sqrt(remaining), .15 + .4 * lift);
+    }
+    if (chewing && bunny.eaten) {
+      c.fillStyle = "#ff982b";
+      for (let i = 0; i < bunny.eaten; i++) c.fillRect(-16 + i * 4, 3 + (i * 7) % 6, 3, 2);
+    }
+  } else if (carrot === "carried") {
+    const pulse = animation ? .5 + .5 * Math.sin(animation * 3) : .65;
+    const light = c.createRadialGradient(0, 0, 0, 0, 0, 34);
+    light.addColorStop(0, "rgba(255,219,138," + (.27 + .25 * pulse) + ")");
+    light.addColorStop(1, "#ffde8500");
+    c.fillStyle = light;
+    c.fillRect(-34, -34, 68, 68);
+    c.fillStyle = "#fff3bb";
+    const radius = 4 + Math.round(4 * pulse);
+    c.fillRect(1, -19-radius, 3, radius * 2);
+    c.fillRect(3-radius, -20, radius * 2, 3);
   }
   c.restore();
 }

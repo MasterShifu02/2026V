@@ -1,4 +1,5 @@
 import { mix, ramp, smooth } from "../../../../universe/travel/light";
+import { carry } from "../carrot";
 import type { CatSprites } from "../cat";
 import { sit } from "../rest";
 import { scarfFrame, type Breeze } from "../scarf";
@@ -132,7 +133,7 @@ function powder(c: Pen, age: number, down: boolean) {
 // Origin is on the bench. The approach and the jump have distinct paw
 // anchors so the shadow stays on the ground when Freia leaves the snow.
 export function drawBenchCat(c: Pen, sprites: CatSprites, shot: Shot, t: number,
-  down: boolean, turned: boolean, seatX: number, breeze: Breeze) {
+  down: boolean, turned: boolean, seatX: number, breeze: Breeze, carrying: boolean) {
   const jump = t - (down ? drop : takeoff);
   const pose = jumpPose(jump, down);
   const { ground, feet, flight, land } = pose;
@@ -149,6 +150,8 @@ export function drawBenchCat(c: Pen, sprites: CatSprites, shot: Shot, t: number,
   c.translate(0, y);
   const size = seatedScale + .1 * walk;
   c.scale(size, size);
+  const back = !down || (!turned && t < .16);
+  if (carrying && back) carry(c, "north", walk > 0);
   if (!down && jump < -.32) step(c, sprites, true, 8 * shot.approach, breeze);
   else if (!down && land < 1.13) backPose(c, sprites, breeze, pose);
   else if (down && turned && t < .29) sit(c, sprites.sit, "south", 0, breeze);
@@ -156,6 +159,11 @@ export function drawBenchCat(c: Pen, sprites: CatSprites, shot: Shot, t: number,
   else if (t < .29) sit(c, sprites.sit, "side", 0, breeze);
   else if (land < .28) frontPose(c, sprites, breeze, pose);
   else step(c, sprites, false, 8 * walk, breeze);
+  if (carrying && !back) {
+    const side = !turned && t < .29;
+    const lift = land < .28 ? -10 * pose.crouch + 5 * pose.push - 8 * pose.tuck - 12 * pose.absorb : 0;
+    carry(c, side ? "side" : "south", t >= .29, lift);
+  }
   c.restore();
 
   c.save();

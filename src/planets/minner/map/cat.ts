@@ -1,3 +1,4 @@
+import { carry } from "./carrot";
 import { snowDepth } from "./forest/trail";
 import { scarfFrame, type Breeze } from "./scarf";
 import { rollFrame } from "./petting";
@@ -138,7 +139,7 @@ const foreleg = [
   ".#########..."
 ];
 
-type CatPose = { swat?: number; watching?: number; listen?: number; rider?: Rider; snowAge?: number; idle?: IdleAction; wind?: number; standing?: boolean; shore?: number; blink?: boolean };
+type CatPose = { carrying?: boolean; swat?: number; watching?: number; listen?: number; rider?: Rider; snowAge?: number; idle?: IdleAction; wind?: number; standing?: boolean; shore?: number; blink?: boolean };
 
 export function drawCat(c: Pen, sprites: CatSprites, cat: Walk, time: number, animation: number, pose: CatPose = {}) {
   const { rider, snowAge, idle, wind, standing, shore = 0 } = pose;
@@ -189,19 +190,23 @@ export function drawCat(c: Pen, sprites: CatSprites, cat: Walk, time: number, an
       c.translate(0, Math.round(9 * depth));
     }
     const lift = animation && step % 2 === 0 ? 2 + Math.round(4 * depth) : 0;
-    if (view !== "side" && pose.listen !== undefined && pose.listen > .18 && pose.listen < 1.1) {
+    if (pose.carrying && view === "north") carry(c, view, true, lift);
+    if (!pose.carrying && view !== "side" && pose.listen !== undefined && pose.listen > .18 && pose.listen < 1.1) {
       listenLeft(c, sprites.walk, step, cell, lift, view === "north", breeze, pose.listen);
     } else {
       scarfFrame(c, sprites.walk, step, row, cell, size, -x, -y - lift, breeze);
     }
-  } else if (idle) {
+    if (pose.carrying && view !== "north") carry(c, view, true, lift);
+  } else if (idle && !pose.carrying) {
     drawIdle(c, sprites, idle, breeze);
   } else {
     const blink = pose.blink ?? (snowAge === undefined ? animation % 4.8 > 4.65 : snowPose(c, snowAge));
     const sitting = view === "south" && (happy || blink) ? "happy" : view;
     const hop = happy && animation ? Math.round(Math.abs(Math.sin(affection * 6)) * 4) : 0;
-    if (pose.watching !== undefined && !happy) watchLake(c, sprites.sit, pose.watching, breeze);
+    if (pose.carrying && view === "north") carry(c, view, false, hop);
+    if (!pose.carrying && pose.watching !== undefined && !happy) watchLake(c, sprites.sit, pose.watching, breeze);
     else sit(c, sprites.sit, sitting, hop, breeze);
+    if (pose.carrying && view !== "north") carry(c, view, false, hop);
     if (snowAge !== undefined) drawSnowCap(c, snowAge);
   }
   c.restore();
