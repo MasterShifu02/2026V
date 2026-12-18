@@ -3,10 +3,11 @@ import { MusicBox, type MusicBoxLock } from "../activities/MusicBox";
 import { MemoryExpress } from "../memories/MemoryExpress";
 import { MemoryTree, type TreeAlbum } from "../memories/MemoryTree";
 import { TreeStar } from "../memories/TreeStar";
+import { keepsake } from "./snowman";
 import type { Place } from "./world";
 import "./visit.css";
 
-export type Panel = Place | "help" | "star" | TreeAlbum;
+export type Panel = Place | "olaf" | "help" | "star" | TreeAlbum;
 
 type VisitProps = {
   panel: Panel;
@@ -16,6 +17,27 @@ type VisitProps = {
   depart: (ride: boolean) => void;
   close: () => void;
 };
+
+function OlafGifts({ close }: { close: () => void }) {
+  const icons = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const c = icons.current!.getContext("2d")!;
+    c.clearRect(0, 0, 480, 200);
+    keepsake(c, "key", 120, 100, 5.6);
+    keepsake(c, "flake", 360, 100, 4.7);
+  }, []);
+  return (
+    <>
+      <h2 id="visit-title">Gaver fra Olaf</h2>
+      <div className="visit__keepsakes">
+        <canvas ref={icons} width={480} height={200} aria-hidden />
+        <span>Messingnøkkel</span>
+        <span>Magisk snøfnugg</span>
+      </div>
+      <button type="button" className="visit__action" onClick={close}>Takk, Olaf!</button>
+    </>
+  );
+}
 
 function Help({ powered }: { powered: boolean }) {
   return (
@@ -46,7 +68,8 @@ export function Visit({ panel, box, powered, running, depart, close }: VisitProp
     <dialog lang="nb" className={`visit visit--${typeof panel === "string" ? panel : "tree"}`} ref={dialog} aria-labelledby="visit-title" onCancel={close}
       onClick={event => { if (event.target === event.currentTarget) close(); }}>
       <div className="visit__inside">
-        <button type="button" className="visit__close" aria-label="Lukk" onClick={close}>×</button>
+        {panel === "olaf" ? <OlafGifts close={close} /> :
+          <button type="button" className="visit__close" aria-label="Lukk" onClick={close}>×</button>}
         {panel === "house" && !powered && <>
           <h2 id="visit-title">Huset er låst</h2>
           <p>Strømmen er borte. Kanskje Freia kan få i gang toget?</p>

@@ -136,3 +136,5 @@
   filter: blur(2px);
 }
 .workshop__yarn:is(:focus-visible, :hover) { filter: drop-shadow(0 0 4px #ffca72); }
+
+.workshop__item[data-item=drawer]::after { right: 77%; top: 19%; }
