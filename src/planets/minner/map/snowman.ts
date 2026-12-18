@@ -8,12 +8,13 @@ type Pen = CanvasRenderingContext2D;
 // Keep the foot of the snowman just above the walkable path.
 export const drift = { x: 895, y: 246 };
 export const snowmanStop = { x: 807, y: 302 };
-export const snowHeights = [34, 59, 97, 165, 165];
+const size = .85;
+export const snowHeights = [34, 59 * size, 97 * size, 157 * size, 157 * size];
 export const snowActions = ["Bygg en snømann", "Legg på den andre snøballen", "Sett på hodet", "Snømannen", "Hils på Olaf"];
 
 const pixel = spritePainter({
   "#": "#191836", n: "#152960", b: "#3258a5", l: "#679ae0", h: "#abe3ff",
-  w: "#fffaf0", g: "#fcaf2c", y: "#ffea83", o: "#8c431f", r: "#ca4416", a: "#ff8e1e"
+  s: "#554466", p: "#ffabb1", f: "#ffd2d2", i: "#395286", w: "#fffaf0", g: "#fcaf2c", y: "#ffea83", o: "#8c431f", r: "#ca4416", a: "#ff8e1e"
 });
 const key = [
   "..###..........",
@@ -105,44 +106,43 @@ function head(c: Pen, alive: boolean, blink: boolean) {
   const sprigs = "M0 -67Q-1 -82 7 -91L4 -86L7 -83M2 -67Q7 -84 12 -78M-1 -67Q-2 -85 -10 -87M-3 -68Q-7 -81 -15 -77M-10 -78L-9 -82";
   paint(c, sprigs, "", "#211628", 2.6);
   paint(c, sprigs, "", "#714124", 1);
-  snow(c, "M-11 -3L-23 -32Q-29 -45 -18 -51C-13 -56 -18 -70 0 -70Q14 -71 18 -53C19 -49 30 -48 23 -32L12 -5Q9 1 0 1Q-8 2 -11 -3", 0, -36, 36);
+  snow(c, "M-15 -5Q-23 -14 -25 -32Q-28 -44 -19 -51C-14 -57 -17 -70 0 -70Q15 -71 19 -53C20 -49 30 -46 25 -29Q21 -10 13 -5Q0 3 -15 -5", 0, -36, 36);
   paint(c, "M-22 -42Q-20 -49 -10 -47Q5 -44 13 -48Q20 -50 23 -40Q18 -34 0 -34Q-18 -34 -22 -42", "#e6f5ff");
-  // Align the expression with the sprite grid so the eye highlights and
-  // single tooth stay legible at phone size.
+  // Give the eyes a little space above the carrot and blush at both cheeks.
   c.save();
   c.scale(2, 2);
   pixel(c, [
-    "#..........##",
-    ".###########.",
-    "..##wwww###..",
-    "..##wwww##...",
-    "...#hhhh##...",
-    "...######....",
-    ".....###....."
-  ], -7, -17);
-  pixel(c, [
-    "..####..####..",
-    ".##........##.",
-    "##..........##"
-  ], -8, -33);
-  if (blink) {
-    pixel(c, ["#...#..#...#", ".###....###."], -7, -27);
-  } else {
-    pixel(c, [
-      "..###..###..",
-      ".#www##www#.",
-      "#wwww##wwww#",
-      "#w#w#w#w#ww#",
-      "#w###w###ww#",
-      ".h###hh##wh.",
-      "..hhh..hhh.."
-    ], -7, -30);
+    ".fppf...........fppf.",
+    "..ff.............ff..",
+    "....s..........s.....",
+    "....ss........ss.....",
+    ".....ssnnnnnnss......",
+    "......nwwwwnnn.......",
+    "......inwwwnni.......",
+    ".......snnnns........",
+    ".........ii.........."
+  ], -11, -20);
+  pixel(c, ["..sss.......sss..", ".s.............s."], -9, -33);
+  for (const x of [-9, 1]) {
+    if (blink) {
+      pixel(c, [".sss.", "s...s"], x, -27);
+    } else {
+      pixel(c, [
+        ".ssss.",
+        "swwwws",
+        "ww###w",
+        "ww###w",
+        "w####w",
+        ".iiih.",
+        "..hh.."
+      ], x, -30);
+    }
   }
   c.restore();
   if (alive) {
-    paint(c, "M-17 -41Q-18 -44 -6 -51Q1 -53 2 -46Q3 -41 -4 -40Z", "#ed6c18", "#843711", 2);
+    paint(c, "M-16 -40Q-17 -43 -6 -49Q1 -51 2 -45Q3 -40 -4 -39Z", "#ed6c18", "#843711", 2);
     paint(c, "M-16 -42Q-3 -45 1 -47Q2 -41 -4 -41Z", "#c74914");
-    paint(c, "M-11 -46Q-5 -52 -2 -49L-6 -48L-5 -46L-8 -47Z", "#ffc257");
+    paint(c, "M-11 -44Q-5 -50 -2 -47L-6 -46L-5 -44L-8 -45Z", "#ffc257");
   }
 }
 
@@ -159,7 +159,7 @@ function upper(c: Pen, stage: number, time: number, age: number, greeting: boole
     c.scale(side, 1);
     c.translate(14, -16);
     const wave = alive && age > 6 && time % 17 < 2 ? Math.sin(time % 17 * Math.PI) * .62 : 0;
-    c.rotate(side < 0 ? -.26 * offer - wave : .34 * bow);
+    c.rotate(.25 + (side < 0 ? -.53 * offer - wave : .34 * bow));
     const arm = "M0 0L11 -5L26 -12L33 -14M26 -12L30 -18M26 -12L26 -19M26 -12L34 -11M26 -12L22 -17";
     paint(c, arm, "", "#231522", 4.4);
     paint(c, arm, "", "#83502d", 2);
@@ -170,6 +170,7 @@ function upper(c: Pen, stage: number, time: number, age: number, greeting: boole
   if (stage >= 3) {
     c.translate(-2, -24);
     c.rotate(-bow * .29);
+    c.translate(0, 4);
     head(c, alive, alive && (bow > .53 || time % 5.4 > 5.21));
   }
   c.restore();
@@ -181,12 +182,12 @@ function present(c: Pen, age: number, cat: Point, reduced: boolean) {
     const t = age - (brass ? 1.35 : 3.05);
     if (t < 0 || t >= 2.75) continue;
     const arrive = smooth(1.4, 2.6, t);
-    const x = mix(-72, cat.x - drift.x, arrive);
-    const y = mix(-107, brass ? -12 : -56, smooth(0, 1.1, t));
+    const x = mix(-72 * size, cat.x - drift.x, arrive);
+    const y = mix(-107 * size, brass ? -12 : -56, smooth(0, 1.1, t));
     const up = Math.sin(arrive * Math.PI) * 50;
-    const size = 2.6 * smooth(0, .24, t) * smooth(2.75, 2.39, t);
+    const giftSize = 2.6 * smooth(0, .24, t) * smooth(2.75, 2.39, t);
     if (reduced) keepsake(c, kind, brass ? -63 : 61, -93, 2.6);
-    else keepsake(c, kind, x + (brass ? 0 : 9 * Math.sin(t * 5)), mix(y, cat.y - drift.y - 46, arrive) - up, size);
+    else keepsake(c, kind, x + (brass ? 0 : 9 * Math.sin(t * 5)), mix(y, cat.y - drift.y - 46, arrive) - up, giftSize);
   }
 }
 
@@ -213,7 +214,7 @@ export function drawSnowman(c: Pen, stage: number, time: number, cat: Point, act
   c.translate(drift.x, drift.y);
   c.fillStyle = "#111b5777";
   c.beginPath();
-  c.ellipse(0, 0, stage ? 33 : 31, 9, 0, 0, tau);
+  c.ellipse(0, 0, stage ? 33 * size : 31, 8, 0, 0, tau);
   c.fill();
   if (!stage) {
     c.save();
@@ -249,14 +250,14 @@ export function drawSnowman(c: Pen, stage: number, time: number, cat: Point, act
     base(pen);
     if (stage >= 2) upper(pen, stage, time, reduced ? Infinity : age, action?.kind === "greet");
     c.imageSmoothingEnabled = false;
-    c.drawImage(pen.canvas, -80, -172, 160, 184);
+    c.drawImage(pen.canvas, -80 * size, -172 * size, 160 * size, 184 * size);
     if (action?.kind === "awaken") present(c, age, cat, reduced);
   }
-  if (reduced && action?.kind === "greet") star(c, 29, -128, 9, "#fff29f");
+  if (reduced && action?.kind === "greet") star(c, 29 * size, -128 * size, 9, "#fff29f");
   if (stage < 4) {
     const nose = stage === 3;
     const x = nose ? -8 : 12;
-    const y = nose ? -116 : 4 - snowHeights[stage];
+    const y = nose ? -113 * size : 4 - snowHeights[stage];
     const flash = action?.kind === "missing" && age < .9;
     glow(c, x, y, flash ? 25 : 15, flash ? "#ff851f" : "#ffdf7b");
     star(c, x, y, (nose ? 4 : 8) + 2 * Math.sin(time * 3), "#fffbd4");

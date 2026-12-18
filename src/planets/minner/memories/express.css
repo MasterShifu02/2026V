@@ -44,11 +44,39 @@
   rotate: 8deg;
 }
 .express-envelope svg {
-  width: 80%;
+  width: 94%;
   filter: drop-shadow(0 3px 4px #0b1028);
 }
-.express-envelope:hover svg {
+.express-envelope:is(:hover, :focus-visible) svg {
   transform: translateY(-3px);
+}
+.express-envelope[data-hint] svg {
+  filter: drop-shadow(0 3px 3px #0b1028) drop-shadow(0 0 5px #ffcb68aa);
+  transform-origin: 50% 85%;
+}
+.express-envelope[data-hint] .express-seal {
+  fill: #fff1ab;
+  transform-origin: 30px 25px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* Move the artwork only, keeping the touch target still. */
+  .express-envelope[data-hint] svg {
+    animation: express-nudge 4s .6s ease-in-out infinite;
+  }
+  .express-envelope[data-hint] .express-seal {
+    animation: express-seal-glint 4s .6s ease-in-out infinite;
+  }
+  @keyframes express-nudge {
+    0%, 24%, 100% { translate: 0; rotate: 0deg; }
+    5% { translate: 0 -7px; rotate: -16deg; }
+    10% { translate: 0 -9px; rotate: 10deg; }
+    15% { translate: 0 -5px; rotate: -8deg; }
+    20% { translate: 0 -2px; rotate: 4deg; }
+  }
+  @keyframes express-seal-glint {
+    0%, 24%, 100% { scale: 1; }
+    12% { scale: 1.45; fill: white; filter: drop-shadow(0 0 3px #fff5af); }
+  }
 }
 .express-letter {
   position: relative;
@@ -539,7 +567,7 @@
 }
 @media (max-width: 560px) {
   .visit--train .express-envelope {
-    right: 2%;
+    right: 3%;
     bottom: 4%;
   }
   .express-scene canvas {
@@ -563,10 +591,6 @@
   }
 }
 @media (max-width: 390px) {
-  .visit--train .express-envelope {
-    right: 1%;
-    bottom: 3%;
-  }
   .express-stops button[data-filled="true"],
   .visit--train .express-card {
     font-size: clamp(9px, 2.7vw, 11px);

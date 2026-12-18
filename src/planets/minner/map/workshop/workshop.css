@@ -138,3 +138,13 @@
 .workshop__yarn:is(:focus-visible, :hover) { filter: drop-shadow(0 0 4px #ffca72); }
 
 .workshop__item[data-item=drawer]::after { right: 77%; top: 19%; }
+.workshop__item[data-item=drawer][aria-expanded=true]::after { top: 62%; }
+.workshop__melkerull img {
+  display: block;
+  width: min(188px, 55vw);
+  aspect-ratio: 6.5;
+  object-fit: cover;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .workshop__melkerull { animation: winter-appear .2s .58s both; }
+}

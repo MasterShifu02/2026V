@@ -47,14 +47,14 @@ export function GiftLetter({ close }: { close: () => void }) {
           <span className="salute">Min kjære Ani,</span>
           <span>
             Freia har holdt meg med selskap siden jeg ble det siste mennesket på Minner. Vi deler alt. Hun får
-            senga. Jeg får kanten.
+            senga. Jeg får gamingstolen.
           </span>
           <span>
-            Da jeg fortalte henne om togturen min langs fjordene ved Bergen, løp hun til perrongen. Nå elsker hun å
+            Da jeg fortalte henne om togturen vår langs fjordene ved Bergen, løp hun til perrongen. Nå elsker hun å
             ta tog. Helst på taket. Bedre utsikt, visstnok.
           </span>
           <span>Da jeg fortalte henne om deg, krøp hun rett opp i esken.</span>
-          <span>Jeg skulle egentlig bare sende deg skjerfet.</span>
+          <span>Jeg skulle egentlig bare sende deg skjerfet, men det begynner å bli for kaldt her for Freia.</span>
           <span className="name">Din Adi</span>
           <span className="ps">PS. Gi henne tre klapp fra meg.</span>
         </span>

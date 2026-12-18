@@ -175,10 +175,19 @@ export function drawFeedingSpot(c: Pen, bunny: SnowRabbit, carrot: GameSave["min
     light.addColorStop(1, "#ffde8500");
     c.fillStyle = light;
     c.fillRect(-34, -34, 68, 68);
+    // Keep the hint above the prints so it reads differently from a dropped carrot.
+    const lift = Math.round(4 * pulse);
+    drawCarrot(c, 0, -25 - lift, 1.5);
+    c.translate(0, -12 - lift);
+    for (let i = -2; i <= 2; i++) {
+      const y = 4 - Math.abs(i) * 2;
+      c.fillStyle = "#533151";
+      c.fillRect(i * 3 - 2, y - 1, 5, 6);
+    }
     c.fillStyle = "#fff3bb";
-    const radius = 4 + Math.round(4 * pulse);
-    c.fillRect(1, -19-radius, 3, radius * 2);
-    c.fillRect(3-radius, -20, radius * 2, 3);
+    for (let i = -2; i <= 2; i++) {
+      c.fillRect(i * 3 - 1, 4 - Math.abs(i) * 2, 3, 3);
+    }
   }
   c.restore();
 }

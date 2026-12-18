@@ -6,7 +6,8 @@ import type { Reaction } from "./atmosphere";
 import { drawer } from "./floor";
 
 export function drawKeepsakes(c: CanvasRenderingContext2D, art: HTMLImageElement, time: number,
-  reaction: Reaction | undefined, cat: Point, unlocked: boolean, open: boolean, awake: boolean) {
+  reaction: Reaction | undefined, cat: Point, unlocked: boolean, open: boolean, awake: boolean,
+  melkerull?: HTMLImageElement) {
   const age = time && reaction ? time - reaction.start : Infinity;
   const drawerAge = reaction?.item.id === "drawer" ? age : Infinity;
   const globeAge = reaction?.item.id === "globe" ? age : Infinity;
@@ -23,6 +24,17 @@ export function drawKeepsakes(c: CanvasRenderingContext2D, art: HTMLImageElement
     c.fillRect(970, 547, 105, extension);
     c.fillStyle = "#422442";
     c.fillRect(973, 550, 99, Math.max(0, extension - 5));
+    if (melkerull) {
+      // The wrapper occupies the centre strip of the square photo.
+      c.save();
+      c.beginPath();
+      c.rect(970, 547, 105, extension);
+      c.clip();
+      c.imageSmoothingEnabled = true;
+      c.imageSmoothingQuality = "high";
+      c.drawImage(melkerull, 0, 364, 860, 132, 974, 520 + extension, 97, 15);
+      c.restore();
+    }
     c.drawImage(art, 962, 544, 121, 35, 962, 544 + extension, 121, 35);
   }
   const close = distance(cat, drawer.stop) < 145;

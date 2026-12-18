@@ -35,6 +35,7 @@ import "./winter.css";
 const xPercent = (x: number) => (x / world.width * 100) + "%";
 const yPercent = (y: number) => (y / world.height * 100) + "%";
 const center = world.width / 2;
+const canVisitOlaf = (powered: boolean, stage: number) => powered || stage === 4;
 
 function location(event: MouseEvent<HTMLCanvasElement>): Point {
   const rect = event.currentTarget.getBoundingClientRect();
@@ -54,6 +55,7 @@ export default function WinterMap({ onLanding }: { onLanding?: (target: HTMLElem
   const catButton = useRef<HTMLButtonElement>(null);
   const [rabbit] = useState(() => new SnowRabbit());
   const building = useRef<SnowAction>();
+  const [missingNose, setMissingNose] = useState(false);
   const dropped = useRef(-Infinity);
   const mapPaused = useRef(false);
   const mapVoice = useRef<HTMLSpanElement>(null);
@@ -192,6 +194,7 @@ export default function WinterMap({ onLanding }: { onLanding?: (target: HTMLElem
     walk.go(snowmanStop, undefined, () => {
       walk.facing = "east";
       const { snowman: stage, carrot } = getSave().minner;
+      setMissingNose(stage === 3 && carrot !== "carried");
       if (stage < 3) {
         building.current = { kind: "build", age: 0 };
         updateSave({ minner: { snowman: stage + 1 } });
@@ -387,6 +390,7 @@ export default function WinterMap({ onLanding }: { onLanding?: (target: HTMLElem
           const duration = action.kind === "awaken" ? 5.9 : 2.7;
           if (action.age > (motion.matches && presenting ? .65 : duration)) {
             building.current = undefined;
+            if (action.kind === "missing") setMissingNose(false);
             // Let Freia leave mid-bow without interrupting her next destination.
             if (presenting && distance(walk.position, snowmanStop) < 10 && !walk.path.length) visit("olaf");
           }
@@ -436,7 +440,9 @@ export default function WinterMap({ onLanding }: { onLanding?: (target: HTMLElem
         night.current?.lights(c, animation, railway.dawn, scene.current.phase === "opening" || scene.current.phase === "waking", breeze);
         if (railway.running) railLight(c, railway.angle, animation, railway.dawn);
       }
-      if (free) drawSnowman(c, food.snowman, animation, walk.position, building.current);
+      if (free && canVisitOlaf(railway.powered, food.snowman)) {
+        drawSnowman(c, food.snowman, animation, walk.position, building.current);
+      }
       drawOrnaments(c, ornaments, railway.powered, railway.dawn, animation);
       c.save();
       if (!motion.matches) c.translate(railway.startOffset(), 0);
@@ -533,11 +539,17 @@ export default function WinterMap({ onLanding }: { onLanding?: (target: HTMLElem
         {awake && !riding && <button type="button" ref={catButton} className="winter__cat"
           style={{ left: xPercent(walk.position.x), top: yPercent(walk.position.y - 42) }}
           aria-label="Klapp Freia" aria-keyshortcuts="K" onClick={pet} />}
-        {awake && !riding && (
+        {awake && !riding && canVisitOlaf(powered, snowman) && (
           <button type="button" className="winter__spot winter__snowman" data-stage={snowman}
             aria-label={snowman === 3 && carrot === "carried" ? "Gi snømannen en gulrotnese" : snowActions[snowman]}
             style={{ left: xPercent(drift.x), top: yPercent(drift.y + 7), height: yPercent(snowHeights[snowman] + 12) }}
             onClick={buildSnowman} />
+        )}
+        {missingNose && snowman === 3 && !riding && (
+          <span className="winter__missing" role="status"
+            style={{ left: xPercent(drift.x), top: yPercent(drift.y - snowHeights[snowman]) }}>
+            Mangler nese
+          </span>
         )}
         {awake && !riding && carrot !== "bag" && (
           <button type="button" className="winter__spot winter__feed"

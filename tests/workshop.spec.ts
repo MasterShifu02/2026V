@@ -277,3 +277,17 @@ test("med redusert bevegelse går Freia rett til sovestillingen og våkner ved b
   await expect(button(page, "Senga")).not.toHaveAttribute("data-near", "true");
   await page.keyboard.up("ArrowDown");
 });
+
+test("skuffen og snøkulen gir et kort hint før Freia har fått gavene", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await enterHouse(page);
+  const hint = page.getByRole("status").filter({ hasText: "Her mangler det noe" });
+  for (const name of ["Den hemmelige skuffen", "Snøkulen"]) {
+    await button(page, name).click();
+    await expect(hint).toBeVisible();
+    await expect(hint).toBeInViewport({ ratio: .99 });
+    await expect(hint).toHaveCount(0);
+  }
+  await expect(button(page, "Den hemmelige skuffen")).toHaveAttribute("aria-expanded", "false");
+  expect((await readSave(page)).minner).toMatchObject({ drawerUnlocked: false, globeAwake: false });
+});
