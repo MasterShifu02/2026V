@@ -22,13 +22,14 @@ import { Clockmaker } from "../activities/Clockmaker";
 import { isRolling } from "./petting";
 import { dropAt, feedingSpot, SnowRabbit, watchFrom } from "./rabbit/rabbit";
 import { drawFeedingSpot, drawGreeting, drawRabbit } from "./rabbit/drawRabbit";
+import { drift, drawSnowman, snowActions, snowHeights, snowmanStop, type SnowAction } from "./snowman";
 import { drawTrain, onTrain, passenger } from "./train";
 import { Visit, type Panel } from "./Visit";
 import { Workshop } from "./workshop/Workshop";
 import { directions, Walk } from "./walk";
 import { drawGarland, drawLights, drawSnow, drawTarget } from "./weather";
 import { WinterWind } from "./wind";
-import { bed, nearby, placeIds, places, start, world, type Place, type Point } from "./world";
+import { bed, distance, nearby, placeIds, places, start, world, type Place, type Point } from "./world";
 import "./winter.css";
 
 const xPercent = (x: number) => (x / world.width * 100) + "%";
@@ -52,6 +53,7 @@ export default function WinterMap({ onLanding }: { onLanding?: (target: HTMLElem
   const detail = useRef<HTMLCanvasElement>(null);
   const catButton = useRef<HTMLButtonElement>(null);
   const [rabbit] = useState(() => new SnowRabbit());
+  const building = useRef<SnowAction>();
   const dropped = useRef(-Infinity);
   const mapPaused = useRef(false);
   const mapVoice = useRef<HTMLSpanElement>(null);
@@ -73,7 +75,7 @@ export default function WinterMap({ onLanding }: { onLanding?: (target: HTMLElem
   const [near, setNear] = useState<Place>();
   const [panel, setPanel] = useState<Panel>();
   const [hidden, setHidden] = useState<Place[]>([]);
-  const { carrot, decorated, key: hasKey, unlocked, power, stations } = useGameSave().minner;
+  const { carrot, snowman, decorated, key: hasKey, unlocked, power, stations } = useGameSave().minner;
   const ornaments = useMemo(() => ornamentsFor(stations), [stations]);
   const [railway] = useState(() => new Railway(power));
   const [phase, setPhase] = useState(railway.phase);
@@ -181,6 +183,31 @@ export default function WinterMap({ onLanding }: { onLanding?: (target: HTMLElem
       setHint(false);
       walk.go(places[id].stop, id);
     }
+  }
+
+  function buildSnowman() {
+    if (building.current?.kind === "awaken") return;
+    setHint(false);
+    blocked.current = undefined;
+    walk.go(snowmanStop, undefined, () => {
+      walk.facing = "east";
+      const { snowman: stage, carrot } = getSave().minner;
+      if (stage < 3) {
+        building.current = { kind: "build", age: 0 };
+        updateSave({ minner: { snowman: stage + 1 } });
+        sound("snow");
+      } else if (stage === 4) {
+        building.current = { kind: "greet", age: 0 };
+        sound(659);
+      } else if (carrot === "carried") {
+        building.current = { kind: "awaken", age: 0 };
+        updateSave({ minner: { snowman: 4, carrot: "bag" } });
+        sound("reveal");
+      } else {
+        building.current = { kind: "missing", age: 0 };
+        sound("snow");
+      }
+    });
   }
 
   function feed() {
@@ -348,6 +375,22 @@ export default function WinterMap({ onLanding }: { onLanding?: (target: HTMLElem
       let food = getSave().minner;
       if (bunny && !mapPaused.current && !document.hidden) {
         const moving = walk.moving || isRolling(walk.petting, time) || time - (walk.petting?.last ?? -Infinity) < 1.8;
+        const action = building.current;
+        if (action) {
+          const before = action.age;
+          action.age += dt;
+          if (action.kind === "awaken" && !motion.matches) {
+            if (before < 1.35 && action.age >= 1.35) sound(784);
+            if (before < 3.05 && action.age >= 3.05) sound(1175);
+          }
+          const presenting = action.kind === "awaken" || action.kind === "greet";
+          const duration = action.kind === "awaken" ? 5.9 : 2.7;
+          if (action.age > (motion.matches && presenting ? .65 : duration)) {
+            building.current = undefined;
+            // Let Freia leave mid-bow without interrupting her next destination.
+            if (presenting && distance(walk.position, snowmanStop) < 10 && !walk.path.length) visit("olaf");
+          }
+        }
         const meal = bunny.advance(dt, walk.position, moving, railway.powered, food, camera.x, halfWidth);
         if (meal === "bite") sound("crunch");
         if (meal === "fed") {
@@ -356,13 +399,14 @@ export default function WinterMap({ onLanding }: { onLanding?: (target: HTMLElem
         }
         if (bunny.greeting) walk.facing = bunny.left ? "east" : "west";
         if (!motion.matches) {
-          const idle = food.carrot === "bag" && !moving && !bunny.greeting && bunny.phase !== "approach" && bunny.phase !== "listen";
+          const idle = !action && food.carrot === "bag" && !moving && !bunny.greeting && bunny.phase !== "approach" && bunny.phase !== "listen";
           snow.advance(dt, walk.position, idle, camera.x, halfWidth);
           if (snow.drop?.hit) walk.facing = "south";
           canRest = idle && !snow.drop?.hit && !walk.keys.size && !walk.path.length;
         }
         if (mapVoice.current) {
-          const message = bunny.phase === "friends" ? "Freia og snøkaninen snuser på hverandre. To hjerter dukker opp."
+          const message = action?.kind === "awaken" ? "Olaf bukker. Freia får en messingnøkkel og et magisk snøfnugg."
+            : bunny.phase === "friends" ? "Freia og snøkaninen snuser på hverandre. To hjerter dukker opp."
             : bunny.phase === "eat" ? "Snøkaninen spiser gulroten."
             : food.carrot === "snow" ? "Gulroten ligger i snøen ved huset."
             : food.carrot === "carried" ? "Freia bærer en gulrot."
@@ -392,6 +436,7 @@ export default function WinterMap({ onLanding }: { onLanding?: (target: HTMLElem
         night.current?.lights(c, animation, railway.dawn, scene.current.phase === "opening" || scene.current.phase === "waking", breeze);
         if (railway.running) railLight(c, railway.angle, animation, railway.dawn);
       }
+      if (free) drawSnowman(c, food.snowman, animation, walk.position, building.current);
       drawOrnaments(c, ornaments, railway.powered, railway.dawn, animation);
       c.save();
       if (!motion.matches) c.translate(railway.startOffset(), 0);
@@ -419,7 +464,7 @@ export default function WinterMap({ onLanding }: { onLanding?: (target: HTMLElem
       cancelAnimationFrame(frameId);
       resize.disconnect();
     };
-  }, [sprites, walk, rabbit, railway, sound, finishZoom, decorated, ornaments, away, inside]);
+  }, [sprites, walk, rabbit, railway, sound, finishZoom, decorated, ornaments, away, inside, visit]);
 
   // Let a solo train finish while the clearing's render loop is suspended.
   useEffect(() => {
@@ -488,6 +533,12 @@ export default function WinterMap({ onLanding }: { onLanding?: (target: HTMLElem
         {awake && !riding && <button type="button" ref={catButton} className="winter__cat"
           style={{ left: xPercent(walk.position.x), top: yPercent(walk.position.y - 42) }}
           aria-label="Klapp Freia" aria-keyshortcuts="K" onClick={pet} />}
+        {awake && !riding && (
+          <button type="button" className="winter__spot winter__snowman" data-stage={snowman}
+            aria-label={snowman === 3 && carrot === "carried" ? "Gi snømannen en gulrotnese" : snowActions[snowman]}
+            style={{ left: xPercent(drift.x), top: yPercent(drift.y + 7), height: yPercent(snowHeights[snowman] + 12) }}
+            onClick={buildSnowman} />
+        )}
         {awake && !riding && carrot !== "bag" && (
           <button type="button" className="winter__spot winter__feed"
             aria-label={carrot === "carried" ? "Legg gulroten ved sporene i snøen" : "Gå tilbake til gulroten"}
@@ -512,10 +563,10 @@ export default function WinterMap({ onLanding }: { onLanding?: (target: HTMLElem
       )}
       {awake && !riding && <>
         {!away && <span ref={mapVoice} className="winter__voice" role="status" />}
-        {!away && bedHidden && <button type="button" className="winter__edge" aria-label="Gå tilbake til esken"
+        {!away && panel !== "olaf" && bedHidden && <button type="button" className="winter__edge" aria-label="Gå tilbake til esken"
           style={{ top: "80%", [walk.position.x > bed.x ? "left" : "right"]: 8 }}
           onClick={() => { setHint(false); walk.go(start); }}>{walk.position.x > bed.x ? "‹ Esken" : "Esken ›"}</button>}
-        {!away && hidden.map(id => {
+        {!away && panel !== "olaf" && hidden.map(id => {
           const { hit, name } = places[id];
           const left = hit.x + hit.width / 2 < walk.position.x;
           return (

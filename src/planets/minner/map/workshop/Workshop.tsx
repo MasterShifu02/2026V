@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import { withBase } from "../../../../shared/basePath";
 import { updateSave, useGameSave } from "../../../../shared/storage/gameSave";
 import { HouseKey } from "../../activities/HouseKey";
@@ -7,7 +7,8 @@ import { drawCat, type CatSprites } from "../cat";
 import { directions } from "../walk";
 import type { useMapSounds } from "../useMapSounds";
 import { drawTarget } from "../weather";
-import { enterWorkshop, entrance, furnishings, glitterBox, nearest, room, withJacket, type Furnishing } from "./floor";
+import { drawer, enterWorkshop, entrance, furnishings, glitterBox, nearest, room, withJacket, type Furnishing } from "./floor";
+import { drawKeepsakes } from "./keepsakes";
 import { roomLights, type Reaction } from "./atmosphere";
 import { Yarn } from "./yarn";
 import { WorkshopJump } from "./jump";
@@ -64,6 +65,7 @@ function frameObject(view: HTMLElement, item: Furnishing) {
 
 export function Workshop({ sprites, sound, leave }: Props) {
   const view = useRef<HTMLElement>(null);
+  const art = useRef<HTMLImageElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const cat = useRef<HTMLButtonElement>(null);
   const ball = useRef<HTMLButtonElement>(null);
@@ -75,7 +77,8 @@ export function Workshop({ sprites, sound, leave }: Props) {
   const [puzzle, setPuzzle] = useState(false);
   const [records, setRecords] = useState(false);
   const player = useRecords();
-  const { jacketClue, key, hearthLit, carrot } = useGameSave().minner;
+  const { jacketClue, key, hearthLit, carrot, snowman, drawerUnlocked, globeAwake } = useGameSave().minner;
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const [slippers] = useState(() => new Slippers());
   const { audio, playing, side, toggle } = player;
   useEffect(() => {
@@ -83,7 +86,10 @@ export function Workshop({ sprites, sound, leave }: Props) {
     slippers.start(view.current!);
     updateSave({ minner: { hearthLit: true } });
   }, [hearthLit, playing, side, slippers]);
-  const items = jacketClue && !key ? withJacket : furnishings;
+  const items = useMemo(() => {
+    const regular = jacketClue && !key ? withJacket : furnishings;
+    return snowman === 4 ? [...regular, drawer] : regular;
+  }, [jacketClue, key, snowman]);
   const [foundKey, setFoundKey] = useState(false);
   const [near, setNear] = useState<Furnishing>();
   const [loaded, setLoaded] = useState(false);
@@ -136,6 +142,19 @@ export function Workshop({ sprites, sound, leave }: Props) {
         updateSave({ minner: { key: true } });
         setFoundKey(true);
         sound(784);
+        return;
+      }
+      if (item.id === "drawer") {
+        updateSave({ minner: { drawerUnlocked: true } });
+        setDrawerOpen(open => !open);
+        reaction.current = { item, start: performance.now() / 1000 };
+        sound("lock");
+        return;
+      }
+      if (item.id === "globe" && snowman === 4) {
+        updateSave({ minner: { globeAwake: true } });
+        reaction.current = { item, start: performance.now() / 1000 };
+        sound("reveal");
         return;
       }
       if (item.id === "vinyl") {
@@ -264,6 +283,10 @@ export function Workshop({ sprites, sound, leave }: Props) {
       const animation = motion.matches ? 0 : time;
       c.clearRect(0, 0, room.width, room.height);
       lights(c, animation, reaction.current);
+      if (snowman === 4) {
+        drawKeepsakes(c, art.current!, animation, reaction.current, walk.position,
+          drawerUnlocked, drawerOpen, globeAwake);
+      }
       if (hearthLit) fire(c, animation, slippers.fireAge);
       slippers.draw(c);
       glitter.drawBox(c, animation);
@@ -284,13 +307,13 @@ export function Workshop({ sprites, sound, leave }: Props) {
     };
     frameId = requestAnimationFrame(frame);
     return () => cancelAnimationFrame(frameId);
-  }, [loaded, puzzle, walk, sprites, leave, sound, yarn, jump, items, hearthLit, slippers, carrot]);
+  }, [loaded, puzzle, walk, sprites, leave, sound, yarn, jump, items, hearthLit, slippers, carrot, snowman, drawerUnlocked, drawerOpen, globeAwake]);
 
   return (
     <main className="minner winter workshop" ref={view} lang="nb" aria-label="Adis verksted" data-area="workshop"
       onPointerDownCapture={() => slippers.releaseCamera()} onWheel={() => slippers.releaseCamera()}>
       <div className="workshop__scene" data-jump={destination}>
-        <img key={attempt} className="workshop__art" src={background} draggable={false} alt=""
+        <img ref={art} key={attempt} className="workshop__art" src={background} draggable={false} alt=""
           onLoad={() => setLoaded(true)} onError={() => setFailed(true)} />
         {loaded && <>
           <span className="workshop__lamp-base" aria-hidden />
@@ -300,10 +323,12 @@ export function Workshop({ sprites, sound, leave }: Props) {
             aria-label="Gå med piltastene eller trykk på gulvet. Bruk E ved en gjenstand. Dørmatta fører ut." />
           {items.map(item => {
             const [x, y, w, h] = item.rect;
+            const height = item === drawer && drawerOpen ? h + 36 : h;
             return (
               <button key={item.id} type="button" className="workshop__item" data-item={item.id}
-                data-near={near === item || undefined} aria-label={item.name} onClick={() => examine(item)}
-                style={{ left: horizontal(x + w / 2), top: vertical(y + h / 2), width: horizontal(w), height: vertical(h) }} />
+                data-near={near === item || undefined} aria-label={item.name}
+                aria-expanded={item === drawer ? drawerOpen : undefined} onClick={() => examine(item)}
+                style={{ left: horizontal(x + w / 2), top: vertical(y + height / 2), width: horizontal(w), height: vertical(height) }} />
             );
           })}
           <button type="button" className="winter__cat" ref={cat} aria-label={destination === "bed" ? "Vekk Freia" : destination === "glitter" ? "Hopp ut av glitterboksen" : "Klapp Freia"}

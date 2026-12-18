@@ -12,6 +12,10 @@ export function newSave() {
       hearthLit: false,
       carrot: "bag" as "bag" | "carried" | "snow",
       rabbitFed: false,
+      // The final step grants both keepsakes atomically, even across a reload.
+      snowman: 0,
+      drawerUnlocked: false,
+      globeAwake: false,
       power: false,
       key: false,
       jacketClue: false,
@@ -63,6 +67,9 @@ export function decode(raw: string | null): GameSave | null {
     if (!("fawnSeen" in data.minner)) data.minner.fawnSeen = false;
     if (!("hearthLit" in data.minner)) data.minner.hearthLit = false;
     if (!("carrot" in data.minner)) data.minner.carrot = "bag";
+    if (!("snowman" in data.minner)) data.minner.snowman = 0;
+    if (!("drawerUnlocked" in data.minner)) data.minner.drawerUnlocked = false;
+    if (!("globeAwake" in data.minner)) data.minner.globeAwake = false;
     if (!("rabbitFed" in data.minner)) data.minner.rabbitFed = false;
     if (!("stations" in data.minner)) data.minner.stations = [];
     if (!("engraving" in data.minner)) data.minner.engraving = "";
@@ -78,6 +85,7 @@ export function decode(raw: string | null): GameSave | null {
     !matches(data.expedition, shape.expedition) ||
     !matches(data.settings, shape.settings) ||
     !matches(data.minner, shape.minner) ||
+    !Number.isInteger(data.minner.snowman) || data.minner.snowman < 0 || data.minner.snowman > 4 ||
     !["bag", "carried", "snow"].includes(data.minner.carrot) ||
     !Array.isArray(data.minner.stations) ||
     !data.minner.stations.every((id: unknown) => typeof id === "string") ||

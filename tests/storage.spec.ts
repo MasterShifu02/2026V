@@ -26,6 +26,9 @@ function completed() {
     hearthLit: true,
     carrot: "carried",
     rabbitFed: true,
+    snowman: 4,
+    drawerUnlocked: true,
+    globeAwake: true,
     power: true,
     key: true,
     jacketClue: true,
@@ -63,6 +66,9 @@ test("en lagring fra før postkortene beholder strømmen og kan prøve tidslinje
   Reflect.deleteProperty(previous.minner, "hearthLit");
   Reflect.deleteProperty(previous.minner, "carrot");
   Reflect.deleteProperty(previous.minner, "rabbitFed");
+  Reflect.deleteProperty(previous.minner, "snowman");
+  Reflect.deleteProperty(previous.minner, "drawerUnlocked");
+  Reflect.deleteProperty(previous.minner, "globeAwake");
   await seed(page, previous);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await unlock(page, "minner/vinterkart");
@@ -75,6 +81,7 @@ test("en lagring fra før postkortene beholder strømmen og kan prøve tidslinje
   await button("Åpne reiseminnene").click();
   await expect(button("Stopp 1")).toBeVisible();
   expect((await readSave(page)).minner).toMatchObject({
+    snowman: 0, drawerUnlocked: false, globeAwake: false,
     stations: [], engraving: "", carrot: "bag", rabbitFed: false, jacketClue: false, shadowSeen: false, fawnSeen: false, hearthLit: false, power: true, key: true
   });
 });

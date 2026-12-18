@@ -48,7 +48,7 @@ export function enterWorkshop() {
 
 // Names are for screen readers. Only the small glints are drawn in the room.
 export type Furnishing = {
-  id: "telescope" | "photo" | "globe" | "journal" | "puzzle" | "vinyl" | "door" | "bed" | "jacket" | "glitter";
+  id: "drawer" | "telescope" | "photo" | "globe" | "journal" | "puzzle" | "vinyl" | "door" | "bed" | "jacket" | "glitter";
   name: string;
   rect: [left: number, top: number, width: number, height: number];
   stop: Point;
@@ -89,6 +89,11 @@ export const jacket: Furnishing = {
 };
 
 export const withJacket = [...furnishings, jacket];
+
+export const drawer: Furnishing = {
+  id: "drawer", name: "Den hemmelige skuffen", rect: [963, 542, 118, 44],
+  stop: { x: 958, y: 706 }, face: "north"
+};
 
 export function nearest(p: Point, items = furnishings) {
   let best: Furnishing | undefined;
