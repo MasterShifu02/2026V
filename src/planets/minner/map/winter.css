@@ -311,3 +311,32 @@
     to { opacity: 1; }
   }
 }
+
+.winter__missing, .workshop__melkerull {
+  position: absolute;
+  translate: -50% calc(-100% - 10px);
+  pointer-events: none;
+  padding: 8px 13px;
+  border: 1px solid #ffd386;
+  border-radius: 9px;
+  background: #121b38f5;
+  box-shadow: 0 3px 8px #1b0b2480;
+  color: #fff1d7;
+  white-space: nowrap;
+  font-size: clamp(12px, 1.65dvh, 15px);
+}
+.winter__missing::after, .workshop__melkerull::after {
+  content: "";
+  position: absolute;
+  bottom: -5px;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  background: #121b38;
+  border: solid #ffd386;
+  border-width: 0 1px 1px 0;
+  transform: translateX(-50%) rotate(45deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .winter__missing { animation: winter-appear .2s ease-out; }
+}

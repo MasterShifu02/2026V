@@ -65,6 +65,11 @@ export const glitterBox: Furnishing = {
   stop: { x: 897, y: 728 }, face: "south"
 };
 
+export const drawer: Furnishing = {
+  id: "drawer", name: "Den hemmelige skuffen", rect: [963, 542, 118, 44],
+  stop: { x: 958, y: 706 }, face: "north"
+};
+
 export const furnishings: Furnishing[] = [
   bed, glitterBox,
   { id: "journal", name: "Adis uferdige dagbok", rect: [204, 605, 158, 98],
@@ -75,6 +80,7 @@ export const furnishings: Furnishing[] = [
     stop: { x: 914, y: 359 }, face: "north" },
   { id: "globe", name: "Snøkulen", rect: [1034, 259, 126, 168],
     stop: { x: 967, y: 412 }, face: "east" },
+  drawer,
   { id: "puzzle", name: "Bildepuslespill", rect: [1104, 452, 165, 88],
     stop: { x: 1108, y: 688 }, face: "north" },
   { id: "vinyl", name: "Adis platespiller", rect: [1230, 590, 158, 140],
@@ -89,11 +95,6 @@ export const jacket: Furnishing = {
 };
 
 export const withJacket = [...furnishings, jacket];
-
-export const drawer: Furnishing = {
-  id: "drawer", name: "Den hemmelige skuffen", rect: [963, 542, 118, 44],
-  stop: { x: 958, y: 706 }, face: "north"
-};
 
 export function nearest(p: Point, items = furnishings) {
   let best: Furnishing | undefined;

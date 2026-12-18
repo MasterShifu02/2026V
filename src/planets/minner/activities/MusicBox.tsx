@@ -18,8 +18,10 @@ export type MusicBoxLock = {
 function Story() {
   return (
     <span className="letter__story">
-      <span>Adi er det siste gjenlevende mennesket på Minner. Det sies at den kongelige urmakeren kan gjemme et helt minne mellom to klokkeslag.</span>
-      <span>Han laget spilledåsen i julegave til Ani, sitt livs kjærlighet. Den lille trefiguren er Adi selv. Slik kan han alltid danse for henne.</span>
+      <span>Den lille trefiguren er meg. Så uansett hvor langt fra hverandre vi er, kan jeg alltid danse for deg.</span>
+      <span>God jul, min kjære.</span>
+      <span>Din Adi ❤️</span>
+
     </span>
   );
 }

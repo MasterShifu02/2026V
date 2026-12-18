@@ -9,12 +9,13 @@ import { drawer, furnishings, floorRoute } from "../src/planets/minner/map/works
 
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 
-async function enter(page: Page, carrot: boolean) {
+async function enter(page: Page, carrot: boolean, powered = true, stage = 0) {
   const save = newSave();
   save.universe = { entered: true, prelude: true, ticket: true };
   save.settings.paused = true;
   save.minner.gift = true;
-  save.minner.power = carrot;
+  save.minner.power = powered;
+  save.minner.snowman = stage;
   save.minner.carrot = carrot ? "carried" : "bag";
   await page.addInitScript(data => {
     sessionStorage.setItem("ani_site_access", "granted");
@@ -37,7 +38,18 @@ test("Freia når snømannen og skuffen fra resten av kartet", () => {
   for (const item of furnishings) expect(floorRoute(item.stop, drawer.stop).pop()).toEqual(drawer.stop);
 });
 
-test("tre byggetrinn lagres i mørket og en manglende nese gir ingen gaver", async ({ page }) => {
+test("Freia kan ikke starte på Olaf i mørket, selv med gulrot", async ({ page }) => {
+  await enter(page, true, false);
+  await expect(page.locator(".winter__snowman")).toHaveCount(0);
+  expect((await readSave(page)).minner).toMatchObject({ snowman: 0, carrot: "carried" });
+});
+
+test("en ferdig Olaf fra en eldre lagring kan fortsatt hilse i mørket", async ({ page }) => {
+  await enter(page, false, false, 4);
+  await expect(button(page, "Hils på Olaf")).toBeVisible();
+});
+
+test("tre byggetrinn lagres med strøm og en manglende nese gir ingen gaver", async ({ page }) => {
   await enter(page, false);
   const man = page.locator(".winter__snowman");
   for (const stage of [1, 2, 3]) {
@@ -45,6 +57,9 @@ test("tre byggetrinn lagres i mørket og en manglende nese gir ingen gaver", asy
     await expect(man).toHaveAttribute("data-stage", String(stage), { timeout: 9500 });
   }
   await man.click();
+  const hint = page.getByText("Mangler nese", { exact: true });
+  await expect(hint).toBeInViewport({ ratio: .99 });
+  await expect(hint).toHaveCount(0);
   await expect.poll(async () => (await readSave(page)).minner.snowman).toBe(3);
   await page.reload();
   await wake(page);
@@ -71,11 +86,13 @@ test.describe("snømannen på mobil", () => {
       await expect(man).toHaveAttribute("data-stage", String(stage), { timeout: 9500 });
       await expect.poll(async () => (await readSave(page)).minner.carrot).toBe(stage < 4 ? "carried" : "bag");
     }
+    await expect(page.getByText("Mangler nese")).toHaveCount(0);
     const gifts = page.getByRole("dialog", { name: "Gaver fra Olaf" });
     await expect(gifts).toBeVisible();
-    await expect(gifts).toContainText("Messingnøkkel");
-    await expect(gifts).toContainText("Magisk snøfnugg");
-    await button(page, "Takk, Olaf!").tap();
+    await expect(gifts.locator("q")).toHaveText("Woow! You are worth melting for.");
+    await expect(gifts).toContainText("Messingnøkkel (skuff)");
+    await expect(gifts).toContainText("Magisk snøfnugg (snøklode)");
+    await button(page, "Mjeeo").tap();
     await expect(gifts).toHaveCount(0);
     await page.reload();
     await wake(page);
@@ -88,14 +105,17 @@ test.describe("snømannen på mobil", () => {
     await expect.poll(async () => (await readSave(page)).minner.drawerUnlocked).toBe(true);
     const drawerButton = button(page, "Den hemmelige skuffen");
     await expect(drawerButton).toHaveAttribute("aria-expanded", "true");
+    const chocolate = page.getByRole("img", { name: "Freia Melkerull" });
+    await expect(chocolate).toBeInViewport({ ratio: 1 });
     await drawerButton.tap();
     await expect(drawerButton).toHaveAttribute("aria-expanded", "false");
+    await expect(chocolate).toBeHidden();
     await button(page, "Gå ut i snøen").tap();
     await expect(man).toBeAttached();
     await approach(page);
     await man.tap();
     await expect(gifts).toBeVisible();
-    await button(page, "Takk, Olaf!").tap();
+    await button(page, "Mjeeo").tap();
     await expect.poll(async () => (await readSave(page)).minner).toMatchObject({
       drawerUnlocked: true, globeAwake: true, snowman: 4, carrot: "bag", key: false, unlocked: false, rabbitFed: false
     });

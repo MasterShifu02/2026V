@@ -350,7 +350,11 @@ test("postkort kan plasseres med dra og slipp, inspiseres og fortsettes etter om
   await dialog.locator(".express-card img").evaluateAll(images =>
     Promise.all(images.map(image => (image as HTMLImageElement).decode()))
   );
-  await button(page, "Brev fra Adi på perrongen").click();
+  const envelope = button(page, "Brev fra Adi på perrongen");
+  await expect(envelope.locator("svg")).toHaveCSS("animation-name", "none");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await expect(envelope.locator("svg")).toHaveCSS("animation-name", "express-nudge");
+  await envelope.click();
   await expect(page.getByRole("dialog", { name: "Minneekspressen" })).toBeVisible();
   const letter = dialog.locator(".express-letter blockquote");
   await expect(letter.locator(".express-ink")).toContainText("Jeg mistenker katten.");
@@ -363,6 +367,8 @@ test("postkort kan plasseres med dra og slipp, inspiseres og fortsettes etter om
   await expect(letter.locator(".express-ink")).toContainText("Din Adi");
   await button(page, "Oversett brevet til engelsk").click();
   await button(page, "Tilbake til tidslinjen").click();
+  await expect(envelope.locator("svg")).toHaveCSS("animation-name", "none");
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await button(page, "Brev fra Adi på perrongen").click();
   await expect(letter).toHaveAttribute("lang", "nb");
   await expect(page.locator(".express-letter")).not.toContainText("P.S.");

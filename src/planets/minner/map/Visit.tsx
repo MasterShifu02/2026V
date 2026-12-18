@@ -22,19 +22,38 @@ function OlafGifts({ close }: { close: () => void }) {
   const icons = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const c = icons.current!.getContext("2d")!;
-    c.clearRect(0, 0, 480, 200);
-    keepsake(c, "key", 120, 100, 5.6);
-    keepsake(c, "flake", 360, 100, 4.7);
+    c.clearRect(0, 0, 480, 208);
+    for (const [kind, x] of [["key", 120], ["flake", 360]] as const) {
+      const brass = kind === "key";
+      const tint = brass ? "#ffdc87" : "#9fedff";
+      c.strokeStyle = tint + "66";
+      c.lineWidth = 1.5;
+      c.beginPath();
+      c.arc(x, 104, 58, 0, Math.PI * 2);
+      c.stroke();
+      keepsake(c, kind, x, 104, brass ? 6.2 : 5.2);
+      c.fillStyle = tint;
+      for (const [dx, dy, r] of [[-55, -18, 6], [49, 31, 4], [61, -40, 3], [-36, 47, 2]]) {
+        c.fillRect(x + dx - 1.5, 104 + dy - r, 3, r * 2);
+        c.fillRect(x + dx - r, 104 + dy - 1.5, r * 2, 3);
+      }
+    }
   }, []);
   return (
     <>
       <h2 id="visit-title">Gaver fra Olaf</h2>
+      <q lang="en">Woow! You are worth melting for.</q>
       <div className="visit__keepsakes">
-        <canvas ref={icons} width={480} height={200} aria-hidden />
-        <span>Messingnøkkel</span>
-        <span>Magisk snøfnugg</span>
+        <canvas ref={icons} width={480} height={208} aria-hidden />
+        <span>Messingnøkkel <small>(skuff)</small></span>
+        <span>Magisk snøfnugg <small>(snøklode)</small></span>
       </div>
-      <button type="button" className="visit__action" onClick={close}>Takk, Olaf!</button>
+      <button type="button" className="visit__action" onClick={close}>
+        <svg viewBox="0 0 16 14" width="18" height="16" fill="currentColor" aria-hidden>
+          <path d="M4 1h1V0h2v1h1v3H7v1H5V4H4zM9 1h1V0h2v1h1v3h-1v1h-2V4H9zM0 5h1V4h2v1h1v3H3v1H1V8H0zM13 5h2V4h1v4h-1v1h-2V8h-1V6h1zM3 11h1V9h2V7h1V6h3v1h1v2h1v1h1v3h-1v1H9v-1H7v1H4v-1H3z"/>
+        </svg>
+        Mjeeo
+      </button>
     </>
   );
 }

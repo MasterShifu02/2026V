@@ -1,6 +1,6 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
 import { withBase } from "../../../../shared/basePath";
-import { updateSave, useGameSave } from "../../../../shared/storage/gameSave";
+import { getSave, updateSave, useGameSave } from "../../../../shared/storage/gameSave";
 import { HouseKey } from "../../activities/HouseKey";
 import { PhotoPuzzle } from "../../activities/PhotoPuzzle";
 import { drawCat, type CatSprites } from "../cat";
@@ -58,8 +58,11 @@ function follow(offset: number, visible: number, position: number) {
 function frameObject(view: HTMLElement, item: Furnishing) {
   const [x, , w] = item.rect;
   const scale = view.scrollWidth / room.width;
-  const left = Math.min(x, item.stop.x - 50) * scale;
-  const right = Math.max(x + w + (item === glitterBox ? 24 : 0), item.stop.x + 50) * scale;
+  // The hint above the drawer and globe needs more room than the tap target.
+  const center = (x + w / 2) * scale;
+  const margin = item === drawer || item.id === "globe" ? 108 : 0;
+  const left = Math.min(Math.min(x, item.stop.x - 50) * scale, center - margin);
+  const right = Math.max(Math.max(x + w + (item === glitterBox ? 24 : 0), item.stop.x + 50) * scale, center + margin);
   view.scrollLeft = Math.max(right - view.clientWidth, Math.min(left, view.scrollLeft));
 }
 
@@ -79,6 +82,7 @@ export function Workshop({ sprites, sound, leave }: Props) {
   const player = useRecords();
   const { jacketClue, key, hearthLit, carrot, snowman, drawerUnlocked, globeAwake } = useGameSave().minner;
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [melkerull, setMelkerull] = useState<HTMLImageElement>();
   const [slippers] = useState(() => new Slippers());
   const { audio, playing, side, toggle } = player;
   useEffect(() => {
@@ -86,10 +90,13 @@ export function Workshop({ sprites, sound, leave }: Props) {
     slippers.start(view.current!);
     updateSave({ minner: { hearthLit: true } });
   }, [hearthLit, playing, side, slippers]);
-  const items = useMemo(() => {
-    const regular = jacketClue && !key ? withJacket : furnishings;
-    return snowman === 4 ? [...regular, drawer] : regular;
-  }, [jacketClue, key, snowman]);
+  const items = jacketClue && !key ? withJacket : furnishings;
+  const [missing, setMissing] = useState<Furnishing>();
+  useEffect(() => {
+    if (!missing) return;
+    const timer = setTimeout(() => setMissing(undefined), 2400);
+    return () => clearTimeout(timer);
+  }, [missing]);
   const [foundKey, setFoundKey] = useState(false);
   const [near, setNear] = useState<Furnishing>();
   const [loaded, setLoaded] = useState(false);
@@ -119,6 +126,7 @@ export function Workshop({ sprites, sound, leave }: Props) {
   }
 
   function examine(item: Furnishing) {
+    setMissing(undefined);
     yarn.cancel();
     walk.stop();
     if (jump.active) {
@@ -144,6 +152,12 @@ export function Workshop({ sprites, sound, leave }: Props) {
         sound(784);
         return;
       }
+      if ((item.id === "drawer" || item.id === "globe") && getSave().minner.snowman !== 4) {
+        setMissing(item);
+        sound(item.id === "drawer" ? "lock" : 523);
+        reaction.current = { item, start: performance.now() / 1000 };
+        return;
+      }
       if (item.id === "drawer") {
         updateSave({ minner: { drawerUnlocked: true } });
         setDrawerOpen(open => !open);
@@ -151,7 +165,7 @@ export function Workshop({ sprites, sound, leave }: Props) {
         sound("lock");
         return;
       }
-      if (item.id === "globe" && snowman === 4) {
+      if (item.id === "globe") {
         updateSave({ minner: { globeAwake: true } });
         reaction.current = { item, start: performance.now() / 1000 };
         sound("reveal");
@@ -285,7 +299,7 @@ export function Workshop({ sprites, sound, leave }: Props) {
       lights(c, animation, reaction.current);
       if (snowman === 4) {
         drawKeepsakes(c, art.current!, animation, reaction.current, walk.position,
-          drawerUnlocked, drawerOpen, globeAwake);
+          drawerUnlocked, drawerOpen, globeAwake, melkerull);
       }
       if (hearthLit) fire(c, animation, slippers.fireAge);
       slippers.draw(c);
@@ -307,7 +321,7 @@ export function Workshop({ sprites, sound, leave }: Props) {
     };
     frameId = requestAnimationFrame(frame);
     return () => cancelAnimationFrame(frameId);
-  }, [loaded, puzzle, walk, sprites, leave, sound, yarn, jump, items, hearthLit, slippers, carrot, snowman, drawerUnlocked, drawerOpen, globeAwake]);
+  }, [loaded, puzzle, walk, sprites, leave, sound, yarn, jump, items, hearthLit, slippers, carrot, snowman, drawerUnlocked, drawerOpen, globeAwake, melkerull]);
 
   return (
     <main className="minner winter workshop" ref={view} lang="nb" aria-label="Adis verksted" data-area="workshop"
@@ -336,6 +350,19 @@ export function Workshop({ sprites, sound, leave }: Props) {
           <button type="button" className="workshop__yarn" ref={ball} aria-label="Lek med garnnøstet"
             style={{ left: horizontal(yarn.position.x), top: vertical(yarn.position.y) }}
             aria-keyshortcuts="E" onClick={() => { jump.returnToFloor(); yarn.play(walk); }} />
+          {snowman === 4 && (
+            <span className="workshop__melkerull" hidden={!drawerOpen || near !== drawer || !melkerull}
+              style={{ left: horizontal(drawer.rect[0] + drawer.rect[2] / 2), top: vertical(drawer.rect[1]) }}>
+              <img src={withBase("/images/worlds/minner/freia-melkerull-74g.webp")} alt="Freia Melkerull"
+                draggable={false} onLoad={event => setMelkerull(event.currentTarget)} />
+            </span>
+          )}
+          {missing && snowman !== 4 && (
+            <span className="winter__missing" role="status"
+              style={{ left: horizontal(missing.rect[0] + missing.rect[2] / 2), top: vertical(missing.rect[1]) }}>
+              Her mangler det noe …
+            </span>
+          )}
           {foundKey && <HouseKey />}
         </>}
       </div>

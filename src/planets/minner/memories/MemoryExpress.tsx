@@ -35,18 +35,19 @@ function TrainLetter() {
       </button>
       <blockquote aria-live="polite" aria-atomic="true" lang={language}>
         <div className={english ? "express-translation-hidden" : "express-ink"}>
-          Kjære Ani,
+          Viktig beskjed!
           <br />
           <br />
-          Det er minnene våre som gir denne verdenen liv.
+          Det er minner som gir denne verdenen liv.
           <br />
-          Når det siste toget kommer tilbake, tennes lysene igjen.
+          Når det siste toget kommer tilbake, tennes lysene igjen. jeg har prøvd alt jeg kan, men lykken er ikke på min side.
           <br />
           <br />
-          Noen har rotet til rekkefølgen på postkortene våre.
+          Om noen leser dette, prøv å fikse minneekspressen! kanskje du har magien.
           <br />
-          Jeg mistenker katten.
-          <cite>Din Adi</cite>
+          <br />
+          Unasett hva, "dont be sad be happy".
+          <cite> Adi</cite>
         </div>
         <div className={english ? "express-ink" : "express-translation-hidden"}>
           Dear Ani,
@@ -115,6 +116,7 @@ export function MemoryExpress({ running, powered, depart }: TripProps) {
   const [cards] = useState(shuffledCards);
   const [selected, setSelected] = useState<Trip>();
   const [preview, setPreview] = useState<Trip | "letter">();
+  const [letterOpened, setLetterOpened] = useState(false);
   const [feedback, setFeedback] = useState("");
   const [target, setTarget] = useState<number>();
   const [showCards, setShowCards] = useState(!powered);
@@ -202,10 +204,12 @@ export function MemoryExpress({ running, powered, depart }: TripProps) {
         <button
           type="button"
           className="express-envelope"
+          data-hint={!letterOpened && !preview || undefined}
           aria-label="Brev fra Adi på perrongen"
           aria-expanded={preview === "letter"}
           onClick={() => {
             sound("paper");
+            setLetterOpened(true);
             setPreview(preview === "letter" ? undefined : "letter");
           }}
         >
@@ -214,7 +218,7 @@ export function MemoryExpress({ running, powered, depart }: TripProps) {
             <path d="M4 40 30 17 56 40" fill="#f4d399" stroke="#a5643b" strokeWidth="2" />
             <path d="M4 4 30 26 56 4" fill="#fff0bf" stroke="#a5643b" strokeWidth="2" />
             <circle cx="30" cy="25" r="8" fill="#a32629" stroke="#7d201a" strokeWidth="2" />
-            <path d="m30 19 2 4 3 2-3 1-2 4-2-4-3-1 3-2Z" fill="#ffc97b" />
+            <path className="express-seal" d="m30 19 2 4 3 2-3 1-2 4-2-4-3-1 3-2Z" fill="#ffc97b" />
           </svg>
         </button>
       </div>
