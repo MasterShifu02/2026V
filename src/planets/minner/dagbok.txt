@@ -1,0 +1,148 @@
+// Skriv «Dag 38» på en egen linje for å begynne en ny dag. Bruk et nytt tall hver gang.
+// La det stå en tom linje mellom avsnitt. Tre bindestreker på en egen linje gir ny side.
+// Du kan avslutte en side med én tegning. Velg mellom disse eller utelat tegningen.
+// [tannhjul] [tog] [teleskop] [stjerner] [gulrot] [kassett] [pote]
+// [spilledåse] [kanin] [skygge] [hanske] [olaf] [bilar] [skjerf] [kråke] [gave-og-pote]
+
+
+Dag 0
+
+Spilledåsen begynner å se bra ut, jeg håper hun vil like den.
+
+[spilledåse]
+
+---
+
+Dag 1
+
+Minneekspressen ser ut til å gå saktere. Jeg må se nærmere på det.
+
+Til og med kaninen hoppet stresset rundt i dag.
+
+[kanin]
+
+---
+
+Dag 2
+
+Toget har stoppet.
+
+Årsak … vet ikke.
+
+[tannhjul]
+
+---
+
+Dag 3
+
+Jeg klarer ikke å fikse Minneekspressen, kanskje den trenger spesielle minner?
+
+Jeg må finne hjelp.
+
+Dag 4
+
+Hvor er alle sammen?!
+
+Jeg prøvde å dytte toget i gang. Til og med kaninen hjalp meg med å dytte.
+
+Det gikk heller ikke.
+
+[tog]
+
+---
+
+Dag 9
+
+Når jeg ser gjennom teleskopet, ser jeg ingen lys på baken lenger.
+
+Kanskje jeg er det siste lyset. Heldighvis stopper ikke stjernene å lyse himmelen opp.
+
+[teleskop]
+
+---
+
+Dag 13
+
+Jeg så en mørk skygge i skogen. Prøvde å gå etter, men den forsvant.
+
+[skygge]
+
+---
+
+Dag 16
+
+Jeg har ikke møtt et eneste menneske på lenge.
+
+Det er egentlig ikke så ille. Jeg liker stillheten.
+
+Men hvor er de?
+
+Har Thanos knipset?
+
+[hanske]
+
+---
+
+Dag 17
+
+Jeg kjeder meg.
+
+Men Olaf hjelper med å få opp stemningen, hans snøstjerner er virkelig magiske. Minner meg om Master Oogway "Yesterday is history, tomorrow is a mystery, but today is a gift. That is why it is called the present.".
+
+[olaf]
+
+---
+
+Dag 18
+
+Star-Lord, Groot og Rocket var innom i dag. Vi fant ingen løsning.
+
+Jeg tror Star-Lord glemte kassettspilleren sin ved vannet.
+
+[kassett]
+
+---
+
+Dag 19
+
+En gang var det mange biler som lyste opp Minner og kjørte menneskene rundt på morsomme turer. De smakte godt også!
+
+Nå føles det som om alle plutselig har forsvunnet. Jeg har lett overalt, men jeg har ikke funnet en eneste bil.
+
+Kanskje de ikke er her lenger.
+
+Til deg som en dag leser dette … er det noen biler der du er?
+
+[bilar]
+
+---
+
+Dag 21
+
+Jeg fant et sjerf idag, ser ut som Bambi sin. Henger hun med sommerfuglen igjen?? Jeg sa til hun at han er dårlig inflytelse.
+
+[skjerf]
+
+---
+
+Dag 30
+
+Jeg så en kråke med tre øyne idag.  
+
+Først stor mørk skygge i skogen, nå kråke med tre øyne, hva kan det bety?
+
+[kråke]
+
+---
+
+Dag 37
+
+Det er veldig kaldt, jeg må sende Freia vekk, jeg stoller bare på en person til å ta vare på henne.
+
+[gave-og-pote]
+
+---
+
+Dag 41
+
+Vinter er her.

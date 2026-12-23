@@ -1,0 +1,47 @@
+dialog.snow-globe {
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  background: transparent;
+  overflow: hidden;
+  touch-action: none;
+  overscroll-behavior: none;
+}
+.snow-globe::backdrop { background: transparent; }
+.snow-globe canvas { display: block; width: 100%; height: 100%; opacity: 0; }
+.snow-globe__controls {
+  position: absolute;
+  top: max(10px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
+  display: flex;
+  gap: 4px;
+}
+.snow-globe__controls button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: 50%;
+  background: #060d25a6;
+  color: var(--amber);
+}
+.snow-globe__controls button:is(:hover, :focus-visible) { background: #213265; }
+.snow-globe p {
+  position: absolute;
+  top: 45%;
+  left: 50%;
+  translate: -50% -50%;
+  background: #101b37;
+  color: #fff3da;
+  border: 1px solid var(--amber);
+  border-radius: 12px;
+  text-align: center;
+  padding: 16px;
+}

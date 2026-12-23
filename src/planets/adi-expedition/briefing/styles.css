@@ -1,0 +1,201 @@
+.gestral-briefing-page {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: clamp(14px, 3vh, 28px) 0 30px;
+}
+
+.gestral-briefing-page #starfield {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+}
+
+.gestral-briefing-shell {
+  position: relative;
+  z-index: 3;
+  width: min(760px, 92vw);
+  margin: clamp(10px, 3vh, 34px) auto 0;
+  border: 1px solid rgba(230, 198, 143, 0.5);
+  border-radius: 16px;
+  background: rgba(8, 13, 28, 0.88);
+  box-shadow: 0 24px 42px rgba(0, 0, 0, 0.5);
+  padding: clamp(18px, 2.4vw, 28px);
+  color: #f3ead7;
+  text-align: center;
+}
+
+.gestral-briefing__eyebrow {
+  margin: 0;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #e3c586;
+}
+
+.gestral-briefing-shell h1 {
+  margin: 10px 0 12px;
+  font-size: clamp(1.8rem, 3.3vw, 2.5rem);
+  color: #fff1d3;
+}
+
+.gestral-briefing-portrait {
+  margin: 0 auto 12px;
+  width: min(520px, 92%);
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(229, 196, 136, 0.55);
+  background: rgba(11, 16, 30, 0.72);
+  box-shadow:
+    0 12px 24px rgba(0, 0, 0, 0.38),
+    0 0 26px rgba(220, 185, 122, 0.16);
+}
+
+.gestral-briefing-portrait img {
+  display: block;
+  width: 100%;
+  height: clamp(240px, 42vh, 460px);
+  object-fit: contain;
+  background: rgba(6, 10, 18, 0.7);
+}
+
+.gestral-briefing-portrait__missing {
+  min-height: 220px;
+  display: grid;
+  place-content: center;
+  gap: 6px;
+  padding: 16px;
+}
+
+.gestral-briefing-portrait__missing p {
+  margin: 0;
+  color: #d8e5fa;
+}
+
+.gestral-briefing-portrait__missing p + p {
+  color: #e8d1a0;
+  font-size: 12px;
+}
+
+.gestral-briefing-shell p {
+  margin: 0;
+  color: #dbe8ff;
+}
+
+.gestral-briefing-shell p + p {
+  margin-top: 10px;
+}
+
+.gestral-dialogue {
+  margin-top: 4px;
+  border: 1px solid rgba(226, 194, 136, 0.36);
+  border-radius: 12px;
+  background: rgba(11, 17, 35, 0.72);
+  padding: 12px;
+  text-align: left;
+}
+
+.gestral-dialogue p {
+  margin: 0;
+  color: #deebff;
+  line-height: 1.45;
+}
+
+.gestral-dialogue p + p {
+  margin-top: 8px;
+}
+
+.gestral-dialogue strong {
+  color: #f7d9a3;
+}
+
+.gestral-dialogue__ani strong {
+  color: #c5dcff;
+}
+
+.gestral-dialogue__next {
+  font-size: 13px;
+  color: #c7d7f1;
+}
+
+.gestral-briefing__actions {
+  margin-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.gestral-briefing__actions button {
+  border: 0;
+  border-radius: 10px;
+  background: #b88745;
+  color: #fff6e6;
+  padding: 10px 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.gestral-briefing__actions button:hover {
+  background: #d49a4a;
+}
+
+.gestral-briefing__actions button:disabled {
+  opacity: 0.56;
+  cursor: not-allowed;
+}
+
+.gestral-briefing__hint {
+  margin-top: 10px;
+  font-size: 13px;
+  color: #c8d9f4;
+}
+
+.gestral-briefing__hint.is-warning {
+  color: #f0c79c;
+}
+
+.gestral-return-sequence {
+  position: fixed;
+  inset: 0;
+  z-index: 14;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(circle at center, rgba(45, 74, 142, 0.34), rgba(0, 0, 0, 0.9) 64%);
+}
+
+.gestral-return-sequence__stone {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 32% 28%, #fff2c5 0 14%, #f0c977 38%, #8b5f2b 100%);
+  box-shadow:
+    0 0 18px rgba(242, 206, 135, 0.9),
+    0 0 56px rgba(139, 95, 43, 0.55);
+  animation: adi-stone-warp 1.3s ease-in forwards;
+}
+
+.gestral-return-sequence__text {
+  position: fixed;
+  bottom: 14%;
+  margin: 0;
+  color: #f3dfb6;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 12px;
+  text-shadow: 0 0 12px rgba(240, 201, 119, 0.4);
+}
+
+@media (max-width: 900px) {
+  .gestral-briefing-shell h1 {
+    font-size: clamp(1.45rem, 7.2vw, 2rem);
+  }
+
+  .gestral-briefing-portrait img {
+    height: clamp(210px, 36vh, 340px);
+  }
+}

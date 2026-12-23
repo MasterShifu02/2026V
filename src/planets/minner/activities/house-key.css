@@ -1,0 +1,26 @@
+.house-key {
+  position: absolute;
+  pointer-events: none;
+  left: 16.4%;
+  top: 32%;
+  transform: translate(-50%,-100%);
+  width: max(46px, 4.8%);
+  filter: drop-shadow(0 2px 2px #321116) drop-shadow(0 0 8px #ffdb74);
+}
+.house-key .loose-key { width: 100%; display: block; }
+@media (prefers-reduced-motion: no-preference) {
+  .loose-key__glint {
+    transform-origin: 64px 19px;
+    animation: key-glint 2.6s ease-in-out infinite;
+  }
+  .house-key .loose-key { animation: key-lift 2.3s both ease-out; }
+  @keyframes key-glint {
+    0%, 60%, 100% { opacity: 0; transform: scale(.25); }
+    80% { opacity: 1; transform: scale(1.28); }
+  }
+  @keyframes key-lift {
+    from { transform: translateY(70%) scale(.3); opacity: 0; }
+    25%, 75% { transform: translateY(0); opacity: 1; }
+    to { transform: translateY(-38%); opacity: 0; }
+  }
+}

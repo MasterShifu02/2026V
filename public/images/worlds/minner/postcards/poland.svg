@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#e96560"/><stop offset=".72" stop-color="#ffd493"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h300v300H0z"/>
+  <circle fill="#fff3c4" cx="99" cy="115" r="71"/>
+  <path fill="#bc6051" d="M0 143 42 111l44 35 49-20 48 27 48-23 69 22v70H0"/>
+  <path fill="#813647" d="M89 182v-82h46v45l39-27 31 28v-27h43v82H89z"/>
+  <path fill="#233545" d="M83 102v-9l10-1-5-31 14 13 11-64 10 64 15-13-7 31h11v10zm117 23v-12l6-4q-8-18 14-26l7-28 6 28q23 11 13 26l7 4v12z"/>
+  <path fill="#f9b042" d="m94 81 10 6 8-11 8 11 11-6-3 12h-32zM205 130h43v6h-43zm-116-4h46v6H89z"/>
+  <path fill="#ffdab2" d="M95 108h8v12h-8zm13 0h8v12h-8zm13 0h8v12h-8zm92 33h8v19h-8zm18 0h8v19h-8z"/>
+  <path fill="#4b243c" d="M100 164v-20q5-9 9 0v20zm16 0v-20q5-9 9 0v20zm43 6v-17q9-24 18 0v17z"/>
+  <path fill="#512939" d="M0 204h300v96H0z"/>
+  <g id="arch">
+    <path fill="#ffe0ac" d="M0 226v-56l9-12 10 12 9-7 9 7 9-12 9 12v56H44q0-43-17-43T10 226z"/>
+    <path fill="#cc6947" d="M0 174h55v5H0zm6 16h5v30H6z"/>
+  </g>
+  <use href="#arch" x="55"/><use href="#arch" x="110"/><use href="#arch" x="165"/><use href="#arch" x="220"/><use href="#arch" x="275"/>
+  <path fill="#c66a52" d="M0 224h300v76H0z"/>
+  <path fill="#ffcd85" d="M0 230h300v3H0zm28 16 241-5-102 10zm48 38 77-28-28 23z"/>
+  <path fill="#1b293c" d="M0 300v-37l49-15V45h7v203l66 52zm30-248 23-24 23 24v7H30zm5 6h36l-6 38H41zm265 173-45 22-8 47h53z"/>
+  <path fill="#fff2b2" d="M42 62h22l-4 27H46z"/>
+</svg>

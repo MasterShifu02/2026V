@@ -1,0 +1,202 @@
+.winter__bench { opacity: 0; }
+.hike-slip:disabled, .hike-radio:disabled { pointer-events: none; }
+
+.hike-moment {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.winter .hike-moment[data-paused] * {
+  animation-play-state: paused;
+}
+
+.hike-slip, .hike-radio {
+  position: absolute;
+  pointer-events: auto;
+  width: max(44px, 6dvh);
+  height: max(44px, 6dvh);
+  transform: translate(-50%, -50%);
+  background: none;
+  border: none;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+
+.hike-radio {
+  left: calc(50% + var(--rock-x) * var(--bench-zoom));
+  top: calc(var(--bench-y) + var(--rock-y) * var(--bench-zoom));
+  width: max(44px, 6dvh);
+  height: max(44px, 7dvh);
+  border-radius: 4px;
+}
+.hike-radio svg {
+  width: 4.2dvh;
+  transform: scale(var(--bench-zoom)) rotate(16deg);
+  filter: drop-shadow(-.3dvh .35dvh 0 #050c2a88) brightness(.87);
+}
+.hike-radio::after {
+  content: "";
+  position: absolute;
+  width: 6dvh;
+  height: 1.4dvh;
+  transform: scale(var(--bench-zoom)) translate(-.7dvh, 3dvh);
+  background: linear-gradient(#adc9ef 0 35%, #6986bd 36% 58%, #33487b 59%);
+  clip-path: polygon(0 55%, 13% 55%, 13% 40%, 29% 40%, 29% 60%, 52% 60%, 52% 35%, 64% 35%, 64% 16%, 80% 16%, 80% 36%, 91% 36%, 91% 55%, 100% 55%, 100% 74%, 80% 74%, 80% 91%, 20% 91%, 20% 79%, 0 79%);
+}
+.hike-radio__light { fill: #263451; }
+.hike-radio[aria-pressed="true"] .hike-radio__light {
+  fill: #fffd9d;
+  filter: drop-shadow(0 0 2px #ff6d16);
+}
+.hike-radio[aria-pressed="true"] .hike-radio__key { transform: translateY(2px); }
+.hike-radio__error {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 24%;
+  padding: 8px 12px;
+  background: #101631ef;
+  color: #ffe2ab;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hike-radio[aria-pressed="true"] .hike-radio__hub {
+    transform-origin: .5px .5px;
+    animation: tape-turn 1.8s steps(12) infinite;
+  }
+  @keyframes tape-turn { to { transform: rotate(1turn); } }
+}
+
+.hike-slip svg {
+  width: max(17px, 4.3dvh);
+  transform: rotate(-12deg) scale(var(--bench-zoom));
+  filter: drop-shadow(1px 2px 1px #170e245c);
+}
+
+.hike-slip__corner {
+  transform-origin: 15px 9px;
+  animation: hike-rustle 5.8s ease-in-out infinite;
+}
+@keyframes hike-rustle {
+  0%, 58%, 78%, 100% { transform: none; }
+  67% { transform: translateY(-1px) rotate(-12deg); }
+  72% { transform: rotate(-4deg); }
+}
+
+.hike-receipt {
+  border: none;
+  padding: 12px;
+  width: min(358px, calc(100vw - 12px));
+  max-width: none;
+  max-height: calc(100dvh - 12px);
+  background: transparent;
+  color: #312d2c;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  box-sizing: border-box;
+  filter: drop-shadow(0 14px 18px #05061f9e);
+}
+
+.hike-receipt::backdrop {
+  background: #02091f91;
+  backdrop-filter: blur(4px);
+}
+
+.hike-receipt article {
+  position: relative;
+  padding: 27px 9% 29px;
+  font: 500 clamp(13px, 2.2dvh, 16px)/1.48 "Courier New", monospace;
+  text-align: center;
+  background:
+    linear-gradient(175deg, transparent 46%, #60361512 49%, #fff9e3ad 49.6%, transparent 53%),
+    linear-gradient(88deg, transparent 42%, #8e643015 48%, #fff9eeab 49%, transparent 55%),
+    repeating-linear-gradient(0deg, #936b3d08 0 1px, transparent 1px 3px),
+    linear-gradient(95deg, #dbcdb2, #f4ecd8 6%, #fff9ea 52%, #f3ebd8 93%, #e0d4bb);
+  mask:
+    linear-gradient(black, black) center / 100% calc(100% - 10px) no-repeat,
+    conic-gradient(from 135deg at 50% 0, black 90deg, transparent 0) top / 10px 6px repeat-x,
+    conic-gradient(from -45deg at 50% 100%, black 90deg, transparent 0) bottom / 10px 6px repeat-x;
+  animation: hike-unfold .52s ease-out both;
+}
+@keyframes hike-unfold {
+  from { transform: translateY(9%) scale(.68, .14) rotate(-6deg); opacity: 0; }
+  to { transform: rotate(-1deg); opacity: 1; }
+}
+
+.winter .hike-receipt button {
+  position: absolute;
+  top: 7px;
+  right: 3px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  color: #5e5449;
+  font: 1.6rem/1 Georgia, serif;
+  border: 0;
+  background: none;
+}
+.winter .hike-receipt button:focus-visible {
+  outline: 2px solid #244884;
+  outline-offset: -5px;
+}
+.hike-receipt h2 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font: 1000 2.15em/1 Arial, sans-serif;
+  letter-spacing: -.055em;
+  margin: 0 0 .45em;
+}
+.hike-receipt h2 svg { width: 1.08em; }
+.hike-receipt table {
+  width: 100%;
+  border-collapse: collapse;
+  text-transform: uppercase;
+  border-block: 1px dashed;
+}
+.hike-receipt th, .hike-receipt td { padding: 0; font-weight: inherit; }
+.hike-receipt th { text-align: left; }
+.hike-receipt td { text-align: right; }
+.hike-receipt tbody tr:first-child > * { padding-top: .75em; }
+.hike-receipt tbody tr:last-child > * { padding-bottom: .75em; }
+.hike-receipt tfoot { font-weight: bold; border-top: 1px dashed; }
+.hike-receipt tfoot tr > * { padding-block: .55em; }
+.hike-receipt p { margin: .8em auto .55em; font-size: .94em; }
+.hike-receipt__barcode {
+  height: 1.95em;
+  width: 66%;
+  margin: auto;
+  background: repeating-linear-gradient(90deg, currentColor 0 2px, transparent 2px 4px, currentColor 4px 5px,
+    transparent 5px 6px, currentColor 6px 10px, transparent 10px 12px, currentColor 12px 13px, transparent 13px 16px,
+    currentColor 16px 19px, transparent 19px 21px, currentColor 21px 22px, transparent 22px 23px);
+}
+.hike-receipt__ink {
+  margin-top: 1.5em;
+  color: #21408a;
+  transform: rotate(-4deg);
+}
+.hike-receipt__ink svg:first-of-type { width: 89%; }
+.hike-receipt__ink svg:nth-of-type(2) { width: 68%; margin: -3% 0 1.5% 14%; }
+.hike-receipt__ink svg:last-of-type { transform: rotate(1.5deg); }
+
+@media (prefers-reduced-motion: reduce) {
+  .hike-receipt article, .hike-slip__corner {
+    animation: none;
+  }
+}
+
+.hike-carrots {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: max(44px, 6dvh);
+  height: max(44px, 8dvh);
+  border: 0;
+  padding: 0;
+  border-radius: 35%;
+  background: transparent;
+  pointer-events: auto;
+}
+.winter .hike-carrots:disabled { cursor: default; }

@@ -1,0 +1,173 @@
+dialog.visit--house {
+  width: min(650px, 100vw - 24px);
+}
+
+.visit--house .visit__inside {
+  grid-template-columns: minmax(0, 1fr);
+  padding: 22px clamp(12px, 3.5vw, 26px);
+  gap: 10px;
+}
+
+.visit--house .puzzle {
+  position: relative;
+  width: min(100%, max(280px, (100dvh - 260px) * 4 / 3));
+  aspect-ratio: 4 / 3;
+  background: radial-gradient(ellipse at center, #223557, #10182d);
+  box-shadow: 0 0 0 3px #e8c492, 0 0 0 6px #7b4638, 0 8px 26px #020618aa;
+  margin-block: 6px;
+  touch-action: none;
+}
+
+.puzzle[data-solved="true"] {
+  background: transparent;
+  box-shadow: none;
+  perspective: 1100px;
+}
+.puzzle__card {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  transform-style: preserve-3d;
+  cursor: pointer;
+  container-type: inline-size;
+}
+.visit .puzzle__card:hover { filter: none; }
+.puzzle__card[data-back="true"] { transform: rotateY(180deg); }
+.puzzle__card > * {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  box-shadow: 0 0 0 5px #ffedcc, 0 9px 26px #020618aa;
+}
+.puzzle__note {
+  transform: rotateY(180deg);
+  background: #f5deb4;
+  overflow: hidden;
+}
+/* Crop the notebook binding without shifting the cuts or the tip of the heart. */
+.puzzle__note img {
+  transform: scale(1.07);
+  transform-origin: bottom center;
+}
+.puzzle__cuts {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke-width: .85;
+  opacity: .45;
+  pointer-events: none;
+}
+.puzzle__note .puzzle__cuts { opacity: .48; }
+
+.puzzle__turn {
+  position: absolute;
+  right: 2.4%;
+  bottom: 3.2%;
+  width: clamp(24px, 6cqw, 34px);
+  aspect-ratio: 1;
+  padding: 1.1%;
+  box-sizing: border-box;
+  border-radius: 50%;
+  color: #fff3ce;
+  background: #101933be;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.puzzle__card:is(:hover, :focus-visible) .puzzle__turn { transform: rotate(25deg); }
+
+.puzzle__again { border: none; background: none; color: #ffe0a8; text-decoration: underline; text-underline-offset: 4px; }
+
+.puzzle img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.puzzle .puzzle__piece {
+  position: absolute;
+  inset: 0 auto auto 0;
+  border: 0;
+  padding: 0;
+  min-height: 0;
+  touch-action: none;
+  cursor: grab;
+  background: transparent;
+  color: #fff0ceba;
+}
+
+.puzzle__piece svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  filter: drop-shadow(0 3px 2px #0009);
+}
+.puzzle__piece svg > path { stroke: currentColor; }
+
+.puzzle .puzzle__piece:disabled {
+  cursor: default;
+  color: #ffe2ae88;
+  opacity: 1;
+}
+.puzzle__piece:disabled svg { filter: none; }
+
+.puzzle__piece span {
+  position: absolute;
+  top: 5%;
+  right: 5%;
+  font-size: clamp(10px, 1.5vw, 14px);
+  background: #17203bed;
+  color: #ffe1a1;
+  border-radius: 50%;
+  width: 1.4em;
+  line-height: 1.4;
+}
+
+.puzzle .puzzle__piece:is([aria-pressed="true"], [data-dragging], :focus-visible) {
+  z-index: 1;
+  outline: none;
+  color: #ffda87;
+  stroke-width: 3;
+  filter: brightness(1.2);
+}
+
+.puzzle .puzzle__piece[data-dragging] {
+  z-index: 2;
+  cursor: grabbing;
+}
+
+.puzzle__info strong { color: var(--amber); font-size: .88rem; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .puzzle__card { transition: transform .62s ease-in-out; }
+  .puzzle__turn { transition: transform .25s ease; }
+  .puzzle__piece svg { transition: transform .23s ease-out; }
+  .puzzle__piece { transition: transform .23s ease-out; }
+  .puzzle[data-solved="true"] { animation: puzzle-complete .85s ease-out; }
+  @keyframes puzzle-complete {
+    40% { filter: brightness(1.32) drop-shadow(0 0 14px #ffbd74); transform: scale(1.025); }
+  }
+}
+
+@media (max-height: 520px) and (min-width: 600px) {
+  dialog.visit--house { width: min(840px, 100vw - 28px); }
+  .visit--house .visit__inside {
+    grid-template-columns: 3fr minmax(226px, 2fr);
+    gap: 5px 24px;
+    padding-block: 12px 16px;
+    align-items: center;
+  }
+  .visit--house .puzzle { width: min(100%, 80dvh); grid-row: 1 / 6; grid-column: 1; }
+  .visit--house .visit__label { margin-top: 6px; }
+}

@@ -1,0 +1,100 @@
+dialog.telescope {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: none;
+  background: radial-gradient(circle closest-side, #31243a, #100e17 93%, #08070d 113%, #020207 155%);
+}
+.telescope[open] { display: grid; place-items: center; }
+.telescope::backdrop { background: transparent; }
+.telescope__rim {
+  position: relative;
+  width: min(98vw, 98dvh);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  isolation: isolate;
+  background:
+    radial-gradient(closest-side, transparent 90%, #120e14 90.5% 92%, transparent 92.4% 92.9%,
+      #130e13 93.2%, #302124 94%, #191418 95.6%, transparent 96.2% 97.4%, #21121a 97.7% 98.3%, transparent 99%),
+    conic-gradient(from -40deg, #ffe7a8, #94532f 9%, #46202a 21%, #c18b53 32%, #603023 39%,
+      #331923 48%, #b47242 58%, #ffdb83 66%, #724127 74%, #301720 80%, #b16b32 93%, #ffe7a8);
+  box-shadow: 0 0 0 2px #0a060d, 0 0 0 4px #302022, 0 0 30px 12px #000a;
+}
+.telescope__marks { position: absolute; inset: 0; width: 100%; opacity: .9; }
+.telescope__glass {
+  position: absolute;
+  inset: 4.55%;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #03081c;
+  box-shadow: 0 0 0 2px #08070e, 0 2px 5px 1px #000;
+}
+.telescope__glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(closest-side, transparent 66%, #04052622 80%, #03041766 93%, #020516cb 99%, #000313),
+    radial-gradient(ellipse 56% 39% at 17% 6%, #99d9ff1e, transparent);
+  box-shadow: inset 0 0 4px 1px #608ac357;
+}
+.telescope canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  touch-action: none;
+  cursor: grab;
+  outline: none;
+}
+.telescope canvas:active { cursor: grabbing; }
+.telescope__constellation {
+  position: absolute;
+  width: 46%;
+  height: 30%;
+  transform: translate(-50%, -50%);
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-radius: 28%;
+  cursor: pointer;
+  touch-action: none;
+}
+.telescope__constellation:focus-visible { outline: 1px dashed #a3fffa; }
+.telescope__twelve { width: 35%; height: 35%; border-radius: 50%; }
+.telescope__twelve[aria-pressed="true"] { width: 46%; height: 46%; }
+.telescope__festival { width: 36%; height: 19%; }
+.telescope__festival[aria-pressed="true"] { width: 65%; height: 43%; }
+.telescope__festival:focus-visible { outline-color: #efcaff; }
+.telescope__close {
+  position: absolute;
+  top: max(8px, env(safe-area-inset-top));
+  right: max(10px, env(safe-area-inset-right));
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  color: #ffe1a1;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+.telescope__close:is(:hover,:focus-visible) { background: #ffe1a11a; color: white; }
+@media (prefers-reduced-motion: no-preference) {
+  .telescope[open] { animation: telescope-enter .38s ease-out; }
+  .telescope__rim { animation: telescope-focus .65s ease-out; }
+}
+@keyframes telescope-enter { from { opacity: 0; } }
+@keyframes telescope-focus { from { opacity: .25; transform: scale(.83); } }

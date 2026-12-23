@@ -1,0 +1,223 @@
+.visit {
+  width: min(390px, 100vw - 36px);
+  max-height: calc(100dvh - 36px);
+  padding: 0;
+  background: #0f1a38;
+  border: 1px solid #f4cd8a;
+  border-radius: 14px;
+  box-shadow: 0 14px 65px #030a2ccc;
+  color: #fff1d7;
+  text-align: center;
+  overscroll-behavior: contain;
+}
+
+.visit::backdrop {
+  background: #060b27a3;
+  backdrop-filter: blur(4px);
+}
+
+.visit__inside {
+  display: grid;
+  justify-items: center;
+  padding: 34px 24px 26px;
+  gap: 14px;
+  background: radial-gradient(ellipse at 50% 0, #293962, transparent 70%);
+  box-shadow: inset 0 0 0 4px #101935, inset 0 0 0 5px #edca8838;
+  border-radius: inherit;
+}
+
+.visit__inside > * { margin: 0; }
+.visit__inside p { font: 400 .95rem/1.6 system-ui, sans-serif; }
+
+.visit__inside .visit__label {
+  color: #ffd892;
+  text-transform: uppercase;
+  letter-spacing: .24em;
+  font: 700 .71rem/1.5 system-ui, sans-serif;
+}
+
+.visit__label::before, .visit__label::after {
+  content: "✦";
+  margin: 0 .8em;
+}
+
+.visit h2 {
+  font: 400 clamp(1.5rem, 6vw, 1.85rem)/1.1 Georgia, serif;
+  text-wrap: balance;
+}
+
+.visit__freia {
+  width: clamp(64px, 15dvh, 124px);
+  aspect-ratio: 1;
+  background: url("/images/worlds/minner/freia-sit.webp") top left / 200% no-repeat;
+}
+
+.visit__tickets { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.visit__solo { padding: 8px 14px; border-radius: 8px; border: 1px solid #ffda8799; background: #121e39; }
+.visit__solo:hover { background: #243356; }
+
+.visit button { min-height: 44px; }
+.visit button:hover { filter: brightness(1.12); }
+
+.visit .visit__action {
+  border: 1px solid #fff0c2;
+  border-radius: 8px;
+  padding: 10px 18px;
+  color: #361932;
+  background: linear-gradient(#ffe7af, #f8bb6a);
+  box-shadow: 0 3px #954d3e;
+}
+.visit .visit__voice {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  padding: 0;
+  border-radius: 50%;
+  margin: 3px 0 6px;
+  box-shadow: 0 3px #954d3e, 0 0 20px #ffc45938;
+}
+.visit--help p { text-wrap: balance; }
+.visit__handwriting {
+  display: block;
+  width: min(100%, 286px);
+  margin: 14px auto 0;
+  color: #ffda98;
+  transform: rotate(-1.5deg);
+}
+.visit__handwriting svg + svg {
+  width: 95%;
+  margin: 0 auto;
+}
+/* Reserve space while reading so the dialog stays still when the pen starts. */
+.visit__handwriting[data-waiting] { visibility: hidden; }
+.visit__handwriting[data-waiting] path { animation-play-state: paused; }
+.visit .visit__close {
+  background: none;
+  border: none;
+  color: #f5dcae;
+  position: absolute;
+  right: 6px;
+  top: 6px;
+  width: 44px;
+  font-size: 1.6rem;
+  border-radius: 50%;
+}
+
+@media (max-height: 500px) {
+  .visit--help .visit__freia { width: 12dvh; }
+  .visit__handwriting { width: min(100%, 250px); margin-top: 7px; }
+  .visit { width: min(520px, 100vw - 32px); }
+  .visit__inside { padding: 18px 24px; gap: 6px; }
+  .visit h2 { font-size: 1.35rem; }
+  .visit__inside p:not(.visit__label) { font-size: .9rem; line-height: 1.4; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .visit[open] { animation: winter-appear .25s ease-out; }
+}
+
+.visit--olaf {
+  width: min(326px, 100vw - 28px);
+  top: 14dvh;
+  max-height: 82dvh;
+  border: 2px solid #ffda8c;
+  border-radius: 10px;
+  box-shadow: 0 0 0 3px #231833, 0 4px 0 3px #804230, 0 16px 42px #040620b3;
+}
+.visit--olaf::backdrop {
+  background: linear-gradient(#0712310a 22%, #040b2699 67%);
+  backdrop-filter: none;
+}
+.visit--olaf .visit__inside {
+  position: relative;
+  isolation: isolate;
+  padding: 23px 14px 24px;
+  gap: 14px;
+  background:
+    radial-gradient(ellipse at 14% -12%, #2ba9a875, transparent 44%),
+    radial-gradient(ellipse at 88% 0%, #7968d859, transparent 46%),
+    linear-gradient(#142246, #0e1838 70%, #263867);
+  box-shadow: inset 0 0 0 4px #0c1431, inset 0 0 0 5px #f8c47188;
+}
+.visit--olaf .visit__inside::before {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  z-index: -1;
+  background:
+    radial-gradient(1px 1px at 14px 10px, #fffbda 70%, transparent) 0 0 / 63px 49px,
+    radial-gradient(1px 1px at 9px 8px, #c6f6ff 65%, transparent) 0 0 / 41px 31px;
+  opacity: .48;
+  mask-image: linear-gradient(black 50%, transparent 57% 72%, black 80%);
+}
+.visit--olaf h2 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #ffedc2;
+  text-shadow: 0 2px #131637;
+  font: 400 1.38rem/1.15 Georgia, serif;
+}
+.visit--olaf h2::before, .visit--olaf h2::after {
+  content: "";
+  width: 36px;
+  height: 12px;
+  background: linear-gradient(90deg, transparent, #ffd47e 76%, #fff2bd);
+  clip-path: polygon(0 45%, 77% 45%, 83% 0, 89% 38%, 100% 50%, 89% 62%, 83% 100%, 77% 55%, 0 55%);
+}
+.visit--olaf h2::after { transform: scaleX(-1); }
+.visit--olaf q {
+  margin-block: -5px -3px;
+  font: italic 1rem/1.3 Georgia, serif;
+  color: #e2efff;
+  text-wrap: balance;
+  text-shadow: 0 1px 2px #03061d;
+}
+.visit__keepsakes {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  font: 500 .84rem/1.35 system-ui, sans-serif;
+  text-shadow: 0 1px 2px #03061d;
+  color: #ffdf9d;
+  overflow-wrap: anywhere;
+}
+.visit__keepsakes span:last-child { color: #b6eeff; }
+.visit__keepsakes small {
+  display: block;
+  margin-top: 2px;
+  color: #c9d5ed;
+  font: 400 .76rem/1.25 system-ui, sans-serif;
+}
+.visit__keepsakes canvas { width: 100%; height: auto; grid-column: 1 / -1; margin-block: -6%; }
+.visit--olaf .visit__action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  margin-top: 5px;
+  min-width: 142px;
+  font-size: .98rem;
+  color: #542739;
+  background: linear-gradient(#ffeebd 0 9%, #ffda87 10%, #ffba63 92%, #eb8e45 93%);
+  border: 2px solid #ffe9ac;
+  border-radius: 7px;
+  box-shadow: 0 3px #ae5630, 0 5px #110d2c;
+}
+.visit--olaf .visit__action svg { transform: rotate(-14deg); }
+.visit--olaf .visit__action:active { translate: 0 2px; box-shadow: 0 2px #8b452b; }
+@media (max-height: 500px) {
+  .visit--olaf { top: 21dvh; max-height: 75dvh; }
+  .visit--olaf .visit__inside { padding: 14px; gap: 5px; }
+  .visit--olaf q { margin: 0; font-size: .9rem; }
+  .visit--olaf .visit__keepsakes { width: min(100%, 248px); font-size: .8rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .visit--olaf[open] .visit__keepsakes { animation: winter-appear .4s .12s both; }
+  .visit--olaf[open] .visit__action svg { animation: paw-greeting .6s .52s ease-out; }
+  @keyframes paw-greeting {
+    35% { transform: rotate(14deg); }
+    70% { transform: rotate(-24deg); }
+  }
+}

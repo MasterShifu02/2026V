@@ -1,0 +1,77 @@
+.deck { image-rendering: pixelated; display: block; }
+.workshop__scene > .deck {
+  position: absolute;
+  left: 87.57%;
+  top: 63.55%;
+  width: 9.605%;
+  height: 11.902%;
+  pointer-events: none;
+}
+dialog.records {
+  width: min(394px, 100vw - 24px);
+  border: 2px solid #e2ab61;
+  background: #101631;
+}
+.records__inside {
+  padding: 25px 24px 26px;
+  box-shadow: inset 0 0 0 4px #130f23, inset 0 0 0 5px #dda46480;
+  border-radius: inherit;
+  background: radial-gradient(ellipse at 50% 34%, #48335f 0%, #1c254a 42%, #0b1027 88%);
+}
+.records h2 { color: #ffe1a2; margin: 0; text-shadow: 0 2px 3px #15071d; }
+.records__stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8%;
+  margin: 20px auto 24px;
+  color: #ffdc8e;
+  text-shadow: 0 0 12px #ffbd6a;
+  line-height: 3;
+}
+.records__stage span:first-child { transform: translateY(-12%); }
+.records__stage span:last-child { transform: translateY(12%); }
+.records__stage .deck {
+  width: min(67%, 26dvh, 208px);
+  height: auto;
+  filter: drop-shadow(0 7px 7px #090a22a8);
+}
+.records__list { display: grid; gap: 8px; }
+.records .records__song {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) 20px;
+  gap: 12px;
+  align-items: center;
+  text-align: left;
+  padding: 10px 16px;
+  font: 1.1rem/1.22 Georgia, serif;
+  text-wrap: balance;
+  color: #fff1d1;
+  border: 1px solid #e1b47266;
+  border-radius: 7px;
+  background: linear-gradient(105deg, #303354, #181d3b);
+  box-shadow: inset 0 1px #ffffff14, 0 3px #08081e;
+}
+.records__song svg { width: 20px; color: #f8d596; }
+.records .records__song:is([data-playing=true],:focus-visible,:hover) {
+  border-color: #ffdc95;
+  background: linear-gradient(105deg, #51405a, #292949);
+}
+.records__disc {
+  width: 34px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, #fff1a9 5%, #100b1c 8% 23%, #fdda8c 24% 26%, transparent 28%),
+    repeating-radial-gradient(circle, transparent 0 2px, #18091659 2px 3px),
+    conic-gradient(#11083866, #fff6 15%, transparent 22%, #11083866 46%, #fff6 65%, transparent 70%, #11083866),
+    currentColor;
+  box-shadow: 0 0 0 2px #0b0921, 0 0 10px color-mix(in srgb,currentColor 35%,transparent);
+}
+@media (max-height: 540px) and (min-width: 560px) {
+  dialog.records { width: min(600px, 100vw - 24px); }
+  .records__inside { display: grid; grid-template-columns: 42% 1fr; align-items: center; gap: 10px 18px; }
+  .records h2 { grid-column: span 2; }
+  .records__stage { width: 100%; margin: 0; }
+  .records__stage .deck { width: 72%; }
+}

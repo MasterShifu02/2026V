@@ -125,3 +125,43 @@
   color: #ff9ca5;
   font-size: 0.88rem;
 }
+
+.access-code-page { min-height: 100dvh; padding: 48px 0 24px; box-sizing: border-box; }
+.access-code-form label input { display: block; margin-top: 6px; font-size: 16px; font-weight: 400; letter-spacing: normal; }
+.access-code-form + .access-code-intro { font-size: .82rem; }
+.memory-star {
+  position: fixed;
+  top: max(8px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
+  z-index: 15;
+  width: 48px;
+  height: 48px;
+  padding: 10px;
+  border: none;
+  background: transparent;
+  color: #e2eaff;
+  filter: drop-shadow(0 0 6px #87aeff);
+  transition: transform .25s ease;
+}
+.memory-star[data-lit=true] { color: #ffe294; filter: drop-shadow(0 0 8px #ffae39); }
+.memory-star:hover, .memory-star:focus-visible { transform: scale(1.14) rotate(12deg); }
+.memory-dialog { position: fixed; color: white; background: linear-gradient(155deg,#211b37,#0d1124); }
+.memory-dialog::backdrop { background: #030519b8; backdrop-filter: blur(5px); }
+.memory-close, .memory-link { color: #ffe1ec; background: transparent; border: 0; font: inherit; }
+.memory-close { position: absolute; top: 4px; right: 6px; font-size: 26px; width: 44px; height: 44px; }
+.memory-link { margin: 14px auto 0; display: block; font-size: .9rem; }
+.memory-dialog button:disabled { opacity: .65; }
+.access-code-card { font-family: system-ui, sans-serif; }
+.access-code-card h1 { font-family: Georgia, serif; font-weight: 500; text-wrap: balance; }
+.access-code-page .access-code-form { gap: 16px; }
+.access-code-form input::placeholder { color: #aca8bd; }
+.access-code-card button, .memory-star { cursor: var(--app-pointer-cursor, pointer); }
+.memory-loading {
+  height: 100dvh;
+  background: radial-gradient(ellipse at center, #191530, #02030a 70%);
+  color: #fff0cb;
+  display: grid;
+  place-content: center;
+  font: 32px Georgia, serif;
+  text-shadow: 0 0 18px #ffae39;
+}

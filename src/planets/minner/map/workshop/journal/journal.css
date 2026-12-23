@@ -1,0 +1,270 @@
+@font-face {
+  font-family: "Adis penn";
+  src: url("/fonts/caveat/Caveat.ttf") format("truetype");
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+dialog.journal {
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  max-width: none;
+  max-height: none;
+  width: 100%;
+  height: 100dvh;
+  background: transparent;
+  overflow: hidden;
+  overscroll-behavior: contain;
+  color: #28354b;
+}
+.journal[open] { display: grid; place-items: center; }
+.journal::backdrop {
+  background: radial-gradient(ellipse, #170e1e69, #0e081be8);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+}
+.journal__book {
+  --page: min(90vw, 63dvh, 510px);
+  --edge: clamp(9px, 1.8vmin, 18px);
+  position: relative;
+  width: var(--page);
+  height: calc(var(--page) * 1.36);
+  padding: var(--edge);
+  box-sizing: content-box;
+  background: linear-gradient(115deg, #8d3c25, #551a19 47%, #893621);
+  box-shadow: inset 0 3px #cd7240, inset 0 -3px #381321, 0 4px #391320,
+    0 7px #1d0e19, 0 18px 34px #0a0309c9;
+  border-radius: 6px;
+  touch-action: pan-y;
+  -webkit-text-size-adjust: 100%;
+}
+.journal__book[data-spread] {
+  --page: min(45vw, 62dvh, 510px);
+  width: calc(var(--page) * 2);
+}
+.journal__book::before, .journal__book::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+}
+.journal__book::before {
+  inset: 5px;
+  border: 1px dashed #e8a35c;
+}
+.journal__book::after {
+  --brass: linear-gradient(135deg, #844217 12%, #d49031 12% 20%, #ffdc7b 20% 35%, #d39235 35% 55%, #9f5824 55%);
+  --stud: radial-gradient(#fff4bc 1px, #8d4418 2px, transparent 3px);
+  inset: -2px;
+  background:
+    var(--stud) left 5px top 5px / 6px 6px, var(--stud) right 5px top 5px / 6px 6px,
+    var(--stud) left 5px bottom 5px / 6px 6px, var(--stud) right 5px bottom 5px / 6px 6px,
+    var(--brass) left top / 32px 32px, var(--brass) right top / 32px 32px,
+    var(--brass) left bottom / 32px 32px, var(--brass) right bottom / 32px 32px;
+  background-repeat: no-repeat;
+  clip-path: polygon(0 8px,4px 8px,4px 4px,8px 4px,8px 0,
+    calc(100% - 8px) 0,calc(100% - 8px) 4px,calc(100% - 4px) 4px,calc(100% - 4px) 8px,100% 8px,
+    100% calc(100% - 8px),calc(100% - 4px) calc(100% - 8px),calc(100% - 4px) calc(100% - 4px),calc(100% - 8px) calc(100% - 4px),calc(100% - 8px) 100%,
+    8px 100%,8px calc(100% - 4px),4px calc(100% - 4px),4px calc(100% - 8px),0 calc(100% - 8px));
+}
+.journal__leaves {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  height: 100%;
+  perspective: 1600px;
+  background: #cfa474;
+  border-radius: 3px;
+  box-shadow: 0 2px #c2945a, 0 4px #f8dea1, 0 5px #94653b, 0 7px #e2c48b, 0 8px 5px #230912;
+}
+.journal__paper {
+  --shade: to right;
+  position: relative;
+  flex: 1;
+  container-type: inline-size;
+  border-radius: 3px 6px 5px 2px;
+  background:
+    linear-gradient(var(--shade), #66301260, #9d5f2826 4%, transparent 11%, transparent 94%, #b0783424),
+    radial-gradient(ellipse at 44% 40%, #fff9e6, #f9ebcb 67%, #ebcd98);
+  box-shadow: inset 0 0 12px #96520e2e, inset 0 0 1px 1px #fff4ca;
+}
+[data-spread] .journal__paper:first-child {
+  --shade: to left;
+  border-radius: 6px 3px 2px 5px;
+}
+.journal__paper::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='156' height='156'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.71' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath filter='url(%23g)' opacity='.32' d='M0 0h156v156H0z'/%3E%3C/svg%3E");
+  mix-blend-mode: multiply;
+}
+.journal__paper[data-frost]::before {
+  box-shadow: inset 0 -16px 55px #86b1d362;
+}
+.journal__writing {
+  position: absolute;
+  inset: 8cqw 9cqw 13cqw;
+  overflow: auto;
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #8d533955 transparent;
+  font: 500 max(18px, 5.45cqw)/1.14 "Adis penn", cursive;
+  overflow-wrap: anywhere;
+  padding: 0 1cqw;
+}
+.journal__writing article + article { margin-top: 5.2cqw; }
+.journal__writing h2 {
+  display: table;
+  position: relative;
+  margin: 0 0 3cqw;
+  color: #883b2d;
+  font: 700 1.36em/1.17 "Adis penn", cursive;
+  transform: rotate(-2deg);
+}
+.journal__writing h2::after {
+  content: "";
+  position: absolute;
+  inset: 98% -8% auto -2%;
+  height: 1.2cqw;
+  border-top: .42cqw solid;
+  border-radius: 48%;
+  transform: rotate(-2deg);
+  opacity: .72;
+}
+.journal__writing p { text-wrap: pretty; margin: 0; white-space: pre-line; }
+.journal__writing p + p { margin-top: 2.2cqw; }
+.journal__sketch {
+  display: block;
+  width: 64%;
+  margin: 6cqw auto 0;
+  opacity: .85;
+  transform: rotate(-4deg);
+}
+.journal__sketch[data-name=tog] { width: 82%; margin-top: 3cqw; transform: rotate(-1deg); }
+.journal__sketch[data-name=tannhjul] { margin-right: 1%; }
+.journal__sketch:is([data-name=spilledåse], [data-name=kanin], [data-name=skygge]) { margin-top: 12cqw; width: 86%; transform: rotate(-2deg); }
+.journal__sketch:is([data-name=kassett], [data-name=teleskop], [data-name=olaf], [data-name=skjerf]) { margin-top: 12cqw; width: 88%; }
+.journal__sketch[data-name=gulrot] { width: 44%; margin: 3cqw 6% 0 auto; stroke-width: 2.6; }
+.journal__sketch[data-name=hanske] { width: 82%; }
+.journal__sketch[data-name=bilar] { margin-top: 2cqw; }
+.journal__sketch[data-name=kråke] { width: 98%; margin-top: 12cqw; transform: rotate(-2deg); }
+.journal__sketch[data-name=gave-og-pote] { width: 78%; margin-top: 22cqw; }
+.journal__sketch[data-name=pote] { width: 40%; margin: 54cqw 0 0 auto; opacity: .19; }
+.journal__number {
+  position: absolute;
+  bottom: 2.6cqw;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 2cqw;
+  align-items: center;
+  color: #865c40;
+  font: 500 max(16px, 4.5cqw)/1.2 "Adis penn", cursive;
+}
+.journal__number::before, .journal__number::after {
+  content: "";
+  width: 4cqw;
+  height: 1px;
+  background: currentColor;
+  opacity: .55;
+}
+.journal__ribbon {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 82%;
+  width: calc(var(--page) * .064);
+  height: calc(var(--page) * .158);
+  background: linear-gradient(90deg,#7c1a24 5%,#c7392f 12%,#ffe39a 15%,#aa272d 19%,#ce3930 80%,#ffdc86 85%,#a82127 89%,#791522);
+  clip-path: polygon(0 0,100% 0,100% 100%,50% 80%,0 100%);
+  pointer-events: none;
+}
+.journal__ribbon::before {
+  content: "";
+  position: absolute;
+  inset: 25% 21% 38%;
+  background: #ffe098;
+  clip-path: polygon(50% 0,63% 39%,100% 50%,63% 61%,50% 100%,37% 61%,0 50%,37% 39%);
+}
+[data-spread] .journal__ribbon { left: 45%; }
+.journal button {
+  position: absolute;
+  z-index: 3;
+  border: 0;
+  padding: 0;
+  background: none;
+  min-width: 44px;
+  min-height: 44px;
+}
+.journal .journal__close {
+  top: max(4px, env(safe-area-inset-top));
+  right: max(6px, env(safe-area-inset-right));
+  color: #ffe5ad;
+  font: 600 34px/1 system-ui, sans-serif;
+  text-shadow: 0 2px 4px #160d19;
+}
+.journal__prev, .journal__next {
+  bottom: var(--edge);
+  width: calc(var(--page) * .145);
+  aspect-ratio: 1;
+  filter: drop-shadow(-1px -1px 2px #6e381540);
+}
+.journal__prev { left: var(--edge); transform: scaleX(-1); }
+.journal__next { right: var(--edge); }
+.journal__prev::before, .journal__next::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, transparent 49%, #bd8e53 50%, #fff3c5 53%, #edc682 76%, #cc9755);
+  border-bottom-right-radius: 5px;
+}
+.journal__prev::after, .journal__next::after {
+  content: "";
+  position: absolute;
+  inset: 58% 21% 23% 60%;
+  border: solid #7c4122;
+  border-width: 3px 3px 0 0;
+  transform: rotate(45deg);
+}
+.journal button:hover { filter: brightness(1.06) drop-shadow(0 0 5px #ffcb65); }
+.journal button:focus-visible { outline: 3px solid #ce8e44; outline-offset: 0; }
+
+@container (max-width: 330px) {
+  .journal__sketch:is([data-name=bilar], [data-name=tog]) { width: 40%; }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .journal__book, .journal__book[data-spread] {
+    --page: min(39vw, 92dvh);
+    height: 84dvh;
+  }
+  .journal__writing { inset: 4cqw 6cqw 10cqw; font-size: 17px; }
+  .journal__writing article + article { margin-top: 2cqw; }
+  .journal__writing h2 { margin-bottom: 1.6cqw; }
+  .journal__writing p + p { margin-top: 1cqw; }
+  .journal__writing .journal__sketch { max-width: 48%; margin-top: 2cqw; }
+  .journal__sketch:is([data-name=spilledåse], [data-name=kanin], [data-name=skygge], [data-name=kråke]) { max-width: 76%; margin-top: 6cqw; }
+  .journal__sketch[data-name=pote] { margin-top: 24cqw; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .journal__book { animation: journal-open .28s ease-out; }
+  .journal__leaves[data-turn=next] .journal__paper:first-child {
+    transform-origin: right;
+    animation: journal-flip .36s ease-out;
+  }
+  .journal__leaves[data-turn=prev] .journal__paper:last-child {
+    --angle: -82deg;
+    transform-origin: left;
+    animation: journal-flip .36s ease-out;
+  }
+}
+@keyframes journal-open {
+  from { opacity: 0; transform: translateY(16px) scale(.96); }
+}
+@keyframes journal-flip {
+  from { transform: rotateY(var(--angle, 82deg)); filter: brightness(.75); }
+}

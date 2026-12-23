@@ -1,0 +1,376 @@
+.winter {
+  --amber: #ffe1a1;
+  position: relative;
+  isolation: isolate;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: #081331;
+  font: 500 1rem/1.4 system-ui, sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.winter__stage {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  height: 100%;
+  aspect-ratio: 1402 / 1122;
+  transform: translateX(-50%);
+  transition: opacity .5s;
+}
+
+/* The travel scene already handles the reveal. */
+.winter[data-landing] .winter__stage { transition: none; }
+.winter[data-landing] + .universe-return-button { visibility: hidden; }
+
+.winter__stage > :is(img, canvas) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.winter__stump { mask-image: radial-gradient(ellipse closest-side, #000 82%, transparent); }
+
+/* Centre Adi on the turntable at (1217, 536) in winter.webp, behind the snow. */
+.winter__miniature {
+  position: absolute;
+  width: calc(76 / 1402 * 100%);
+  left: calc(1179 / 1402 * 100%);
+  top: calc(452.4 / 1122 * 100%);
+  pointer-events: none;
+}
+
+/* Continue the forest out to either side on a wide screen. */
+@media (min-aspect-ratio: 5/4) {
+  .winter[data-area="clearing"]::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse at center, #08133133 35%, #07112bd6 100%),
+      url("/images/worlds/minner/forest.webp") center / auto 100% repeat-x;
+  }
+
+  .winter__landscape {
+    mask-image: linear-gradient(90deg, transparent, #000 8%, #000 94%, transparent);
+  }
+}
+
+.winter__stage > .winter__world {
+  left: 50%;
+  transform: translateX(-50%);
+  width: auto;
+  cursor: crosshair;
+}
+
+.winter button, .winter + .universe-return-button {
+  cursor: pointer;
+  font: 600 .88rem/1.3 system-ui, sans-serif;
+  letter-spacing: .01em;
+  color: #fff3da;
+}
+
+.winter button:focus-visible, .winter + .universe-return-button:focus-visible {
+  outline: 3px solid #ffde87;
+  outline-offset: 3px;
+}
+
+.winter__spot {
+  position: absolute;
+  background: none;
+  border: 0;
+  border-radius: 8px;
+}
+
+.winter__snowman {
+  transform: translate(-50%, -100%);
+  width: max(44px, 6%);
+  min-height: 44px;
+  padding: 0;
+}
+
+.winter__feed {
+  width: max(44px, 6.5%);
+  height: max(44px, 6.5%);
+  transform: translate(-56%, -60%);
+}
+
+.winter__cat, .winter__gift {
+  position: absolute;
+  width: max(44px, 5.6%);
+  height: max(44px, 7.6%);
+  transform: translate(-50%, -50%);
+  border: 0;
+  border-radius: 50%;
+  padding: 0;
+  background: transparent;
+}
+
+.winter__gift {
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 14px;
+}
+
+/* The letter is 82 map pixels left of the box. Keep their hit areas separate. */
+@media (max-height: 600px) {
+  .winter__gift { min-width: 7.25dvh; }
+}
+
+.winter__voice {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+}
+
+.winter__cat[data-rolling],
+.winter__cat[data-idle="nap"] {
+  width: max(58px, 8.2%);
+  border-radius: 32%;
+}
+
+.winter__spot span,
+.winter__edge,
+.winter__help,
+.winter__prompt > *,
+.winter > p,
+.winter + .universe-return-button {
+  box-sizing: border-box;
+  border: 1px solid #ffde946b;
+  color: #fff1cb;
+  background: linear-gradient(#1b2343eb, #0a1028f2);
+  border-radius: 10px;
+  box-shadow: 0 3px 12px #0711354d, inset 0 0 0 2px #111732;
+  white-space: nowrap;
+  padding: 10px 16px;
+}
+
+.winter > p {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  max-width: calc(100% - 32px);
+  padding: 18px 24px;
+  white-space: normal;
+  text-align: center;
+}
+
+.winter > p button {
+  min-height: 44px;
+  padding: 8px 18px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--amber);
+  color: #151b38;
+}
+
+.winter__spot span {
+  opacity: 0;
+  transition: opacity .18s;
+  pointer-events: none;
+  padding: 6px 12px;
+}
+
+.winter__spot:focus-visible span { opacity: 1; }
+@media (hover: hover) {
+  .winter__spot:hover span { opacity: 1; }
+  .winter :is(.winter__help, .winter__edge, .winter__prompt button):hover {
+    border-color: var(--amber);
+    color: var(--amber);
+  }
+}
+
+.winter__edge {
+  position: absolute;
+  transform: translateY(-50%);
+  min-height: 44px;
+  padding: 8px 12px;
+}
+
+.winter__help, .winter + .universe-return-button {
+  position: absolute;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  min-height: 44px;
+}
+
+.winter .winter__help {
+  left: max(14px, env(safe-area-inset-left));
+  padding: 0;
+  width: 44px;
+  font: 600 1.25rem Georgia, serif;
+}
+
+.winter__prompt {
+  position: absolute;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.winter__prompt > span {
+  display: block;
+  padding: 10px 16px;
+  font-size: .88rem;
+  animation: winter-hint 6s both;
+}
+
+.winter__nudge > span {
+  animation-delay: 3s;
+}
+
+.winter__prompt button {
+  pointer-events: auto;
+  min-height: 46px;
+  border-color: var(--amber);
+  animation: winter-appear .25s both;
+}
+
+.winter kbd {
+  margin-left: .5em;
+  padding: .08em .4em;
+  font: 600 .8rem system-ui, sans-serif;
+  border: 1px solid #ffd68f99;
+  border-radius: 4px;
+  color: var(--amber);
+}
+
+@keyframes winter-hint {
+  0%, 100% { opacity: 0; }
+  12%, 86% { opacity: 1; }
+}
+
+@keyframes winter-appear {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 620px) {
+  .winter__prompt {
+    bottom: auto;
+    top: max(14px, env(safe-area-inset-top));
+  }
+  .winter__prompt kbd { display: none; }
+}
+
+@media (max-height: 525px) and (min-width: 621px) {
+  .winter__prompt {
+    left: auto;
+    bottom: auto;
+    right: max(14px, env(safe-area-inset-right));
+    top: max(14px, env(safe-area-inset-top));
+    transform: none;
+  }
+  .winter__prompt kbd { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .winter__stage, .winter__prompt > *, .winter__spot span {
+    animation: none;
+    transition: none;
+  }
+}
+
+.winter__forest {
+  position: absolute;
+  inset: 0;
+}
+
+.winter__forest .winter__cat {
+  width: max(44px, 7dvh);
+}
+
+.winter__forest .winter__cat[data-rolling] {
+  width: max(58px, 10dvh);
+}
+
+.winter__forest canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .winter__forest, .winter__stage.winter__returning {
+    animation: winter-scene .65s ease-out both;
+  }
+  @keyframes winter-scene {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+}
+
+.winter__missing, .workshop__melkerull {
+  position: absolute;
+  translate: -50% calc(-100% - 10px);
+  pointer-events: none;
+  padding: 8px 13px;
+  border: 1px solid #ffd386;
+  border-radius: 9px;
+  background: #121b38f5;
+  box-shadow: 0 3px 8px #1b0b2480;
+  color: #fff1d7;
+  white-space: nowrap;
+  font-size: clamp(12px, 1.65dvh, 15px);
+}
+.winter__missing::after, .workshop__melkerull::after {
+  content: "";
+  position: absolute;
+  bottom: -5px;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  background: #121b38;
+  border: solid #ffd386;
+  border-width: 0 1px 1px 0;
+  transform: translateX(-50%) rotate(45deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .winter__missing { animation: winter-appear .2s ease-out; }
+}
+
+/* Point at the empty nose from the left, clear of the hair and the top edge. */
+.winter__nose {
+  translate: calc(-100% - 13px) -50%;
+  box-sizing: border-box;
+  padding: 7px 10px;
+  width: max-content;
+  max-width: 31vw;
+  white-space: normal;
+  text-align: center;
+  font-weight: 600;
+}
+.winter__nose::after {
+  left: auto;
+  bottom: 50%;
+  right: -5px;
+  transform: translateY(50%) rotate(-45deg);
+}
+
+@media (max-width: 365px) {
+  .winter__nose { padding-inline: 6px; font-size: 12px; }
+}
+@media (min-aspect-ratio: 1/1) {
+  /* In the wide garden view the cabin sits immediately to the left. */
+  .winter__stage .winter__nose {
+    margin-left: var(--head-width);
+    translate: 13px -50%;
+  }
+  .winter__stage .winter__nose::after {
+    right: auto;
+    left: -5px;
+    transform: translateY(50%) rotate(135deg);
+  }
+}

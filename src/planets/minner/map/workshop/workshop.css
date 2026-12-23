@@ -1,0 +1,151 @@
+.winter.workshop {
+  display: flex;
+  place-items: normal;
+  width: 100%;
+  overflow: auto;
+  scrollbar-width: none;
+  overscroll-behavior: none;
+  touch-action: pan-x pan-y;
+  background: #000;
+}
+.workshop::-webkit-scrollbar { display: none; }
+.workshop + .universe-return-button { display: none; }
+
+/* Center the art at its native proportions. Portrait players can pan across
+   the floor while landscape players can see both walls and the door. */
+.workshop__scene {
+  position: relative;
+  container-type: size;
+  flex: none;
+  margin: auto;
+  aspect-ratio: 1416 / 941;
+  height: 100%;
+  overflow: clip;
+}
+@media (min-aspect-ratio: 1/1) and (max-aspect-ratio: 1416/941) {
+  .workshop__scene { width: 100%; height: auto; }
+}
+.workshop__art, .workshop__scene canvas:not(.deck) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+.workshop__scene canvas:not(.deck) { cursor: crosshair; }
+/* Continue the adjacent plank beneath the round foot of the desk lamp. */
+.workshop__lamp-base {
+  position: absolute;
+  --px: calc(100cqw / 1416);
+  left: calc(1280 * var(--px));
+  top: calc(497 * var(--px));
+  width: calc(60 * var(--px));
+  height: calc(33 * var(--px));
+  image-rendering: pixelated;
+  background:
+    radial-gradient(ellipse 62% 62% at 88% -28%, #240508 73%, #3d0b03 79%, #64160188 87%, transparent),
+    url("/images/worlds/minner/workshop.webp") calc(-5056 * var(--px)) calc(-497 * var(--px)) / 400cqw 100cqh no-repeat;
+  clip-path: polygon(0 0, 56% 0, 67% 4%, 75% 10%, 88% 14%, 100% 13%, 100% 55%, 42% 100%, 0 100%);
+  mask-image: linear-gradient(to right, transparent, black 3% 85%, transparent);
+}
+.workshop__item {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  background: transparent;
+  min-width: 42px;
+  min-height: 42px;
+  padding: 0;
+  border: 0;
+  filter: drop-shadow(0 0 2px #8d3d00) drop-shadow(0 0 5px #ffdc7d);
+}
+.workshop__item::after {
+  content: "";
+  position: absolute;
+  top: 9%;
+  right: 16%;
+  width: clamp(10px, 1.6dvh, 21px);
+  aspect-ratio: 1;
+  background: #fffbdb;
+  clip-path: polygon(40% 0,60% 0,60% 25%,75% 25%,75% 40%,100% 40%,100% 60%,75% 60%,75% 75%,60% 75%,60% 100%,40% 100%,40% 75%,25% 75%,25% 60%,0 60%,0 40%,25% 40%,25% 25%,40% 25%);
+}
+.workshop__item[data-item=door]::after {
+  top: 74%;
+  right: 46%;
+}
+.workshop__item[data-item=telescope]::after { top: 4%; }
+.workshop__item[data-item=jacket]:not(:focus-visible)::after { display: none; }
+.workshop__scene[data-drinking] .workshop__item[data-item=milk]::after,
+.workshop__scene[data-jump=glitter] .workshop__item[data-item=glitter]::after,
+.workshop__scene[data-jump=bed] .workshop__item[data-item=bed]::after { display: none; }
+.workshop__item:is([data-near],:focus-visible)::after { scale: 1.45; }
+@media (hover: hover) {
+  .workshop__item:hover::after { scale: 1.6; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* Only animate the narrow strip above the bed. */
+  .workshop__led {
+    position: absolute;
+    inset: 4.9% 74.5% 92.4% 4.1%;
+    background: url("/images/worlds/minner/workshop.webp") -4.1cqw -4.9cqh / 100cqw 100cqh no-repeat;
+    image-rendering: pixelated;
+    mask-image: linear-gradient(transparent, black 24% 76%, transparent);
+    animation: led-strip 10s linear infinite;
+  }
+  @keyframes led-strip { to { filter: hue-rotate(360deg); } }
+  .workshop__item::after { animation: glimmer 3s ease-in-out infinite; }
+  .workshop__item:nth-of-type(even)::after { animation-delay: -1s; }
+  .workshop__item:nth-of-type(3n)::after { animation-delay: -2s; }
+  @keyframes glimmer {
+    0%, 100% { opacity: .6; transform: scale(.82); }
+    45% { opacity: 1; transform: scale(1.13); }
+  }
+}
+.workshop__retry { position: fixed; top: 45%; left: 50%; translate: -50%; background: #251532; padding: 14px; }
+
+.workshop__yarn {
+  position: absolute;
+  width: max(44px, 4.5%);
+  height: max(44px, 6.8%);
+  transform: translate(-50%, -50%);
+  border: 0;
+  padding: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+.workshop__yarn::before {
+  content: "";
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 3.672cqw;
+  height: 5.101cqh;
+  translate: -50% -50%;
+  rotate: var(--spin, 0rad);
+  background: url("/images/worlds/minner/yarn.png") center / contain no-repeat;
+}
+.workshop__yarn[data-held]::after { display: none; }
+.workshop__yarn::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: calc(50% + 1.6cqh) auto auto 50%;
+  translate: -50% 0;
+  width: 3.4cqw;
+  height: 1.2cqh;
+  border-radius: 50%;
+  background: #340f21a8;
+  filter: blur(2px);
+}
+.workshop__yarn:is(:focus-visible, :hover) { filter: drop-shadow(0 0 4px #ffca72); }
+
+.workshop__item[data-item=drawer]::after { right: 77%; top: 19%; }
+.workshop__item[data-item=drawer][aria-expanded=true]::after { top: 62%; }
+.workshop__melkerull img {
+  display: block;
+  width: min(188px, 55vw);
+  aspect-ratio: 6.5;
+  object-fit: cover;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .workshop__melkerull { animation: winter-appear .2s .58s both; }
+}

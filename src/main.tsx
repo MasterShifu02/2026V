@@ -1,25 +1,37 @@
 import React from "react";
+import { initializeStorage } from "./shared/storage/gameSave";
+import { SaveNotice } from "./shared/storage/SaveNotice";
+import { withBase } from "./shared/basePath";
+import { guestNames, originals, setProfile, type Names, type Memories } from "./app/profile";
+import { Entrance } from "./flows/access/Entrance";
+import { restore, watchPrivateSession } from "./flows/access/private";
 import ReactDOM from "react-dom/client";
-import App from "./App";
 import "./styles.css";
-import "./flows/access/styles.css";
-import "./flows/intro/styles.css";
-import "./flows/escape-room/styles.css";
-import "./flows/prelude/styles.css";
-import "./worlds/adi-expedition/styles.css";
 
-const baseUrl = import.meta.env.BASE_URL;
 document.documentElement.style.setProperty(
   "--app-pointer-cursor",
-  `url("${baseUrl}images/pointer.png"), auto`
-);
-document.documentElement.style.setProperty(
-  "--adi-map-background-image",
-  `url("${baseUrl}images/worlds/adi-expedition/map.png")`
+  `url("${withBase("/images/pointer.png")}"), auto`
 );
 
-ReactDOM.createRoot(document.getElementById("root")!).render(
-  <React.StrictMode>
-    <App />
-  </React.StrictMode>
-);
+const root = ReactDOM.createRoot(document.getElementById("root")!);
+async function enter(names: Names, content?: Memories) {
+  setProfile(names, content);
+  if (content) watchPrivateSession();
+  const { default: App } = await import("./App");
+  root.render(<React.StrictMode><App /><SaveNotice /></React.StrictMode>);
+}
+
+async function start() {
+  let content: Memories | undefined;
+  let retry = false;
+  try { content = await restore(); } catch { retry = true; }
+  await initializeStorage(!!content);
+  const guest = guestNames();
+  if (content) return enter(originals, content);
+  if (!retry && location.hash !== "#names") {
+    return enter(guest ?? { creator: "Alex", recipient: "Robin", pet: "Luna" });
+  }
+  if (location.hash === "#names") history.replaceState(null, "", location.pathname + location.search);
+  root.render(<Entrance enter={names => void enter(names)} retry={retry} />);
+}
+void start();

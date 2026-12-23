@@ -4,29 +4,23 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" href="%BASE_URL%images/favicon.png" type="image/png" />
-    <title>For Ani</title>
+    <title>Minner</title>
     <script>
       (function (location) {
-        if (location.search[1] === "/") {
-          const decoded = location.search
-            .slice(1)
-            .split("&")
-            .map(function (part) {
-              return part.replace(/~and~/g, "&");
-            })
-            .join("?");
-
-          window.history.replaceState(
-            null,
-            "",
-            location.pathname.slice(0, -1) + decoded + location.hash
-          );
+        const base = "%BASE_URL%";
+        if (location.pathname !== base) return;
+        const route = location.search.startsWith("?/")
+          ? location.search.slice(2).replace("&", "?").replaceAll("~and~", "&") + location.hash
+          : new URLSearchParams(location.search).get("route");
+        if (route) {
+          const url = new URL(location.origin + base + route);
+          if (url.pathname.startsWith(base)) window.history.replaceState(null, "", url);
         }
       })(window.location);
     </script>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><div class="memory-loading" role="status" aria-label="Åpner universet">✦</div></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
