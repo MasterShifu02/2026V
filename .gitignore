@@ -2,3 +2,45 @@ node_modules
 dist
 *.tsbuildinfo
 .DS_Store
+
+/test-results/
+/playwright-report/
+
+# Local documentation
+/doc/
+/docs/
+
+# Local memories and credentials never belong in the repository.
+/.private-minner/
+.env
+.env.*
+!.env.example
+/public/images/worlds/minner/postcards/*.webp
+/public/audio/worlds/minner/milk.m4a
+/public/audio/worlds/minner/help-menu.m4a
+/public/audio/worlds/minner/freia-train.m4a
+/public/audio/worlds/minner/good-morning.m4a
+/public/audio/worlds/minner/twelve.m4a
+
+/dist-tests/
+/public/images/worlds/minner/workbench-photo.webp
+/public/images/worlds/minner/workbench-hint.webp
+/public/audio/worlds/minner/dock-of-the-bay.m4a
+/public/audio/worlds/minner/la-vie-en-rose.mp3
+/public/audio/worlds/minner/i-think-they-call-this-love.mp3
+/public/audio/worlds/minner/until-i-found-you.mp3
+/public/audio/worlds/adi-expedition/opening/StartTheme.mp3
+/public/audio/worlds/adi-expedition/opening/ValentineDistractVoice.mp3
+/public/audio/worlds/adi-expedition/tomt-univers/UniverseTheme.mp3
+
+# Local previews, notes and machine-specific files
+/work/
+/PRIVAT.md
+/.vscode/
+/.idea/
+*.log
+*.pem
+*.p12
+*.key
+/supabase/.temp/
+/supabase/.branches/
