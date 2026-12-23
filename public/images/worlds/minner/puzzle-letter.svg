@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 400 300">
+ <defs><radialGradient id="paper"><stop stop-color="#fff5db"/><stop offset="1" stop-color="#e6c690"/></radialGradient></defs>
+ <rect width="400" height="300" fill="url(#paper)"/>
+ <rect x="24" y="25" width="352" height="255" fill="none" stroke="#99653d" stroke-width="1.5"/>
+ <g text-anchor="middle" fill="#40283d" font-family="Georgia,serif" font-style="italic">
+  <text x="200" y="75" font-size="26">P.S.</text>
+  <text x="200" y="138" font-size="24">Se i lommen</text>
+  <text x="200" y="174" font-size="24">på jakken min.</text>
+ </g>
+ <path d="M200 256C150 223 194 210 200 229C206 210 250 223 200 256" fill="#b23946"/>
+</svg>
